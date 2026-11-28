@@ -68,17 +68,21 @@ refills every weekday. Every drop note states the reason (the Scout reads state/
 - V4 EPRE real-price: the bright spot (+91.7 bps, 12.6 bps spread, t 1.48 on 5 exit days - too early to trust t).
   Real-money gate = cp B AND the real-price condition. Nothing for the user to do yet.
 
-## Watch next run
-- PIPELINE EMPTY (11-21): buyback-announcement-long + antitakeover-adoption-short both `dead` this week;
-  acquirer-stock-deal-short dropped. 0/2 in research AND 0 ideas waiting -> left short, Scout refills Mon.
-- Single-filing 8-K event vein looks EXHAUSTED: since 11-14, 5 event ideas died + drops; text-filter path now
-  exercised, still 0 survivors. My stance (11-21 report): lean REDIRECT over building more 8-K NLP (no idea
-  behind a classifier yet). Steer Scout toward longer-hold drift / different data. If Scout keeps sending
-  single-8-K LONG/SHORT cards, be strict and drop with that reason.
-- THE user action this week = reconnect Webull connector (7+ days dark, blocks ON1 real-price verdict ~11-23/24).
-  Put in 11-21 outbox headline. Only the user can; re-auth doesn't survive scheduled launch (settled).
-- Next run checks: did ON1 auto-retire on real-price FAIL? did the user reconnect Webull (quotes resuming =
-  non-zero captures)? did Monday's Scout batch stop sending single-8-K cards (playbook redirect working)?
+## Watch next run (updated 2026-11-28)
+- WEBULL RECONNECTED: quotes flowing every day since 11-23 (3/day all OK, ETF 79/79). The 6-day dark period is
+  over. EPRE zero-entry patch + Webull both resolved (state/patches/ empty; options chains recording since 11-23).
+  Don't re-ask the user for either. Autonomy back on track (0 needs-you days this week).
+- PIPELINE EMPTY: vrp-spy-long (first ETF-VRP long, playbook priority #1/#2) DIED AT TRAIN 11-24 (t -0.49, -10.3
+  bps after 12 bps cost; no holdout). Not worth a redesign — failed on mechanism, not power. 0 queued/0 waiting;
+  Scout refills Mon 11-30. Nothing to queue this run (no `idea`-stage rows exist).
+- ON1 real-price is the decisive read: -121.3 bps, t -2.29 at day 9/15. FAILs at day 15 (mean<0) ~early Dec;
+  dispatcher auto-retires. Not my/user action. ON1 paper day-40 PASS needs +204 bps/day = impossible.
+- EPRE = only live hope: paper +21 bps (1,062/3k, t 0.71), real +81 bps / spread 12.7 bps / t 0.66. Both too
+  early; real money needs cp B (3,000 trades) AND the real-price condition. Nothing for the user yet.
+- ETF overnight premium is the live priority-1 lead, SELF-collecting (Scout "Needs data"): SPY close/9:31
+  half-spreads ~0.3/0.6 bps vs ~2 bps RT need; Scout registers it at ~20 days of ETF data (~mid-Dec). No user step.
+- Next run checks: did ON1 auto-retire on real-price FAIL? did Monday's Scout batch respect the playbook (ETF
+  risk-premia / longer-hold drift, NOT single-8-K)? any new auditor report (today's runs after me — 11-28)?
 
 ## V2 rank go/no-go — DECIDED 2026-11-24 (don't reopen)
 - Checkpoint at 101 closed: NO-GO. All 3 conditions failed: mean R -0.049 (need +0.15), week-t -0.47 (need 2),
