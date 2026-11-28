@@ -1,5 +1,32 @@
 # Auditor notes
 
+## 2026-11-28 — 6th audit (regular Saturday slot)
+No red flags. Quiet honest week. Only idea that moved = vrp-spy-long (cboe_vrp, NEW family, first vol-premium-timing
+test, on-playbook #1/#2): plan before results (a6aa78d→2f28400), pre-registered k0_z126 honored over better-looking
+k10_z126 (t1.59) — no cherry-pick; train t−0.49/−10.3 bps = train_result = graveyard = Director, exact; no holdout
+spent (pass_prob 0). Honest disclosed deviation: card long-only → tested long/short (long-only would pass on beta,
+not VRP). Paper-vs-real: ON1 gap 85.1 < 2×spread(92), not suspect; EPRE 0.7 bps. Live tests honest (EPRE "too early"
+t0.71/0.66; ON1 real dead; V2 NO-GO decided). scan_ops issues/gaps empty; quotes flowing since 11-23. Engineer 0 edits.
+
+### Prior findings — resolution
+- **C8 / Concern 1 (Scout redirect) CLOSED**: prompts/scout.md edited 11-23 — reads playbook first (line6, wins on
+  WHERE), deprioritizes single-8-K/≤5d short (line17), steers risk-premia/forced-flows/vol/longer-holds (20-27).
+- **Concern 2 (Engineer webull_auth waste) CLOSED**: fixed 11-21 (ops_monitor + test), reinforced 11-24; couldn't-fix 0×.
+- **Concern 3 (stray XML in director notes) CLOSED**.
+
+### Open findings (check next audit)
+- **Concern A (minor, User)**: Strategist Proposal #1 (edit Scout prompt) is STALE — already done 11-23. User should
+  NOT act on it. CHECK: did Monday 11-30 Scout batch stop sending single-8-K cards? (first real test of the redirect.)
+- **Concern B (direction watch)**: new ETF/VRP/longer-hold vein ON TRIAL. 7+ wks, ~37 ideas, 0 paper promotions.
+  CHECK ~end-Dec: did any idea clear train+holdout+cost? If not → honest "backtestable edges exhausted; ride EPRE cpB
+  + self-collecting ETF/option data." Not a flag yet — vein is new.
+
+### Watch calendar
+- ON1 real-price FAIL verdict ~early Dec (day 9/15, −121 bps t−2.29) — did dispatcher auto-retire ON1 on FAIL?
+- EPRE cp B at 3,000 trades (~1,062 now) — far off; real-price bright (+80.7 vs +81.4, spread 12.7, t 0.66, early).
+- ETF overnight premium self-collecting (~0.9 bps/side vs ~2 RT); Scout registers at ~20 ETF days (~mid-Dec).
+- Next audit: regular Saturday slot after the Director. Strategist's next monthly review ~4 wks out.
+
 ## 2026-11-21 — 5th audit (regular Saturday slot)
 No red flags. Honest week. Research: 4 ideas died (special-dividend, activist-13d-day0, buyback, antitakeover),
 NO holdout spent (families 8k_8_01/activist_13d/8k_5_03 all 0 holdouts). Spot-checked special-dividend = clean:
