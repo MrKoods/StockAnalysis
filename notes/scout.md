@@ -1,5 +1,14 @@
 # Scout notes (max ~150 lines)
 
+## Last run: 2026-11-30
+- Run reason: scouting (0 ideas waiting, target 5)
+- Ideas at start: 0 (all previous dead/dropped)
+- Added 2 new ideas: vix-ts-regime-long (cboe_vrp), ceo-departure-short (8k_5_02)
+- Pipeline now at 2 ideas (idea stage)
+- vix-ts-regime-long: Strategist's explicit "New area" (PLAYBOOK.md 2026-11-28). Buy SPY close in VIX3M/VIX backwardation, hold 5d. Gross 25 bps vs 8 bps cost (marginal). Event count ~40-50 days/yr. Researcher must verify backwardation frequency in 2014-2019 train and check paper_runner handles overlapping SPY positions.
+- ceo-departure-short: 8k_5_02 (3 screen variants, screen undifferentiated; this is CEO-specific text filter + 20d hold SHORT). Denis-Denis (1995) show forced CEO turnover → -12% CAR first year. Gross 150 bps vs 20 bps cost. Clean holdout 2014-2026.
+- ETF overnight premium: still collecting (started 2026-11-23, ~7 days). Revisit at ~20 days (mid-Dec) when SPY open spread is measurable.
+
 ## Last run: 2026-11-23
 - Run reason: scouting (0 ideas waiting, target 5)
 - Ideas at start: 0 (all 3 from prior run dead/dropped)
@@ -64,7 +73,7 @@
   verify actual SC TO-I event count from filings() before registering
 
 ## Needs data (not registered — the user decides)
-- ETF overnight premium (buy SPY close, sell 9:31 open): spread at open for SPY is probably ~0.5-1 bps (not measured yet); ETF quote data collecting from 2026-11-23; revisit once ~20 days of data show actual spreads. Lou-Polk-Skouras (2019) show ~7-10 bps unconditional overnight, ~15-25 bps conditional on down-day; needs 2 bps RT to work. Register once ETF spreads confirmed.
+- ETF overnight premium (buy SPY close, sell 9:31 open): ETF quote data collecting from 2026-11-23 (~7 days so far). Revisit at ~20 days (mid-Dec). Lou-Polk-Skouras (2019): ~7-10 bps unconditional overnight, ~15-25 bps conditional on down-day. If SPY open spread ≤ ~1 bp/side, the unconditional version clears 3x of ~2 bps RT cost. NOTE: tools/ideas.py enforces 7.2 bps minimum cost (individual stock floor); ETF-specific cost row may need to be added to fill_costs.json before this can be registered. Flag to Director.
 - FOMC biweekly cycle (Cieslak et al. 2019 JoF): 24 bps/week in even-weeks (weeks 0,2,4 of FOMC cycle); ~24 entries/year at 5-day hold = below 60/year; would need very short 1-day hold (120 events/year) but gross edge ~5 bps/day vs ~2 bps cost = marginal. Leave until a cleaner implementation is clear.
 
 
@@ -85,14 +94,18 @@
   15-day residual drift post-day-0-close likely only 20-40 bps — below floor; revive if longer holds
   are worth testing or if screen shows better
 
+## Needs data - new finding (2026-11-30)
+- tools/ideas.py enforces a minimum cost of 7.2 bps (sp500 close-to-close, individual stock floor from fill_costs.json). ETF strategies (SPY) have actual costs ~1-2 bps/side but cannot be registered at their real cost. If a future ETF strategy idea needs a cost below 7.2 bps to pass the 3x hurdle, the Engineer would need to add an ETF cost row to fill_costs.json. File to Director as a build request when needed.
+
 ## Family status (clean holdouts only shown)
 | family | status |
 |---|---|
-| cboe_vrp | CLEAN (new family, cboe() data never used in pipeline); vrp-spy-long registered; overlap risk with pre-team vix_timing needs researcher verification |
+| cboe_vrp | vrp-spy-long DEAD (train t -0.49). vix-ts-regime-long now registered (VIX3M/VIX backwardation, 5d hold, 7 total variants). Train 2014-2019; holdout 2020-2026. Researcher must verify event count in 2014-2019 train. |
 | activist_13d | holdout 2016-2026 technically clean but BOTH angles exhausted (t 0.17, t -0.35); done |
 | 8k_8_01 | holdout 2020-2026 clean (search 2005-2019 used); buyback-announcement-long registered |
 | 8k_1_01 | holdout 2014-2026 clean (3 screen variants only); acquirer-stockdeal-short40 registered (40d hold, Director invited revival) |
-| 8k_5_03 | holdout 2014-2026 clean (3 screen variants only); antitakeover-adoption-short registered |
+| 8k_5_03 | antitakeover-adoption-short DEAD (train t 0.64 below minimum). Holdout 2014-2026 spent (1st use). |
+| 8k_5_02 | holdout 2014-2026 clean (3 screen variants only). ceo-departure-short registered (20d CEO text-filter). |
 | 8k_1_02 | holdout 2014-2026 clean; screen flat (+4-7 bps); no published edge for 15-day drift |
 | 8k_2_01 | holdout 2014-2026 clean; screen flat; completion returns mostly priced at announcement |
 | 8k_2_03 | holdout 2014-2026 clean; screen flat; mixed signal without text |
