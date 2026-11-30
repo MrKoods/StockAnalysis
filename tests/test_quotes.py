@@ -140,3 +140,19 @@ def test_etf_fills_half_spreads_and_real_overnight(tmp_path, monkeypatch):
     o = r["SPY"]["overnight_to_open"]                        # Friday close -> Monday open = one night
     assert o["nights"] == 1 and abs(o["real_mean_bps"] - (100.48 / 100.01 - 1) * 1e4) < 0.1
     assert o["mid_mean_bps"] > o["real_mean_bps"]
+
+
+def test_early_close_day_skips_close_capture_and_ignores_stored_after_hours_quotes(tmp_path, monkeypatch):
+    """2026-11-27: market closed 1 PM ET, the 3:56 PM ET 'close' capture got after-hours quotes."""
+    from datetime import datetime
+    import pandas as pd
+    monkeypatch.setattr(quotes, "now_pt", lambda: datetime(2026, 12, 24, 12, 56))
+    assert "early close" in quotes.capture("close")
+    q = tmp_path / "quotes.csv"
+    pd.DataFrame([
+        {"date": "2026-11-27", "when": "close", "ticker": "SPY", "bid": 1.0, "ask": 1.1},
+        {"date": "2026-11-27", "when": "open", "ticker": "SPY", "bid": 1.0, "ask": 1.1},
+        {"date": "2026-11-25", "when": "close", "ticker": "SPY", "bid": 1.0, "ask": 1.1},
+    ]).to_csv(q, index=False)
+    monkeypatch.setattr(quotes, "QUOTES", q)
+    assert set(quotes.load_quotes()) == {("2026-11-27", "open", "SPY"), ("2026-11-25", "close", "SPY")}

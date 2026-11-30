@@ -14,7 +14,7 @@ from datetime import date
 
 import pandas as pd
 
-from common import LIVE_V4, TEAM, load_json, now_pt, save_json
+from common import LIVE_V4, TEAM, drop_after_close, load_json, now_pt, save_json
 
 QUOTES = TEAM / "paper" / "quotes.csv"
 OUT = TEAM / "team" / "fill_costs.json"
@@ -40,7 +40,7 @@ def measure() -> dict:
     counts = {w: {i: 0 for i in INDEXES} for w in half}
     days = []
     if QUOTES.exists():
-        q = pd.read_csv(QUOTES)
+        q = drop_after_close(pd.read_csv(QUOTES))
         q = q[(q["bid"] > 0) & (q["ask"] > q["bid"])]
         q["half_bps"] = (q["ask"] - q["bid"]) / ((q["ask"] + q["bid"]) / 2) * 1e4 / 2
         q["index"] = q["ticker"].astype(str).map(index_of())

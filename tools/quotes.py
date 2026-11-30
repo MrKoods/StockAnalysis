@@ -36,7 +36,7 @@ from datetime import date, datetime, timedelta
 
 import pandas as pd
 
-from common import LIVE_V3, LIVE_V4, LOGGED_OUT_RX, LOGIN_HELP, STATE, WEBULL_AUTH_RX, WEBULL_HELP, TEAM, load_json, log, now_pt, post, save_json
+from common import EARLY_CLOSE, LIVE_V3, LIVE_V4, LOGGED_OUT_RX, drop_after_close, LOGIN_HELP, STATE, WEBULL_AUTH_RX, WEBULL_HELP, TEAM, load_json, log, now_pt, post, save_json
 
 QUOTES = TEAM / "paper" / "quotes.csv"
 QFIELDS = ["date", "when", "ticker", "bid", "ask", "bid_size", "ask_size", "last", "quote_time"]
@@ -185,6 +185,8 @@ def capture(when: str, dry_run: bool = False) -> str:
     today = now_pt().date()
     if today.weekday() >= 5:
         return "quotes: weekend - nothing to capture"
+    if when == "close" and str(today) in EARLY_CLOSE:
+        return "quotes close: early close (1 PM ET) - a 3:56 PM capture would be after hours; skipped"
     if not dry_run and (late := too_late(when, now_pt())):
         return late
     tickers = needs(when, today)
@@ -375,7 +377,7 @@ def backup_check(write: bool = True) -> dict:
     if not (QUOTES.exists() and BACKUP.exists()):
         return {"pairs": 0, "note": "need both files"}
     key = ["date", "when", "ticker"]
-    w = pd.read_csv(QUOTES).drop_duplicates(key, keep="last")
+    w = drop_after_close(pd.read_csv(QUOTES)).drop_duplicates(key, keep="last")
     b = pd.read_csv(BACKUP).drop_duplicates(key, keep="last")
     m = w.merge(b, on=key, suffixes=("_w", "_b"))
     out: dict = {"pairs": int(len(m))}
@@ -401,7 +403,7 @@ def load_quotes() -> dict[tuple[str, str, str], tuple[float, float]]:
     """(date, when, ticker) -> (bid, ask); the last capture wins."""
     if not QUOTES.exists():
         return {}
-    q = pd.read_csv(QUOTES)
+    q = drop_after_close(pd.read_csv(QUOTES))
     return {(str(r.date), r.when, r.ticker): (float(r.bid), float(r.ask)) for r in q.itertuples()}
 
 
@@ -483,7 +485,7 @@ def etf_fills(write: bool = True) -> dict:
     needs the two half-spreads to total <= ~2 bps (2005-2017 probe: 1 bp/side IJR beat holding, 2 bp/side dead)."""
     if not QUOTES.exists():
         return {"note": "no quotes yet"}
-    q = pd.read_csv(QUOTES)
+    q = drop_after_close(pd.read_csv(QUOTES))
     q = q[q["ticker"].isin(ETFS)].copy()
     if q.empty:
         return {"note": "no ETF quotes yet"}

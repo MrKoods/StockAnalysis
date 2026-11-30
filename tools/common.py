@@ -32,6 +32,17 @@ WEBULL_AUTH_RX = r"mcp__claude_ai_Webull__authenticate|Webull MCP server require
 WEBULL_HELP = ("the Webull CONNECTOR is signed out - go to claude.ai -> Settings -> Connectors -> Webull -> Connect "
                "and sign in again (can't be done by the team).")
 
+# NYSE 1 PM ET early closes (same list as V4 epre/nyse.py). The QuoteClose task fires at 3:56 PM ET, so on these
+# days its "close" quotes are after-hours quotes, not the close: never captured, and ignored if already stored
+# (2026-11-27 was captured before this - 8 after-hours rows; user session 2026-11-29).
+EARLY_CLOSE = {"2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24"}
+
+
+def drop_after_close(q):
+    """Quotes DataFrame minus 'close' captures taken on early-close days (they were after the bell)."""
+    return q[~((q["when"] == "close") & q["date"].astype(str).isin(EARLY_CLOSE))]
+
+
 # Channel -> .env key, then fallbacks. Never the general scan channel (DISCORD_WEBHOOK_URL).
 CHANNELS = {
     "ops": ["DISCORD_OPS_WEBHOOK_URL", "DISCORD_AGENT_WEBHOOK_URL"],
