@@ -1,10 +1,10 @@
 {
   "bar": "close half-spread + open half-spread <= ~2 bps total for the overnight idea to have a chance",
   "SPY": {
-    "close": 0.35,
+    "close": 0.28,
     "open": 0.63,
     "open2": 0.39,
-    "days_close": 4,
+    "days_close": 3,
     "days_open": 4,
     "days_open2": 4,
     "overnight_to_open": {
@@ -19,10 +19,10 @@
     }
   },
   "QQQ": {
-    "close": 0.35,
+    "close": 0.31,
     "open": 0.6,
     "open2": 0.7,
-    "days_close": 4,
+    "days_close": 3,
     "days_open": 4,
     "days_open2": 4,
     "overnight_to_open": {
@@ -40,7 +40,7 @@
     "close": 0.19,
     "open": 0.84,
     "open2": 0.66,
-    "days_close": 4,
+    "days_close": 3,
     "days_open": 4,
     "days_open2": 4,
     "overnight_to_open": {
@@ -58,7 +58,7 @@
     "close": 0.37,
     "open": 9.46,
     "open2": 0.56,
-    "days_close": 4,
+    "days_close": 3,
     "days_open": 4,
     "days_open2": 4,
     "overnight_to_open": {
@@ -73,10 +73,10 @@
     }
   },
   "MDY": {
-    "close": 1.15,
+    "close": 1.08,
     "open": 4.5,
     "open2": 2.26,
-    "days_close": 4,
+    "days_close": 3,
     "days_open": 4,
     "days_open2": 4,
     "overnight_to_open": {
@@ -91,10 +91,10 @@
     }
   },
   "DIA": {
-    "close": 0.55,
+    "close": 0.5,
     "open": 1.3,
     "open2": 0.85,
-    "days_close": 4,
+    "days_close": 3,
     "days_open": 4,
     "days_open2": 4,
     "overnight_to_open": {
