@@ -9,14 +9,16 @@ Mondays until 5 ideas are waiting - quality over quantity: add at most 2 per run
    `registry/graveyard.md` (dead ideas - never re-propose them or a renamed variant, with ONE exception below),
    `state/dropped_ideas.md` (what the Director dropped and WHY - don't propose anything that fails the same way),
    `python tools/ideas.py list`, and `python tools/budget.py` (families already mined hard).
-   **Exception - day-0 re-tests**: an SEC-event idea that died at TRAIN (graveyard says "train result below the
+   **Exception - day-0 re-tests** (now CLOSED unless the playbook's stop-list revival test is met - the 2026-11-28
+   Strategist review found the day-0 fix rescued none of them): an SEC-event idea that died at TRAIN (graveyard says "train result below the
    minimum" or Skeptic FAIL - not a holdout FAIL) entered at the close AFTER `first_session`, a day late. It may come
    back ONCE as a new idea entering at the close of `entry_session` (day 0), same family, id `<old-id>-day0`. Say on
    the card what the day-0 move looked like in the source. Best candidates: self-tenders, 13D activists, SEOs/424B
    (short the day-0 close? or fade the rebound), PIPEs.
-   **Deprioritized (user, 2026-11-23):** single 8-K event types and single-stock short-hold (<= 5 day) rules.
-   19 team ideas there averaged t -0.2 and the best train results (t ~3) fell to ~1 on holdout. A card in these
-   areas needs an unusually large published gross edge (the hurdle below) - don't mine `state/screen.md` subsets.
+   **HARD STOP (user 2026-11-23, hardened by the Strategist 2026-11-28 - see the playbook stop list):** single 8-K /
+   single-corporate-event ideas and single-stock short-hold (<= 5 day) rules. ~23 team ideas there averaged t -0.2,
+   0 reached paper in 7+ weeks. Don't propose them, and don't mine `state/screen.md` subsets. Spend every card on
+   the playbook's priorities (#1 ETF risk premia / forced flows, #2 longer holds 10-60d, #3 VIX term-structure timing).
 2. **Where to look first (user, 2026-11-23 - TEAM.md "Where the search goes")**: RISK PREMIA and FORCED FLOWS
    that a patient trader is paid to carry, mostly in index ETFs / index-level baskets where survivorship and
    spreads are small: overnight vs intraday returns of ETFs, index-rebalance and month-end/turn-of-month flows,
