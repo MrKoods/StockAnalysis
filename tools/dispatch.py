@@ -55,7 +55,8 @@ ROLES = TEAM / "team" / "roles.json"
 USAGE = STATE / "usage.csv"
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 IDEA_TARGET = 5           # the Scout runs (SCOUT_DAYS) until this many ideas wait (10 until 2026-11-23)
-SCOUT_DAYS = ("Mon",)    # 2026-11-23 (user): research cadence halved - 19 ideas averaged t -0.2; Mon+Thu before
+SCOUT_DAYS = ("Mon", "Thu")  # 2026-11-29 (user): Thu restored now the search is redirected (pipeline sat idle 4/5
+#                               days on Mon-only); 2026-11-23 had halved it to Mon after 19 8-K ideas averaged t -0.2
 MAX_ACTIVE = 1            # ideas in research at once (queued + planned + under review); 2 until 2026-11-23
 ACTIVE_STAGES = ("queued", "planned", "awaiting_review")
 PER_DAY = 1               # Researcher / Skeptic runs per dispatch (one idea each); 2 until 2026-11-23

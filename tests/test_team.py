@@ -249,7 +249,8 @@ def test_research_cadence(monkeypatch):
     mon = dispatch.triggers(date(2026, 11, 2), f, [], {}, {})
     assert "scout" in mon and "target 5" in mon["scout"]
     assert "queue up to 1" in mon["director"]                       # empty pipeline: room for 1
-    assert "scout" not in dispatch.triggers(date(2026, 11, 5), f, [], {}, {})      # Thursday: no Scout any more
+    assert "scout" in dispatch.triggers(date(2026, 11, 5), f, [], {}, {})          # Thursday: restored 2026-11-29
+    assert "scout" not in dispatch.triggers(date(2026, 11, 4), f, [], {}, {})      # Wednesday: never
     stages["queued"] = ["q1"]
     assert "director" not in dispatch.triggers(date(2026, 11, 2), f, [], {}, {})   # pipeline full at 1
     stages["idea"] = [str(i) for i in range(5)]
