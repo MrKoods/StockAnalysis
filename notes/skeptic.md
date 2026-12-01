@@ -1,6 +1,16 @@
 # Skeptic notes
 
 ## Reviewed
+- 2026-12-01 **vix-ts-regime-long** -> PASS to holdout (first cboe_vrp holdout). Family cboe_vrp,
+  SPY-only VIX term-structure backwardation (VIX>VIX3M) long, entry t+1 close, hold 5. Chosen bw_h5
+  t 3.22 clearly > luck 2.19 (11 variants); smooth sign-stable grid (bw_h3 2.49, bwstrict 3.63,
+  bwfirst 2.20, vixhigh 2.32), chosen not the best. Cost 12.4 bps sp400 floor priced close/close =
+  match, overcharges SPY ~8x (conservative), survives 1.5x. Beta can't clear bars at 5d (t~0.45 vs
+  net 92.6 bps). vixhigh control (27 bps) 4x weaker than backwardation (102 bps) = term structure is
+  the real signal, not VIX level. Clean look-ahead. Well powered (pass_prob 0.669). SPY-only, no
+  survivorship. HOLDOUT WATCH: (1) crisis-clustered (2015/2018 in train); 2020-26 holdout (COVID/2022/
+  2024) re-tests independently - marginal holdout t = episode-specific. (2) ^VIX3M Yahoo fetch at
+  promotion = Engineer build request, not a flaw. Distinct from vrp-spy-long (VIX-realized-vol, dead).
 - 2026-11-17 **special-dividend-drift-long** -> FAIL (honest, under-powered + survivorship). Family 8k_8_01,
   text-filtered 8.01 special-div LONG, day-0 close entry, 20d hold. Pre-registered chosen all_sp1500_h20
   t 2.67 < luck_t_best_of_n 2.87 (62 variants) -> fails the "clearly above luck" rule. Only midsmall_h20
