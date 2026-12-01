@@ -1,0 +1,70 @@
+{
+  "phase": "train",
+  "start": "2014-01-01",
+  "end": "2019-12-31",
+  "variants": 5,
+  "chosen": "bw_h5",
+  "configs": {
+    "bw_h5": {
+      "n_trades": 121,
+      "n_periods": 56,
+      "mean_bps": 92.58,
+      "t": 3.22,
+      "trade_mean_bps": 102.49,
+      "outside_window": 85
+    },
+    "bw_h3": {
+      "n_trades": 121,
+      "n_periods": 54,
+      "mean_bps": 59.74,
+      "t": 2.49,
+      "trade_mean_bps": 53.26,
+      "outside_window": 85
+    },
+    "bwstrict_h5": {
+      "n_trades": 62,
+      "n_periods": 30,
+      "mean_bps": 133.39,
+      "t": 3.63,
+      "trade_mean_bps": 148.89,
+      "outside_window": 47
+    },
+    "bwfirst_h5": {
+      "n_trades": 26,
+      "n_periods": 26,
+      "mean_bps": 88.14,
+      "t": 2.2,
+      "trade_mean_bps": 88.14,
+      "outside_window": 18
+    },
+    "vixhigh_h5": {
+      "n_trades": 722,
+      "n_periods": 200,
+      "mean_bps": 27.18,
+      "t": 2.32,
+      "trade_mean_bps": 28.08,
+      "outside_window": 1437
+    }
+  },
+  "cost_bps_used": 12.4,
+  "cost_floor_bps": 12.4,
+  "plan_cost_bps": 2.0,
+  "luck_t_best_of_n": 2.19,
+  "luck_variants_counted": 11,
+  "best_t": 3.63,
+  "chosen_stats": {
+    "n_trades": 121,
+    "n_periods": 56,
+    "mean_bps": 92.58,
+    "t": 3.22,
+    "trade_mean_bps": 102.49,
+    "outside_window": 85
+  },
+  "holdout_power": {
+    "expected_holdout_t": 3.44,
+    "bar": 3.0,
+    "holdout_to_train": 1.14,
+    "pass_prob": 0.669
+  },
+  "problems": []
+}
