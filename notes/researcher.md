@@ -1,5 +1,27 @@
 # Researcher notes
 
+## 2026-12-01 — vix-ts-regime-long (planned, check+smoke pass) — VIX term-structure angle
+- Family `cboe_vrp` (2nd idea; vrp-spy-long used 2000-2013, 6 variants → +6 in luck bar = 11, luck t ~2.19).
+- Signal: backwardation VIX > VIX3M (rd.cboe(['VIX','VIX3M'])) → LONG SPY at t+1 close, hold 5, exit close,
+  cluster WEEK. KEY vs vrp-spy-long: went LONG-ONLY (not long/short). vrp's "long-only is void on beta"
+  argument is a 20-DAY-hold argument (equity-premium monthly t~2.2). At 5-day hold the equity premium
+  weekly t ≈ 0.45 — can't clear the 2.0/3.00 bars — so a pass is the conditional bounce, not beta. Made
+  that the central honesty note for the Skeptic. Long-only = directly promotable (real_bps), faithful to card.
+- Entry t+1 close NOT signal-day close (card said signal-day) — VIX/VIX3M known only at 16:15 ET =
+  look-ahead. Same fix as vrp-spy-long. Costs one overnight; stated.
+- Cost trap REUSED from vrp: universe ["sp500","sp400"] → floor 12.4 bps RT (sp400 close), overcharges
+  SPY ~8x (conservative). ["sp500"] alone forces pit_filter which DELETES SPY → 0 trades. cost_bps 2 (my est).
+- 5 variants: bw_h5 CHOSEN; bw_h3 (horizon); bwstrict_h5 (VIX/VIX3M>1.03); bwfirst_h5 (1st day of episode,
+  thin ~15-25/yr — stated power risk for THAT variant only); vixhigh_h5 = VIX-LEVEL control (card's ask:
+  if bw≈vixhigh the edge is level not term structure). chosen pre-registered, not best-of-train.
+- Windows train 2014-2019 / holdout 2020-2026-10-31. ratio 1.14 (holdout LONGER on purpose) → need train
+  t ≥ ~2.18 for the power gate. Holdout rich in backwardation (COVID/2022/Aug-2024). Expect holdout death
+  on winner's curse even if train looks good — stated.
+- Smoke 2014: bw_h5 19 trades/9 wk, bwfirst 5/5 (thin), vixhigh 115/35. "chosen None" = the known quirk.
+- Paper sparsity caveat for Director: backwardation bursty (~1/wk avg, 0 in calm, 10-15 in a stress spell).
+  spec min_days 10/max_days 60; verdict may take >40 cal days. Overlapping SPY longs: runner supports it
+  (vrp-spy-long precedent) — no build request. ^VIX3M paper fetch = build request IF runner can't get it.
+
 ## 2026-11-24 — vrp-spy-long (planned, check+smoke pass) — FIRST cboe()/ETF idea
 - Family `cboe_vrp` (NEW, whole history clean). Variance-risk-premium timing on SPY. VRP = VIX −
   annualized 20-sess realized vol of SPY; z = (VRP − trailing mean)/std over zwin sessions.
