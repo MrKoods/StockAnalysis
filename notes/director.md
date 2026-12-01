@@ -82,12 +82,17 @@ refills every weekday. Every drop note states the reason (the Scout reads state/
 - V4 EPRE real-price: the bright spot (+91.7 bps, 12.6 bps spread, t 1.48 on 5 exit days - too early to trust t).
   Real-money gate = cp B AND the real-price condition. Nothing for the user to do yet.
 
-## Watch next run (updated 2026-12-01)
-- QUEUED 12-01: vix-ts-regime-long (cboe_vrp, 5d long SPY) — playbook #1 new area, the timed-VRP/term-structure
-  angle. Researcher will plan it next. Pipeline now 1/1 in research; nothing more to queue until it clears.
-- ceo-departure-short LEFT WAITING (idea): sound 20-day differentiated 8-K short (named re-rating mechanism,
-  holdout avoids 2005-13 screen window) — second-best, single-stock short so cost less of a rounding error.
-  Queue it on a future run if room opens and nothing stronger waits. Do NOT drop — it meets the revive path.
+## Watch next run (updated 2026-12-01 refill run)
+- vix-ts-regime-long CLOSED DEAD 12-01: spent its holdout, FAILED (t 2.06 vs 3.00 bar, 114.9 bps). This was the
+  first real holdout test of the playbook's #1 VRP/term-structure direction — a clean fail, not a design flaw.
+  The direction is NOT exhausted (vrp-spy died at train on mechanism; this one reached holdout and just missed).
+  Noted for the end-Dec "ETF/VRP direction on trial" read (Auditor Rec-2) — one near-miss holdout, not a verdict.
+- QUEUED 12-01: ceo-departure-short (8k_5_02, 20d SPY-hedged short). Room opened (0/1) and it was the only idea
+  waiting + nothing stronger. Differentiated (CEO text filter + 20d re-rating drift, NOT a <=5d single-8-K
+  reaction), gross ~150 bps >> 60 bps hurdle, family barely mined (3 variants, 0 holdouts), train 2014-19 /
+  holdout 2020-26 avoids the 2005-13 screen window. Pipeline now 1/1; nothing more to queue until it clears.
+  Researcher must: verify event count >=60/yr on train, state sp400/600 survivorship in PLAN, confirm short
+  borrow feasible for small caps (card suggests sp500+sp400 first).
 - Mon 11-30 Scout batch respected the playbook (no ≤5d single-8-K cards) — redirect holding. Keep confirming.
 - WEBULL RECONNECTED: quotes flowing since 11-23. EPRE zero-entry patch + Webull both resolved (state/patches
   empty). Don't re-ask the user. Autonomy on track.
