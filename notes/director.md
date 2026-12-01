@@ -1,5 +1,19 @@
 # Director notes
 
+## reports/2026-11-28-auditor.md — my response
+Verdict: no red flags, clean quiet week. All 3 recommendations are addressed to the USER, none require a
+Director code/pipeline action — but recorded here so the dispatcher clears it, and the user-facing ones carried.
+- **Rec 1 (User) — skip Strategist Proposal #1 (Scout-prompt steer already in scout.md 11-23); just watch Mon's
+  batch.** ACCEPTED (nothing for me to build). Monday 11-30's Scout batch is now in: vix-ts-regime-long (on-target,
+  the playbook's #1 new area) + ceo-departure-short (a 20-day differentiated 8-K short with a named drift mechanism,
+  NOT a ≤5-day single-8-K card). So the redirect held — no off-target single-8-K ≤5d cards this batch. Concern A's
+  open item is answered: good. Will keep watching; told the user not to re-do the stale proposal.
+- **Rec 2 (User, direction) — treat ETF/VRP/longer-hold direction as on trial through ~end-Dec; decide then.**
+  ACCEPTED as the standing frame. Nothing to act on now; vix-ts (queued today) is exactly this direction's test.
+  Will surface the honest "backtestable edges spent?" read in the Saturday report if nothing clears by end-Dec.
+- **Rec 3 (User) — only live funding call outstanding is Strategist Proposal #2 (8-K-text NLP build); fund or
+  let the stop list hold.** ACCEPTED, carried to the user as a no-default-action item. Not mine to decide/build.
+
 ## reports/2026-11-21-auditor.md — my response
 - **Rec 1 (Engineer) — stop daily `webull_auth` give-up tickets once escalated; treat like `gaps`.** Not mine
   (Engineer's editable team code). Noted — sound; de-inflates autonomy metric. No Director action.
@@ -68,13 +82,16 @@ refills every weekday. Every drop note states the reason (the Scout reads state/
 - V4 EPRE real-price: the bright spot (+91.7 bps, 12.6 bps spread, t 1.48 on 5 exit days - too early to trust t).
   Real-money gate = cp B AND the real-price condition. Nothing for the user to do yet.
 
-## Watch next run (updated 2026-11-28)
-- WEBULL RECONNECTED: quotes flowing every day since 11-23 (3/day all OK, ETF 79/79). The 6-day dark period is
-  over. EPRE zero-entry patch + Webull both resolved (state/patches/ empty; options chains recording since 11-23).
-  Don't re-ask the user for either. Autonomy back on track (0 needs-you days this week).
-- PIPELINE EMPTY: vrp-spy-long (first ETF-VRP long, playbook priority #1/#2) DIED AT TRAIN 11-24 (t -0.49, -10.3
-  bps after 12 bps cost; no holdout). Not worth a redesign — failed on mechanism, not power. 0 queued/0 waiting;
-  Scout refills Mon 11-30. Nothing to queue this run (no `idea`-stage rows exist).
+## Watch next run (updated 2026-12-01)
+- QUEUED 12-01: vix-ts-regime-long (cboe_vrp, 5d long SPY) — playbook #1 new area, the timed-VRP/term-structure
+  angle. Researcher will plan it next. Pipeline now 1/1 in research; nothing more to queue until it clears.
+- ceo-departure-short LEFT WAITING (idea): sound 20-day differentiated 8-K short (named re-rating mechanism,
+  holdout avoids 2005-13 screen window) — second-best, single-stock short so cost less of a rounding error.
+  Queue it on a future run if room opens and nothing stronger waits. Do NOT drop — it meets the revive path.
+- Mon 11-30 Scout batch respected the playbook (no ≤5d single-8-K cards) — redirect holding. Keep confirming.
+- WEBULL RECONNECTED: quotes flowing since 11-23. EPRE zero-entry patch + Webull both resolved (state/patches
+  empty). Don't re-ask the user. Autonomy on track.
+- vrp-spy-long DIED AT TRAIN 11-24 (t -0.49, mechanism failure, no holdout). Don't redesign.
 - ON1 real-price is the decisive read: -121.3 bps, t -2.29 at day 9/15. FAILs at day 15 (mean<0) ~early Dec;
   dispatcher auto-retires. Not my/user action. ON1 paper day-40 PASS needs +204 bps/day = impossible.
 - EPRE = only live hope: paper +21 bps (1,062/3k, t 0.71), real +81 bps / spread 12.7 bps / t 0.66. Both too
