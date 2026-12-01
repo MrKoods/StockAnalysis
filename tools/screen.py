@@ -46,7 +46,9 @@ def family(item: str) -> str:
 
 def panels() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Open and close, sessions x tickers, through SCREEN_END."""
-    bars = rd.daily(rd.universe("all"))
+    # universe("all") excludes the index/hedge ETFs (since 2026-11-13), but SPY is the market/drift baseline
+    # every column is measured against - request it explicitly or drift_bps/event_returns KeyError on 'SPY'.
+    bars = rd.daily([*rd.universe("all"), "SPY"])
     opens = pd.DataFrame({t: d["open"] for t, d in bars.items()})
     closes = pd.DataFrame({t: d["close"] for t, d in bars.items()})
     opens.index = closes.index = pd.to_datetime(opens.index).normalize()

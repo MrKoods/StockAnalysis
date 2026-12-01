@@ -66,6 +66,12 @@
   dispatcher stops launching roles after the first logged-out one. Nothing left for you here.
 
 ## Fixed
+- 2026-12-01: screen failed `KeyError: 'SPY'`. CAUSE screen.py:50 `panels()` used `rd.daily(rd.universe("all"))`
+  but universe("all") excludes ETFs (SPY included) since the 11-13 hedge change (research_data.py:133). SPY is the
+  market/drift baseline in drift_bps (:60) + event_returns (:73). Latent since 11-13; fired now because the screen
+  is 28-day gated and last ran 11-03 (state/screen.json). Fix: request SPY explicitly, `[*rd.universe("all"),"SPY"]`.
+  Proven by tests/test_eng_screen_spy.py. Runs clean next dispatch (time-gated). If any other screen/research tool
+  that needs SPY breaks the same way, it's the same ETF exclusion - add SPY to its ticker list.
 - 2026-11-21: webull_auth Quote give-ups no longer wake the Engineer daily (auditor Rec #1). ops_monitor.check_tasks
   already detected `webull_signed_out` and named the user fix in the alert, but line 145 appended the failure to
   `f.diagnose` UNCONDITIONALLY -> engineer.prepare minted a ticket every dark day (9 of 11 "couldn't fix" autonomy
