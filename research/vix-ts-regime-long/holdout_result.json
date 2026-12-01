@@ -1,0 +1,12 @@
+{
+  "runs": 1,
+  "status": "done",
+  "bar": 3.0,
+  "t": 2.06,
+  "mean_bps": 114.9,
+  "n_trades": 118,
+  "n_periods": 43,
+  "passed": false,
+  "chosen": "bw_h5",
+  "error": ""
+}

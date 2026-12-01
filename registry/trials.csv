@@ -60,3 +60,4 @@ date,idea_id,family,stage,variants,data,result_t,result_bps,verdict,note
 2026-11-20,antitakeover-adoption-short,8k_5_03,search,6,2005-01-01..2013-12-31,0.64,59.81,,team train run
 2026-11-24,vrp-spy-long,cboe_vrp,search,6,2000-01-01..2013-12-31,-0.49,-10.3,,team train run
 2026-12-01,vix-ts-regime-long,cboe_vrp,search,5,2014-01-01..2019-12-31,3.22,92.58,,team train run
+2026-12-01,vix-ts-regime-long,cboe_vrp,holdout,1,2020-01-01..2026-10-31,2.06,114.9,fail,team holdout (one look)
