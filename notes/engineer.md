@@ -28,6 +28,16 @@
 - The EPRE and Webull bullets below are kept for history; both are closed.
 
 ## Open / for the user (not my editable files)
+- 2026-12-02 state/engineer.json NOT PERSISTING -> Engineer re-woken for an already-fixed ticket. The 12-01 screen
+  fix ran `ok`/`applied`, so mark_handled (engineer.py:196) cleared pending + prepare (:335) set last_run=12-01.
+  But engineer.json on disk is back at last_run=2026-11-04 with the 12-01 ticket still `pending`/not `handled` -
+  that one file reverted to pre-12-01 while every other 12-01 write persisted. Likely commit a718ea5 "pre-dispatch
+  2026-12-02 (user's session)" restored an old engineer.json. Replay loop: last_run=11-04 keeps collect()'s window
+  over 12-01-dispatch.log:8 (`screen failed: 'SPY'`), re-minting the ticket each dispatch. Does NOT escalate
+  (attempts increment also lost in the revert) - silent daily re-wake, wasted Opus. Should self-heal: today's `ok`
+  run re-runs mark_handled; if engineer.json then stays put, it stops. OFF-LIMITS (engineer.py = my own guard; also
+  not patchable) -> proposal in reports/2026-12-02-engineer.md. DON'T hand-edit engineer.json. If it re-fires
+  2026-12-03+, the revert is systematic -> the git/commit path needs the user. Don't re-diagnose the screen bug (fixed).
 - 2026-11-19 V4 EPRE Signals scan crashed: `KeyError: 'posted'` at StockAnalysis-V4\epre\paper.py:185
   (`buys["posted"]`), called from signals() line 239 -> _lines(). ROOT CAUSE paper.py:233:
   `rows[[...comprehension...]]` -> when rows is EMPTY the list is `[]` and pandas `df[[]]` selects ZERO
@@ -70,8 +80,9 @@
   but universe("all") excludes ETFs (SPY included) since the 11-13 hedge change (research_data.py:133). SPY is the
   market/drift baseline in drift_bps (:60) + event_returns (:73). Latent since 11-13; fired now because the screen
   is 28-day gated and last ran 11-03 (state/screen.json). Fix: request SPY explicitly, `[*rd.universe("all"),"SPY"]`.
-  Proven by tests/test_eng_screen_spy.py. Runs clean next dispatch (time-gated). If any other screen/research tool
-  that needs SPY breaks the same way, it's the same ETF exclusion - add SPY to its ticker list.
+  Proven by tests/test_eng_screen_spy.py AND in production: 2026-12-02-dispatch.log:8 `screen: 57 variants, 0 leads`
+  (clean, no crash), screen.json date 2026-12-02. CLOSED - don't reopen. If any other screen/research tool that
+  needs SPY breaks the same way, it's the same ETF exclusion - add SPY to its ticker list.
 - 2026-11-21: webull_auth Quote give-ups no longer wake the Engineer daily (auditor Rec #1). ops_monitor.check_tasks
   already detected `webull_signed_out` and named the user fix in the alert, but line 145 appended the failure to
   `f.diagnose` UNCONDITIONALLY -> engineer.prepare minted a ticket every dark day (9 of 11 "couldn't fix" autonomy
