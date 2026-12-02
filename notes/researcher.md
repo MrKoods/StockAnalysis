@@ -1,5 +1,23 @@
 # Researcher notes
 
+## 2026-12-02 — ceo-departure-short (planned, check+smoke pass) — SHORT, 20-day residual drift
+- Family `8k_5_02` (only prior use = 2005-2013 screen, 3 variants → in luck bar; 2014+ clean). SHORT S&P 1500
+  on an 8-K 5.02 whose text = forced CEO departure. Reused special-div text skeleton + material-impairment
+  SHORT sign `(hedge_ret - stock_ret)*1e4`. Day-0 close (entry_session), hold 20, hedged per index, month cluster.
+- FROZEN filter = CEO title within ~160 non-period chars of a departure verb (either order), NOT retire, NOT
+  death. KEY: bare "CEO-anywhere AND depart-anywhere" gave 716/yr (caught OTHER officers' departures in 5.02s
+  that merely mention the CEO); proximity co-occurrence cut it to 65/yr (card's ~100-150 est; just above its
+  60/yr floor). `\bdepart(ure|ed|ing|s)?\b` excludes "department". Calibrated on COUNTS only (smoke hides perf),
+  as the card asks. Kept CEO-only (didn't broaden to CFO/COO).
+- Train 2014-2019 / holdout 2020-2026-10-31 (clean). ratio 1.14. Checked: a longer train does NOT help the
+  power gate — the gate scales exp holdout t by the holdout/train ratio, so the binding effect-size e is ≈
+  invariant to train length. Underpower is likeliest death: ~5 hedged events/mo → need residual ~100-130 bps
+  net for train t ≈2.18; we short AFTER the day-0 drop, so the realised residual may be small.
+- 6 variants; chosen ceo_sudden_sp1500_h20. e1 (day late) + h10/h20 = residual-drift reads; anydepart (keeps
+  retirements) = does the filter earn it; midsmall/sp500(PIT) thinner sub-cuts (own power caveat). Borrow NOT
+  in real_hedged_bps (sp600 hard-to-borrow) — Director checks. Promotable day-0 SHORT; metric real_hedged_bps,
+  pass 30/t2.0.
+
 ## 2026-12-01 — vix-ts-regime-long (planned, check+smoke pass) — VIX term-structure angle
 - Family `cboe_vrp` (2nd idea; vrp-spy-long used 2000-2013, 6 variants → +6 in luck bar = 11, luck t ~2.19).
 - Signal: backwardation VIX > VIX3M (rd.cboe(['VIX','VIX3M'])) → LONG SPY at t+1 close, hold 5, exit close,
@@ -22,57 +40,19 @@
   spec min_days 10/max_days 60; verdict may take >40 cal days. Overlapping SPY longs: runner supports it
   (vrp-spy-long precedent) — no build request. ^VIX3M paper fetch = build request IF runner can't get it.
 
-## 2026-11-24 — vrp-spy-long (planned, check+smoke pass) — FIRST cboe()/ETF idea
-- Family `cboe_vrp` (NEW, whole history clean). Variance-risk-premium timing on SPY. VRP = VIX −
-  annualized 20-sess realized vol of SPY; z = (VRP − trailing mean)/std over zwin sessions.
-- KEY DESIGN CALL: tested LONG/SHORT, NOT long-only as the card asked. Reason: SPY has no hedge
-  (hedge SPY with SPY = 0) → paper metric must be real_bps = RAW SPY return → long-only "passes" on
-  the equity premium (unconditional monthly t≈2.2, no signal). Long high-VRP / short low-VRP is
-  beta-neutral: under the null the legs cancel, E[gross]=0, so a positive mean IS the VRP edge. Also
-  the ONLY way this is promotable (long-only demeaned rule can't be expressed in real_bps). Documented
-  prominently in PLAN for Skeptic/Director. Short SPY overnight = tradeable on Webull margin (20-sess
-  hold, no PDT, no options).
-- Entry at NEXT session's close (not signal-day close) to dodge VIX's 16:15 ET close look-ahead
-  (cboe() docstring). Overlapping DAILY entries (not non-overlap monthly) so paper accrues ~1 exit/day
-  — a monthly rule gives ~1 trade/month and could never reach min_days in 20-45d. cluster=month (hold
-  20>10) handles overlap in research.
-- COST TRAP (reuse): SPY isn't in sp500/400/600, but `universe` only sets the cost floor. `["sp500"]`
-  alone FORCES pit_filter (jobs static-checks the literal) which DELETES SPY (not a member). So used
-  `["sp500","sp400"]` → floor 12 bps RT (overcharges SPY ~6-12×; true ~1-2 bps). Conservative; paper
-  charges SPY's real captured spread. cost_bps 2 (my est; dominated by the 12-bp floor).
-- 6 variants k∈{0,.5,1}×zwin∈{126,252}; CHOSEN pre-registered = k0_z126 (median split, 6-mo window;
-  252 needs 272 sessions but paper download is only ~275 cal days ≈275 sess → 126 is the safe choice).
-  strategy.py mirrors k0_z126. Not best-of-train; others are robustness.
-- Windows train 2000-2013 / holdout 2014-2026-10-31. ratio≈0.92 → exp holdout t≈train t×0.96; need
-  train t≥~2.43 to clear the underpower gate. Expect holdout death even on a good train (winner's
-  curse). Adjacency risk DISCLOSED: pre-team "VIX timing" died on 2018-26 holdout; VRP≠VIX-level and
-  cboe_vrp is new, but my holdout overlaps 2018-26 — false-PASS risk flagged for Skeptic.
-- Smoke (2000): k0_z126 252 trades/12 periods, scales down with k and up-warm-up with zwin. Good.
+## 2026-11-24 — vrp-spy-long (cboe_vrp; DIED on 2020-26 holdout) — FIRST cboe()/ETF idea
+- VRP timing on SPY (VIX minus 20-sess realized vol; z-score). Key lessons also in the vix entry above: SPY
+  has no hedge so long-only "passes" on the equity premium → used beta-neutral long/short (the only promotable
+  form); cost trap = universe `["sp500","sp400"]` for the floor (SPY isn't a member; `["sp500"]` alone forces
+  pit_filter which DELETES SPY); entry at NEXT close (VIX 16:15 look-ahead); overlapping daily entries so paper
+  accrues. 6 variants k×zwin, chosen k0_z126. Train 2000-2013 / holdout 2014-2026.
 
-## 2026-11-20 — antitakeover-adoption-short (planned, check+smoke pass)
-- research/antitakeover-adoption-short/ + strategies/. Family `8k_5_03` (used only 2005-2013 screen, 3
-  variants → 2014+ clean). SHORT an 8-K item 5.03 that ADOPTS a stockholder rights plan / poison pill
-  (Ryngaert 1988 ~-150 bps CAR; Gompers-Ishii-Metrick G-index underperformance → post-announce drift).
-  Day-0 close entry (entry_session), hold 15, hedged per index, month cluster. Reused special-div
-  skeleton (text filter) + material-impairment SHORT sign `(hedge_ret - stock_ret)*1e4`.
-- FROZEN filter = require BOTH PILL_RE (`rights (plan|agreement)|poison pill`) AND ADOPT_RE
-  (`\badopt | enter(ed) into | declar… dividend`). The declare-a-dividend-of-rights arm is ESSENTIAL —
-  the canonical pill PR is "declared a dividend of one preferred share purchase right", NOT "adopted".
-  A tight adopt-adjacency regex I tried first MISSED it (2 vs 18 sp1500 events in smoke 2005) — fixed at
-  pre-reg (counts only, no perf). NO negative keyword list: terminat/expir/amend/redeem all appear in
-  genuine adoptions (5.03 = bylaw amendment; adoptions describe expiry/termination/redemption provisions).
-  Positive-indicator design keeps out terminations; residual amendment/termination contamination is
-  CONSERVATIVE for a short (amend ~neutral, terminate bullish → both worsen the measured short).
-- Windows: train 2005-2013 (REUSED screen window, has 2008-09 pill wave), holdout 2014-2026-10-24 CLEAN
-  (has 2020 COVID crisis-pill wave). ratio ≈1.42 (good power). 5.03 item codes exist from 2004-08.
-- 6 variants CONFIGS name→(entry_mode,univ,hold): e0_sp1500_h15 CHOSEN; h10/h5 horizon; midsmall; sp500
-  PIT; e1 (a session late). Smoke 2005: sp1500 18, midsmall 9, sp500 5 — sp1500 ample, sub-cuts thinner.
-- CENTRAL risk for Skeptic/Director: most of the -150 is priced by day-0 close (we short AFTER the
-  intraday drop) → betting on ~50-80 bps residual; if ≤ cost dies at train. e0-vs-e1 + h5/h10/h15 are the
-  reads. Survivorship AMBIGUOUS for this short (down-leavers absent=conservative; acquired-up leavers
-  absent=too-favorable) → prefer sp500-PIT read. Borrow NOT priced by real_hedged_bps (Director checks).
-- PROMOTABLE day-0 SHORT (edgar_live built). strategy.py mirrors PILL+ADOPT; metric real_hedged_bps
-  (runner hedges SPY only — research per-index; noted). pass_mean_bps 30, t 2.0.
+## 2026-11-20 — antitakeover-adoption-short (planned) — SHORT poison-pill adoption
+- Family `8k_5_03` (2005-2013 screen used; train REUSED 2005-2013, holdout 2014-2026 clean, ratio 1.42).
+  SHORT 8-K 5.03 adopting a rights plan. FROZEN = PILL_RE AND ADOPT_RE; the "declared a dividend of one
+  preferred share purchase right" arm is ESSENTIAL (the canonical pill PR, not the word "adopt") — a tight
+  adopt-adjacency regex MISSED it (2 vs 18 in smoke), calibrated on counts. Positive-indicator design, no
+  negative keyword list. 6 variants, chosen e0_sp1500_h15. Promotable day-0 SHORT, real_hedged_bps 30/t2.0.
 
 ## 2026-11-20 — buyback-announcement-long (planned, check+smoke pass)
 - Family `8k_8_01`. LONG 8-K 8.01 open-market SHARE REPURCHASE authorization (Peyer-Vermaelen 2009).
@@ -119,8 +99,8 @@
   description first_session entry_session. items = comma-sep 8-K codes. forms match /A too. 8-K item
   codes from 2004-08. first_session = first OPEN after public; entry_session = first session whose CLOSE
   is still buyable (SEC accepted before 15:30 ET that day, else next). Use entry_session for DAY-0 close.
-- filing_text(df) adds text + exhibit + has_text. 5.03 coverage 5849/11300 ≈52%; 8.01 83802; 2.06 447.
-  has_text False = not downloaded (skip). Split an event by WHAT it says via a FROZEN regex on
+- filing_text(df) adds text + exhibit + has_text. 5.03 coverage 5849/11300 ≈52%; 8.01 83802; 2.06 447;
+  5.02 59386. has_text False = not downloaded (skip). Split an event by WHAT it says via a FROZEN regex on
   text.fillna("")+" "+exhibit.fillna(""). Freeze the regex at pre-reg; a tuned keyword list = a variant.
 - Hedge per index: rd.index_of(tickers)→{tkr:'sp500'|'sp400'|'sp600'}; rd.hedge_ticker(ix)→SPY/IJH/IJR.
   Load funds in rd.daily(syms+["SPY","IJH","IJR"]). Hedged SHORT gross=(hedge_ret-stock_ret)*1e4;
@@ -151,3 +131,6 @@
   day-0. Day-0 paper IS built (2026-11-14: edgar_live + run_day0 + same_close) → day-0 ideas promotable.
 - Day-0 close entry means we buy/short AFTER the intraday announcement move → design for the RESIDUAL
   drift, not the full CAR; make e0-vs-e1 a variant to show the entry timing earns its keep.
+- A text-split event filter must tie the keyword to the RIGHT subject: require the signal term and the
+  identifier to CO-OCCUR within ~1 sentence (proximity), else a long filing's unrelated mention matches
+  (ceo-departure: CEO-anywhere+depart-anywhere = 716/yr → proximity = 65/yr). Calibrate on COUNTS only.
