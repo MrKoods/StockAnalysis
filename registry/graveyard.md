@@ -32,3 +32,4 @@ Price/volume patterns on free hourly/daily data are largely exhausted; edges fou
 - **antitakeover-adoption-short** (2026-11-20): train result below the minimum: chosen e0_sp1500_h15 t 0.64, 59.81 bps after cost 25.0 bps round trip - no holdout spent, no review needed
 - **vrp-spy-long** (2026-11-24): train result below the minimum: chosen k0_z126 t -0.49, -10.3 bps after cost 12.0 bps round trip (real-spread floor; plan said 2.0) - no holdout spent, no review needed
 - **vix-ts-regime-long** (2026-12-01): holdout FAIL: t 2.06 vs bar 3.00, 114.9 bps
+- **ceo-departure-short** (2026-12-02): train result below the minimum: chosen ceo_sudden_sp1500_h20 t -0.68, -31.72 bps after cost 25.0 bps round trip - no holdout spent, no review needed
