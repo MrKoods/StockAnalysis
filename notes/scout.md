@@ -1,13 +1,21 @@
 # Scout notes (max ~150 lines)
 
+## Last run: 2026-12-03
+- Run reason: scouting (0 ideas waiting, target 5)
+- Ideas at start: 0 (vix-ts-regime-long holdout FAIL t 2.06 vs 3.00; ceo-departure-short train FAIL t -0.68)
+- Added 1 new idea: dividend-increase-drift-long (8k_8_01)
+- Pipeline now at 1 idea (idea stage)
+- dividend-increase-drift-long: Priority #2 longer hold. 8-K 8.01 text filter: regular quarterly dividend increase (not special, not buyback). Distinct from prior 2 dead 8k_8_01 ideas; irreversible commitment signal per Grullon 2002 JF. Gross 65 bps est., cost 15 bps. Event count ~60-200/yr depending on threshold (researcher to verify). Holdout 2020-2026 clean.
+- cboe_vrp family NOW EXHAUSTED (all periods used: search 2000-2013, 2014-2019, holdout 2020-2026 FAIL). No more cboe_vrp ideas possible.
+- ETF overnight premium: collecting since 2026-11-23, ~10 days now. Decision point ~mid-Dec (~20 days).
+
 ## Last run: 2026-11-30
 - Run reason: scouting (0 ideas waiting, target 5)
 - Ideas at start: 0 (all previous dead/dropped)
 - Added 2 new ideas: vix-ts-regime-long (cboe_vrp), ceo-departure-short (8k_5_02)
-- Pipeline now at 2 ideas (idea stage)
-- vix-ts-regime-long: Strategist's explicit "New area" (PLAYBOOK.md 2026-11-28). Buy SPY close in VIX3M/VIX backwardation, hold 5d. Gross 25 bps vs 8 bps cost (marginal). Event count ~40-50 days/yr. Researcher must verify backwardation frequency in 2014-2019 train and check paper_runner handles overlapping SPY positions.
-- ceo-departure-short: 8k_5_02 (3 screen variants, screen undifferentiated; this is CEO-specific text filter + 20d hold SHORT). Denis-Denis (1995) show forced CEO turnover → -12% CAR first year. Gross 150 bps vs 20 bps cost. Clean holdout 2014-2026.
-- ETF overnight premium: still collecting (started 2026-11-23, ~7 days). Revisit at ~20 days (mid-Dec) when SPY open spread is measurable.
+- vix-ts-regime-long: Strategist's explicit "New area" (PLAYBOOK.md 2026-11-28). Buy SPY close in VIX3M/VIX backwardation, hold 5d. Gross 25 bps vs 8 bps cost. → DEAD: holdout FAIL t 2.06 vs bar 3.00
+- ceo-departure-short: Denis-Denis (1995) CEO turnover short, 20d hold. → DEAD: train FAIL t -0.68, -31.72 bps
+- ETF overnight premium: started collecting 2026-11-23.
 
 ## Last run: 2026-11-23
 - Run reason: scouting (0 ideas waiting, target 5)
@@ -42,6 +50,8 @@
 - issuer-self-tender-long-day0: estimated 20-30 events/year → below 60/year threshold; keep in notes as deferred
 
 ## Resolved — don't repeat
+- **cboe_vrp: ALL PERIODS EXHAUSTED** (search 2000-2013, 2014-2019, holdout 2020-2026 FAIL t 2.06).
+  VIX-based timing signals are DONE. No clean period remains for any new cboe_vrp idea.
 - 8-K screen (57 variants, 2005-2013 LONG direction): ALL VIABLE LONG LEADS EXHAUSTED
   (best-of-57 luck t ~2.84; none clear 50 bps gross + mechanism threshold)
 - announcement_premium: GONE — both earnings-announcement-risk-premium and eap-small-cap-long dropped;
@@ -96,20 +106,21 @@
 
 ## Needs data - new finding (2026-11-30)
 - tools/ideas.py enforces a minimum cost of 7.2 bps (sp500 close-to-close, individual stock floor from fill_costs.json). ETF strategies (SPY) have actual costs ~1-2 bps/side but cannot be registered at their real cost. If a future ETF strategy idea needs a cost below 7.2 bps to pass the 3x hurdle, the Engineer would need to add an ETF cost row to fill_costs.json. File to Director as a build request when needed.
+- **S&P 500 post-reconstitution reversal SHORT** (Priority #1 forced flows): team/ref/sp500_membership.csv HAS historical start/end dates (1996+) for each S&P 500 member. Lynch-Mendenhall (1997 RFS): ~4% negative CAR over 60 days after effective date. 20-day gross ~130 bps SHORT vs ~20 bps cost. BUT sp500_membership.csv is stale since 2026-08-18 (source: github.com/fja05680/sp500); needs automated weekly refresh for paper trading. Also S&P 400+600 membership data not available. If limited to S&P 500 adds: ~20-30 events/year → below 60/year minimum; needs sp400/sp600 data too. Deferred until: (1) live sp500_membership.csv updates wired in, (2) S&P 400/600 membership history obtained.
+- **M&A cash-deal target long** (merger arb premium): Mitchell-Pulvino (2001 JF) ~1%/month merger arb for large-cap cash targets (~80 bps per 40-day hold). Needs: delisted stock price history (Norgate/CRSP) since acquired companies leave rd.daily() (today's S&P 1500 only). Without delisted prices, can't backtest historical targets. Event count S&P 1500 cash deals: ~50-80/year (borderline 60/year minimum).
 
 ## Family status (clean holdouts only shown)
 | family | status |
 |---|---|
-| cboe_vrp | vrp-spy-long DEAD (train t -0.49). vix-ts-regime-long now registered (VIX3M/VIX backwardation, 5d hold, 7 total variants). Train 2014-2019; holdout 2020-2026. Researcher must verify event count in 2014-2019 train. |
-| activist_13d | holdout 2016-2026 technically clean but BOTH angles exhausted (t 0.17, t -0.35); done |
-| 8k_8_01 | holdout 2020-2026 clean (search 2005-2019 used); buyback-announcement-long registered |
-| 8k_1_01 | holdout 2014-2026 clean (3 screen variants only); acquirer-stockdeal-short40 registered (40d hold, Director invited revival) |
-| 8k_5_03 | antitakeover-adoption-short DEAD (train t 0.64 below minimum). Holdout 2014-2026 spent (1st use). |
-| 8k_5_02 | holdout 2014-2026 clean (3 screen variants only). ceo-departure-short registered (20d CEO text-filter). |
-| 8k_1_02 | holdout 2014-2026 clean; screen flat (+4-7 bps); no published edge for 15-day drift |
+| cboe_vrp | EXHAUSTED: vrp-spy-long DEAD train, vix-ts-regime-long DEAD holdout FAIL t 2.06. All periods used. |
+| activist_13d | holdout technically clean but BOTH angles exhausted (t 0.17, t -0.35); done |
+| 8k_8_01 | holdout 2020-2026 clean; 13 variants used; dividend-increase-drift-long registered (20d, Grullon 2002) |
+| 8k_1_01 | holdout 2014-2026 clean (3 screen variants only); no current registered idea; acquirer angles dropped |
+| 8k_5_03 | antitakeover-adoption-short DEAD (train t 0.64). Holdout 2014-2026 spent (1st use). |
+| 8k_5_02 | holdout 2014-2026 clean; ceo-departure-short now DEAD (train t -0.68). Clean 2014-2026 holdout unused. |
+| 8k_1_02 | holdout 2014-2026 clean; screen flat (+4-7 bps); no published edge for drift |
 | 8k_2_01 | holdout 2014-2026 clean; screen flat; completion returns mostly priced at announcement |
 | 8k_2_03 | holdout 2014-2026 clean; screen flat; mixed signal without text |
-| 8k_5_02 | holdout 2014-2026 clean; screen -3 to -6 bps; 15d edge below floor; skip unless longer hold |
 | 8k_5_07 | holdout 2014-2026 clean; not in filing_text; screen not a lead |
 | corporate_events | holdout 2018-2026 FAILED; don't use |
 | pre_holiday | clean but Director dropped 2 variants; next needs very strong bps evidence |
