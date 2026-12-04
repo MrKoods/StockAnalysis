@@ -82,18 +82,26 @@ refills every weekday. Every drop note states the reason (the Scout reads state/
 - V4 EPRE real-price: the bright spot (+91.7 bps, 12.6 bps spread, t 1.48 on 5 exit days - too early to trust t).
   Real-money gate = cp B AND the real-price condition. Nothing for the user to do yet.
 
-## Watch next run (updated 2026-12-01 refill run)
-- vix-ts-regime-long CLOSED DEAD 12-01: spent its holdout, FAILED (t 2.06 vs 3.00 bar, 114.9 bps). This was the
-  first real holdout test of the playbook's #1 VRP/term-structure direction — a clean fail, not a design flaw.
-  The direction is NOT exhausted (vrp-spy died at train on mechanism; this one reached holdout and just missed).
-  Noted for the end-Dec "ETF/VRP direction on trial" read (Auditor Rec-2) — one near-miss holdout, not a verdict.
-- QUEUED 12-01: ceo-departure-short (8k_5_02, 20d SPY-hedged short). Room opened (0/1) and it was the only idea
-  waiting + nothing stronger. Differentiated (CEO text filter + 20d re-rating drift, NOT a <=5d single-8-K
-  reaction), gross ~150 bps >> 60 bps hurdle, family barely mined (3 variants, 0 holdouts), train 2014-19 /
-  holdout 2020-26 avoids the 2005-13 screen window. Pipeline now 1/1; nothing more to queue until it clears.
-  Researcher must: verify event count >=60/yr on train, state sp400/600 survivorship in PLAN, confirm short
-  borrow feasible for small caps (card suggests sp500+sp400 first).
-- Mon 11-30 Scout batch respected the playbook (no ≤5d single-8-K cards) — redirect holding. Keep confirming.
+## Watch next run (updated 2026-12-04)
+- CHECKPOINT 12-04 — V3 ON1 forward reached day 40: FAIL. Decisive rule = real-price (TEAM.md settled fact: ON1
+  retires on real-price FAIL, not paper day 40). Real-price 13 days: -123.8 bps/trade, t -2.72, COLLECTING —
+  FAILs at 15 quote days (mean<0) -> dispatcher auto-retires (retire_on1). Forward day-40 rule also = FAIL (mean
+  +11.7 bps but day-t 0.50 << 2; paper day 34 +14.2 bps, outlook needs +286 bps/day to PASS = impossible). No
+  Director action: ON1 is V3 read-only, no gate entry; auto-retire is the dispatcher's. NOT a user action.
+- ceo-departure-short DIED (now stage dead) — that's why room reopened to 0/1. (Was queued 12-01.)
+- QUEUED 12-04: dividend-increase-drift-long (8k_8_01, 20d LONG S&P1500). Only idea waiting. Passes the single-8-K
+  stop-list REVIVAL test (named re-rating mechanism past day-0 close + 20d hold where 15bps cost is small) -> it's
+  a priority-#2 longer-hold-drift idea, not stop-listed. Gross ~65/15 = 4.3x hurdle; clean unspent 2020-26 holdout
+  (bar 3.00). Differentiated from the 2 dead 8.01 longs (buyback train t-0.8; special-div Skeptic t2.67) by the
+  irreversible-quarterly-increase signal + strongest academic chain (Grullon 2002, Benartzi 1997). Risk: family
+  pattern (2 deaths) — but both died cheaply at train/Skeptic, holdout never touched; train is the cheap filter.
+  Researcher must: verify >=60 meaningful increases/yr train 2014-19 (drop at plan if below), confirm gross
+  post-day-0-close residual clears 3x cost at train BEFORE holdout, test full S&P1500, state sp400/600 survivorship.
+  Pipeline now 1/1; nothing more to queue until it clears.
+- vix-ts-regime-long CLOSED DEAD 12-01: spent its holdout, FAILED (t 2.06 vs 3.00 bar, 114.9 bps) — first real
+  holdout test of the VRP/term-structure direction, a clean miss not a design flaw. For the end-Dec "ETF/VRP on
+  trial" read (Auditor Rec-2): one near-miss holdout, not a verdict.
+- Mon Scout batch respected the playbook (no ≤5d single-8-K cards) — redirect holding. Keep confirming.
 - WEBULL RECONNECTED: quotes flowing since 11-23. EPRE zero-entry patch + Webull both resolved (state/patches
   empty). Don't re-ask the user. Autonomy on track.
 - vrp-spy-long DIED AT TRAIN 11-24 (t -0.49, mechanism failure, no holdout). Don't redesign.
