@@ -1,5 +1,18 @@
 # Researcher notes
 
+## 2026-12-04 — dividend-increase-drift-long (planned, check+smoke pass) — 3rd 8k_8_01 LONG
+- Near-clone of special-dividend-drift-long skeleton (same family, 8.01 text-split, LONG day-0 close,
+  hold 20, month cluster, hedged per index, 5 variants, chosen all_sp1500_h20). Only the FROZEN regex
+  differs. Train 2014-2019 (reused), holdout 2020-2026-10-31 (clean; family used 2005-2013 + 2014-2019×2).
+- FROZEN DIV_INCR_RE = POSITIVE-INDICATOR proximity: (increas|rais) within 55 chars of
+  `quarterly(?:\s+\w+){0,3}?\s+dividend`, EITHER order. No negative keyword list — naturally excludes
+  specials/buybacks/initiations (ceo-departure proximity lesson). Smoke 2014: 75 sp1500/yr (card 60-120),
+  midsmall 41, sp500-PIT 32 — in range, not a false-positive flood. Calibrated on COUNTS only.
+- COST TRAP: universe incl sp600 → harness floor 22.4 bps (sp600 close), but events skew sp500 (real ~7).
+  So charged cost is a CONSERVATIVE overcharge; cost_bps 25. 3× hurdle (~66-75 gross) is TIGHT vs card's
+  ~52-65 gross residual — the main death risk. all_sp500 variant shows realistic ~7 bps cost. Power ~2.18
+  train t needed (ratio 1.14). Promotable day-0; metric real_hedged_bps 30/t2.0, max_signals/day 20.
+
 ## 2026-12-02 — ceo-departure-short (planned, check+smoke pass) — SHORT, 20-day residual drift
 - Family `8k_5_02` (only prior use = 2005-2013 screen, 3 variants → in luck bar; 2014+ clean). SHORT S&P 1500
   on an 8-K 5.02 whose text = forced CEO departure. Reused special-div text skeleton + material-impairment
