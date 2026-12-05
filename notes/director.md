@@ -38,6 +38,10 @@ Director code/pipeline action — but recorded here so the dispatcher clears it,
 - Veins now exhausted here: calendar (every variant dropped on cadence/mining), single-8-K LONG (all screened
   out, screen luck-t 2.84 beats nothing), pre_earnings, self_tender, proxy_contest, seo_offering, 10k/10q_timing,
   insider (no clean period). Remaining 8-K angles need text parsing we don't have.
+- 8-K item-8.01 LONG vein EXHAUSTED (2026-12-05): 3 deaths (special-div, buyback, dividend-increase), each at
+  train/Skeptic, holdouts untouched — the re-rating is priced by day-0 close, day-20 residual ~= cost. Don't
+  re-queue an 8.01 long. cboe_vrp (VRP/term-structure) near-exhausted too: vrp-spy train-death + vix-ts
+  holdout near-miss (t 2.06 vs 3.00).
 - Un-paper-tradable cadence (<~20 trade-days/yr: calendar, pre-holiday) can NEVER build a 20-40d paper test -> drop.
 - Small-cap-ONLY LONG keeps inverting and killing ideas (reg-fd, analyst-init, restructuring, activist-13d,
   proxy-contest). If an idea is a small-cap-only long, require the Researcher to test full S&P 1500 too.
@@ -82,22 +86,21 @@ refills every weekday. Every drop note states the reason (the Scout reads state/
 - V4 EPRE real-price: the bright spot (+91.7 bps, 12.6 bps spread, t 1.48 on 5 exit days - too early to trust t).
   Real-money gate = cp B AND the real-price condition. Nothing for the user to do yet.
 
-## Watch next run (updated 2026-12-04)
-- CHECKPOINT 12-04 — V3 ON1 forward reached day 40: FAIL. Decisive rule = real-price (TEAM.md settled fact: ON1
-  retires on real-price FAIL, not paper day 40). Real-price 13 days: -123.8 bps/trade, t -2.72, COLLECTING —
-  FAILs at 15 quote days (mean<0) -> dispatcher auto-retires (retire_on1). Forward day-40 rule also = FAIL (mean
-  +11.7 bps but day-t 0.50 << 2; paper day 34 +14.2 bps, outlook needs +286 bps/day to PASS = impossible). No
-  Director action: ON1 is V3 read-only, no gate entry; auto-retire is the dispatcher's. NOT a user action.
-- ceo-departure-short DIED (now stage dead) — that's why room reopened to 0/1. (Was queued 12-01.)
-- QUEUED 12-04: dividend-increase-drift-long (8k_8_01, 20d LONG S&P1500). Only idea waiting. Passes the single-8-K
-  stop-list REVIVAL test (named re-rating mechanism past day-0 close + 20d hold where 15bps cost is small) -> it's
-  a priority-#2 longer-hold-drift idea, not stop-listed. Gross ~65/15 = 4.3x hurdle; clean unspent 2020-26 holdout
-  (bar 3.00). Differentiated from the 2 dead 8.01 longs (buyback train t-0.8; special-div Skeptic t2.67) by the
-  irreversible-quarterly-increase signal + strongest academic chain (Grullon 2002, Benartzi 1997). Risk: family
-  pattern (2 deaths) — but both died cheaply at train/Skeptic, holdout never touched; train is the cheap filter.
-  Researcher must: verify >=60 meaningful increases/yr train 2014-19 (drop at plan if below), confirm gross
-  post-day-0-close residual clears 3x cost at train BEFORE holdout, test full S&P1500, state sp400/600 survivorship.
-  Pipeline now 1/1; nothing more to queue until it clears.
+## Watch next run (updated 2026-12-05, weekly review)
+- WEEKLY REVIEW 12-05 done: reports/2026-12-05-director.md. No pipeline actions (empty queue, no
+  checkpoints/holdouts/promotions). No new auditor report yet (Auditor runs after me today).
+- dividend-increase-drift-long DIED AT TRAIN 12-04 (t 0.24, +7.08 bps after 25 bps cost, holdout NOT spent).
+  Correct cheap kill. **It was the 3rd dead 8-K 8.01 LONG** (special-div, buyback, dividend-increase) — the
+  8.01-long vein is EXHAUSTED: the re-rating is in by the day-0 close, day-20 residual ~= cost. Don't re-queue
+  an 8.01 long; if the Scout sends one, drop it with that reason. (Added to Resolved below.)
+- PIPELINE EMPTY (0 idea/queued/planned/review). Scout refills Mon 12-07 (+Thu). Nothing to queue this week.
+- ETF overnight premium = the remaining free lead, self-collecting (~mid-Dec Scout registration). Spreads look
+  good (close+open ~0.6-0.9 bps vs ~2 bps need). BUT ideas.py floors cost at 7.2 bps and fill_costs.json is a
+  COSTS file the Engineer may NOT edit (hard limit 7) -> an ETF cost row is a USER/cost-model decision, not a
+  build request. Not needed yet; raise it to the user the moment the ETF idea is actually registered.
+- CHECK NEXT RUN: did ON1 auto-retire on its real-price FAIL (day 15, -124 bps, t -2.72 — due ~now)? Monday's
+  Scout batch respects the playbook (ETF/vol-premium/longer-hold, NOT single-8-K or 8.01 longs)? new auditor
+  report (12-05)? EPRE cp B progress (1,092/3,000).
 - vix-ts-regime-long CLOSED DEAD 12-01: spent its holdout, FAILED (t 2.06 vs 3.00 bar, 114.9 bps) — first real
   holdout test of the VRP/term-structure direction, a clean miss not a design flaw. For the end-Dec "ETF/VRP on
   trial" read (Auditor Rec-2): one near-miss holdout, not a verdict.
