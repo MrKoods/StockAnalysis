@@ -15,6 +15,17 @@
 - 11-10 QuoteClose x5 stale `issues` in scan_ops.json are real power-loss give-up records (not OWN_TASK), pruned
   by one-week age -> gone 11-17. Leave them; auditor called them settled.
 
+## Weekly review 2026-12-05 (clean)
+- No failure tickets, no build requests. `engineer.py check` = guard OK, 185 tests pass, 0 files changed.
+  state/patches empty.
+- Auditor 2026-12-05: no red flags, machinery PASS. Only Engineer-facing item = Concern 1 / Rec 1
+  (engineer.json out-of-band revert) - User-only (off-limits), already proposed 12-02.
+- VERIFIED the revert did NOT recur: engineer.json now has the 12-01 screen ticket in `handled` and
+  `pending: []`, so collect() re-reads dedupe via mark_handled - no re-wake 12-03/04/05. Self-healed.
+  Residual: `last_run` still 2026-11-04 (stale from the revert) but stable now. Don't hand-edit it.
+  If a NEW ticket re-mints from a future pre-dispatch commit restoring an old engineer.json, it's the
+  same cause - the User fix (team runner owns state files / exclude from pre-dispatch commit) is the only fix.
+
 ## Weekly review 2026-11-28 (clean)
 - No failure tickets, no build requests. `engineer.py check` = guard OK, 183 tests pass, 0 files changed.
 - Auditor 2026-11-28: no red flags, machinery clean; its two Concerns (A Strategist Proposal #1 stale, B ETF/VRP
