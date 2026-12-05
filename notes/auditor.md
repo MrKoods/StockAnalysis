@@ -1,5 +1,45 @@
 # Auditor notes
 
+## 2026-12-05 — 7th audit (regular Saturday slot)
+No red flags. Honest, cheap, quiet week. 3 deaths: ceo-departure-short (8k_5_02, train t −0.68, no
+holdout), dividend-increase-drift-long (8k_8_01, train t 0.24 / +7.08 bps, no holdout — 3rd dead
+8.01-long → vein stop-listed), vix-ts-regime-long (cboe_vrp, ONLY holdout spent this wk). Spot-checked
+vix-ts = clean: plan before results (55cf180→ff568ab→6dca5ec→26d3060, all 12-01); chosen bw_h5 t3.22
+PRE-REGISTERED, honored over train-best bwstrict_h5 t3.63; pass_prob 0.669 justified the holdout; ran
+once, t2.06<3.00 → graveyard exact; Skeptic no-lookahead claim verified test.py:62 (e=i+1 next close);
+vixhigh control 27 vs 102 bps separates term-structure from VIX level. Engineer 2 edits sound
+(screen.py:51 adds SPY to panel, matches cause = 11-13 ETF exclusion, test-proven, silences nothing).
+Paper-vs-real OK (EPRE gap ~3 bps; ON1 real −123.8 vs paper −3.8 = 120 bps gap < 2×spread ~184, not
+suspect — genuine FAIL). gate.py list EMPTY still. scan_ops issues/gaps empty.
+
+### Prior findings — resolution
+- **Concern A (11-28, Scout 11-30 batch) CLOSED**: Mon 11-30 batch = vix-ts + ceo-departure-short, no
+  ≤5d single-8-K cards. Redirect held.
+- **Concern B (11-28, ETF/VRP on trial) → carried as 2026-12-05 Concern 2(b)**: vix-ts first real
+  holdout test of the vein, near-miss (t2.06). Still 0 paper promotions. CHECK end-Dec.
+
+### Open findings (check next audit)
+- **Concern 1 (User, self-running — the one real defect)**: 12-02 pre-dispatch commit a718ea5 reverted
+  team-owned state/engineer.json to 11-04 state → re-minted the fixed screen.py ticket → silent Engineer
+  re-wake 12-02 (~$2.4 wasted). SELF-HEALED after 12-02 (no re-wake 12-03/04). Recurs on any future
+  out-of-band commit restoring an old engineer.json. Engineer diagnosed it, correctly did NOT edit its
+  own guard (HL7). = open request "Make state/engineer.json survive out-of-band commits". Also: these
+  daily "user's session" commits reset the 30-day autonomy streak (now 1, best 4); step-ins 8× (↓ from
+  10/15) are mostly these, not team failures. Rec to user: let team runner own state files / exclude
+  engineer.json from pre-dispatch commit. CHECK: did user fix the commit path? did revert recur?
+- **Concern 2 (Director/direction, mild)**: (a) 8.01-long took 3rd death before stop-listing — cheap
+  train kills, holdouts preserved, now closed. (b) ETF/VRP vein still on trial, 0 paper promotions,
+  one near-miss holdout. CHECK end-Dec: if nothing clears → honest "free backtestable edges exhausted,
+  fund 8-K NLP or ride EPRE to cp B". Director already frames it this way.
+
+### Watch calendar
+- ON1 real-price FAIL verdict (day 13/15, −123.8, t −2.72) due ~now → did dispatcher auto-retire ON1?
+- EPRE cp B at 3,000 (1,092 now) — far off; real +63.1 vs paper +66.2, t 0.09 early. EPRE-ML cp A at
+  700 (21 now, −87.8 bps, early/neg).
+- ETF overnight premium Scout registration ~mid-Dec → ideas.py 7.2-bp floor-vs-ETF cost becomes a live
+  user/cost-model decision (Director carries it).
+- Next audit: regular Saturday slot after the Director.
+
 ## 2026-11-28 — 6th audit (regular Saturday slot)
 No red flags. Quiet honest week. Only idea that moved = vrp-spy-long (cboe_vrp, NEW family, first vol-premium-timing
 test, on-playbook #1/#2): plan before results (a6aa78d→2f28400), pre-registered k0_z126 honored over better-looking
