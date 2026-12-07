@@ -34,6 +34,8 @@ def _setup(monkeypatch, tmp_path, limited_role):
     monkeypatch.setattr(dispatch.jobs, "advance", lambda dry: [])
     monkeypatch.setattr(dispatch, "research_work", lambda: "RESEARCH idea-a")
     monkeypatch.setattr(dispatch, "review_work", lambda: None)
+    # No Engineer work in these tests (before 2026-12-07 that held only by accident: the REAL state/engineer.json)
+    monkeypatch.setattr(dispatch.engineer, "prepare", lambda *a, **k: None)
     ran = []
 
     def fake_run(role, cfg, why, today, dry):
