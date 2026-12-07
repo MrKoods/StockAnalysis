@@ -1,5 +1,14 @@
 # Scout notes (max ~150 lines)
 
+## Last run: 2026-12-07
+- Run reason: scouting (0 ideas waiting, target 5)
+- Ideas at start: 0 (dividend-increase-drift-long also dead per graveyard)
+- Added 1 new idea: sp500-momentum-long (price_momentum, new family)
+- Pipeline now at 1 idea (idea stage)
+- sp500-momentum-long: Priority #2 longer hold. Cross-sectional 12-1 month price momentum in S&P 500. Monthly rebalance, top decile (50 stocks) at month-end close, 20d hold, SPY hedge. Jegadeesh-Titman 1993; post-2000 gross estimate ~40 bps vs 7.2 bps RT cost = 5.6x hurdle. Key risk: momentum crashes (2020 COVID month). Price_momentum family has clean holdout (all history untouched).
+- Thoroughly reviewed: ETF overnight premium (wait until ~mid-Dec, still collecting); FOMC/macro cycles too few events (<60/year); cboe_vrp exhausted; 8-K short holds hard-stopped; event families with thin counts (<60/yr) skipped; long-term reversal/accruals/quality factor need data not in catalog.
+- ETF overnight premium: now ~14 days of collecting. Decision point approaching (~mid-Dec ~20 days).
+
 ## Last run: 2026-12-03
 - Run reason: scouting (0 ideas waiting, target 5)
 - Ideas at start: 0 (vix-ts-regime-long holdout FAIL t 2.06 vs 3.00; ceo-departure-short train FAIL t -0.68)
