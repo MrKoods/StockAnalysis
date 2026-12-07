@@ -96,3 +96,34 @@ def test_allowed_commands_lists_only_bash_rules(tmp_path, monkeypatch):
     out = dispatch.allowed_commands("x")
     assert "python tools/ideas.py list" in out and "Read(" not in out
     assert dispatch.allowed_commands("missing") == ""
+
+
+def test_capture_data_between_runs_is_a_team_commit_and_user_edits_still_count(monkeypatch, tmp_path):
+    """2026-12-07: quotes/option chains written by team jobs were committed as "user's session" every day,
+    so the self-running streak never got past 1."""
+    import subprocess
+    from datetime import date
+    import common
+    import dispatch
+
+    def sh(*a):
+        return subprocess.run(["git", *a], cwd=tmp_path, capture_output=True, text=True).stdout
+    (tmp_path / "paper" / "options").mkdir(parents=True)
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "paper" / "quotes.csv").write_text("a\n")
+    sh("init", "-q"); sh("config", "user.email", "t@t"); sh("config", "user.name", "t")
+    sh("add", "-A"); sh("commit", "-q", "-m", "base")
+    monkeypatch.setattr(common, "TEAM", tmp_path)
+
+    (tmp_path / "paper" / "quotes.csv").write_text("a\nb\n")
+    (tmp_path / "paper" / "options" / "2026-12-07_SPY.csv.gz").write_bytes(b"x")
+    dispatch.commit_between_runs(date(2026, 12, 7))
+    assert sh("log", "--format=%s").splitlines()[0].startswith("team-runner: data captured between runs")
+    assert sh("status", "--porcelain") == ""
+
+    (tmp_path / "paper" / "quotes.csv").write_text("a\nb\nc\n")
+    (tmp_path / "tools" / "x.py").write_text("y = 1\n")
+    dispatch.commit_between_runs(date(2026, 12, 8))
+    log = sh("log", "--format=%s", "-2").splitlines()
+    assert log[0].startswith("pre-dispatch 2026-12-08") and log[1].startswith("team-runner: data captured")
+    assert sh("show", "--name-only", "--format=", "HEAD").split() == ["tools/x.py"]

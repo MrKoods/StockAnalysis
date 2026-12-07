@@ -170,6 +170,27 @@ def triggers(today: date, f: ops_monitor.Findings, hits: list[str], paper: dict,
     return want
 
 
+# Written between dispatches by the team's OWN scheduled jobs (Quote Clerk + Yahoo backup, option-chain record).
+# Until 2026-12-07 these went into the daily "pre-dispatch (user's session)" commit, so autonomy.py counted every
+# day as a user step-in and the 30-day self-running streak could never pass 1.
+TEAM_CAPTURE = ("paper/quotes.csv", "paper/quotes_backup.csv", "paper/options/", "paper/etf_fill_status.json",
+                "paper/quote_backup_status.json", "paper/quote_invalid_symbols.json")
+
+
+def commit_between_runs(today: date) -> None:
+    """Commit what changed since the last dispatch: the team's capture data as a team-runner commit, anything else
+    (a real user session) as the pre-dispatch commit - that one still counts as a step-in."""
+    git("add", "-A")
+    staged = [p.strip('"') for p in git("diff", "--cached", "--name-only").splitlines() if p.strip()]
+    other = [p for p in staged if not p.startswith(TEAM_CAPTURE)]
+    if other:
+        git("reset", "-q", "--", *other)
+    if len(other) < len(staged):
+        git("commit", "-q", "-m", f"team-runner: data captured between runs {today} (quotes, option chains)")
+    if other:
+        commit(f"pre-dispatch {today}: changes made outside the team run (user's session)")
+
+
 def write_context(today: date, f: ops_monitor.Findings, hits: list[str], paper: dict, want: dict,
                   pipeline: list[str]) -> None:
     lines = [f"# Team context for {today} ({DAYS[today.weekday()]}) - written by the dispatcher", "",
@@ -585,7 +606,7 @@ def main(argv: list[str]) -> int:
     # 0. Edits made outside a dispatch (the user's sessions) get their own commit, so a runner commit only ever
     #    holds what the run itself did - commit order is the evidence that plans came before results.
     if not a.dry_run and git("status", "--porcelain"):
-        commit(f"pre-dispatch {today}: changes made outside the team run (user's session)")
+        commit_between_runs(today)
 
     # 1. paper runner (evaluates even when STOPped; STOP only blocks new signals)
     prev_paper = load_json(STATE / "paper_status.json", {})
