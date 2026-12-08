@@ -1,5 +1,19 @@
 # Director notes
 
+## reports/2026-12-05-auditor.md — my response
+Verdict: no red flags, honest cheap quiet week. 3 recs:
+- **Rec 1 (User) — fix the out-of-band state/engineer.json revert (Concern 1).** Not mine (git/state-writer
+  machinery, hard-limit 4/7; the Engineer already diagnosed it and correctly didn't hand-edit its guard state).
+  Recorded; it's the standing open Engineer request to the user ("make state/engineer.json survive out-of-band
+  commits"). No Director action; carried to the user as a no-default item.
+- **Rec 2 (Director) — at the end-Dec ETF/VRP checkpoint, if nothing cleared, state "backtestable free edges
+  exhausted" plainly and put fund-8-K-NLP-vs-hold-EPRE to the user with numbers; don't let the trial drift.**
+  ACCEPTED. This is the end-Dec read I already framed (Auditor Rec-2 11-28, standing). Action: at the next
+  Saturday review on/after the ETF overnight premium registers (~mid-Dec) and resolves, if no idea has cleared
+  train+holdout+cost I'll write the honest verdict + the two-way user choice with numbers in the report + outbox.
+  Tracked in "Watch next run" below.
+- **Rec 3 (User) — no action otherwise; 8-K-text NLP funding unchanged, no default.** ACCEPTED, nothing for me.
+
 ## reports/2026-11-28-auditor.md — my response
 Verdict: no red flags, clean quiet week. All 3 recommendations are addressed to the USER, none require a
 Director code/pipeline action — but recorded here so the dispatcher clears it, and the user-facing ones carried.
@@ -86,9 +100,13 @@ refills every weekday. Every drop note states the reason (the Scout reads state/
 - V4 EPRE real-price: the bright spot (+91.7 bps, 12.6 bps spread, t 1.48 on 5 exit days - too early to trust t).
   Real-money gate = cp B AND the real-price condition. Nothing for the user to do yet.
 
-## Watch next run (updated 2026-12-05, weekly review)
-- WEEKLY REVIEW 12-05 done: reports/2026-12-05-director.md. No pipeline actions (empty queue, no
-  checkpoints/holdouts/promotions). No new auditor report yet (Auditor runs after me today).
+## Watch next run (updated 2026-12-08)
+- 12-08: QUEUED sp500-momentum-long (price_momentum, new family, playbook prio-2 longer-hold, daily() live,
+  40 bps gross vs 21.6 cost = 5.6x) -> Researcher next. Pipeline 1/2 in research. Recorded 12-05 auditor response.
+- END-DEC COMMITMENT (Auditor 12-05 Rec-2, accepted): at the Saturday review after the ETF overnight premium
+  registers (~mid-Dec) & resolves, if nothing cleared train+holdout+cost, write "backtestable free edges
+  exhausted" plainly + put fund-8-K-NLP-vs-hold-EPRE to the user WITH NUMBERS (report + outbox). Don't let it drift.
+- WEEKLY REVIEW 12-05 done: reports/2026-12-05-director.md. No new auditor report yet (Auditor runs after me today).
 - dividend-increase-drift-long DIED AT TRAIN 12-04 (t 0.24, +7.08 bps after 25 bps cost, holdout NOT spent).
   Correct cheap kill. **It was the 3rd dead 8-K 8.01 LONG** (special-div, buyback, dividend-increase) — the
   8.01-long vein is EXHAUSTED: the re-rating is in by the day-0 close, day-20 residual ~= cost. Don't re-queue
