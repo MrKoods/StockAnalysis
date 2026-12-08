@@ -1,9 +1,9 @@
 {
-  "trades": 487,
+  "trades": 499,
   "rule": "V4 EPRE closed trades re-priced (buy at the ask ~3:56 PM ET on the entry day, sell at the bid ~3:56 PM ET on the exit day; hedge leg unchanged). No separate verdict: V4 RULES.md checkpoint B's real-money condition (hedged mean >= +10 bps, day-t >= 1.0) must ALSO hold on these real-price numbers before real money is considered.",
-  "exit_days": 9,
-  "real_hedged_mean_bps": 63.1,
-  "paper_hedged_mean_bps_same_trades": 66.2,
-  "spread_cost_bps": 15.1,
-  "real_t": 0.09
+  "exit_days": 10,
+  "real_hedged_mean_bps": 62.1,
+  "paper_hedged_mean_bps_same_trades": 65.2,
+  "spread_cost_bps": 15.2,
+  "real_t": 0.11
 }
