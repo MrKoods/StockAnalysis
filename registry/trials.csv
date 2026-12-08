@@ -63,3 +63,4 @@ date,idea_id,family,stage,variants,data,result_t,result_bps,verdict,note
 2026-12-01,vix-ts-regime-long,cboe_vrp,holdout,1,2020-01-01..2026-10-31,2.06,114.9,fail,team holdout (one look)
 2026-12-02,ceo-departure-short,8k_5_02,search,6,2014-01-01..2019-12-31,-0.68,-31.72,,team train run
 2026-12-04,dividend-increase-drift-long,8k_8_01,search,5,2014-01-01..2019-12-31,0.24,7.08,,team train run
+2026-12-08,sp500-momentum-long,price_momentum,search,5,2001-01-01..2011-12-31,1.76,31.68,,team train run

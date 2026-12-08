@@ -34,3 +34,4 @@ Price/volume patterns on free hourly/daily data are largely exhausted; edges fou
 - **vix-ts-regime-long** (2026-12-01): holdout FAIL: t 2.06 vs bar 3.00, 114.9 bps
 - **ceo-departure-short** (2026-12-02): train result below the minimum: chosen ceo_sudden_sp1500_h20 t -0.68, -31.72 bps after cost 25.0 bps round trip - no holdout spent, no review needed
 - **dividend-increase-drift-long** (2026-12-04): train result below the minimum: chosen all_sp1500_h20 t 0.24, 7.08 bps after cost 25.0 bps round trip - no holdout spent, no review needed
+- **sp500-momentum-long** (2026-12-08): train result below the minimum: chosen mom12_1_top50 t 1.76, 31.68 bps after cost 8.0 bps round trip - no holdout spent, no review needed
