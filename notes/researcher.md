@@ -1,5 +1,29 @@
 # Researcher notes
 
+## 2026-12-08 — sp500-momentum-long (planned, check+smoke pass) — FIRST price_momentum, FIRST non-event
+- NEW family price_momentum (clean luck bar). Jegadeesh-Titman 12-1 momentum, LONG top-50 S&P 500,
+  SPY-hedged, 20-session close→close hold. pit_filter REQUIRED (sp500-only); I build membership via
+  rd.pit_filter on a (ticker×sig-day) grid and reshape to a [D×T] bool matrix — satisfies the static
+  "pit_filter(" check AND is the right tool. Vectorised numpy (close matrix aligned to SPY calendar).
+- KEY DESIGN: DAILY overlapping entries, NOT a monthly rebalance. A monthly rebalance = 1 exit-day/month
+  → a 20-40 EXIT-DAY paper verdict would take ~20-40 MONTHS (the PLAYBOOK "once-a-month can't fund paper"
+  trap). Daily top-50 (calendar-time overlapping-portfolio method) = ~1 exit-day/session → paper hits
+  min_days 20 in ~4 wks. Doesn't change stats: baskets month-clustered, adjacent months ~independent, so
+  monthly t ≈ monthly-rebalance t. Each daily trade pays its own round-trip (conservative on turnover).
+- POWER is the main death risk, by design. New-family bar 3.00. Split train:holdout ~1:1.35 in cal-days
+  (2001-2011 / 2012-2026-10) so the power gate (train t ≥ 2.326/1.16 = 2.0) COINCIDES with the Skeptic
+  min (2.0). Long-only hedged top-decile monthly IR e≈0.10-0.17 → train t ~1.1-2.0, i.e. sits ON the
+  gate; most likely buried at train or underpowered. A clean negative on large-cap momentum-long = a fine
+  result. Longer train does NOT help (gate ∝ sqrt(holdout months) only) — balanced split is the fair one.
+- PAPER FIDELITY GAP (stated in PLAN): runner feeds UNADJUSTED yfinance closes, backtest uses ADJUSTED.
+  A forward split in the 253d formation window makes a true winner look like a loser → dropped (splits
+  follow run-ups, so paper biases DOWN vs backtest, conservative). Mid-hold split = rare spurious -50%
+  outlier → split-void guard is an Engineer build request IF it reaches paper. entry_at "close" (next
+  close) not same_close → avoids a 500-name day-0 download; ENTRY_LAG=1 in research mirrors it.
+- 5 variants, chosen=mom12_1_top50 PRE-REGISTERED (canonical, not best-of-train); mom12_0 = skip-month
+  control. Smoke 2001: top50 12400 tr/12 mo, top30 7440, top100 24800 — daily rebalance confirmed.
+  cost_bps 8 (floor 7.0 close/sp500). metric real_hedged_bps, pass 15/t2.0.
+
 ## 2026-12-04 — dividend-increase-drift-long (planned, check+smoke pass) — 3rd 8k_8_01 LONG
 - Near-clone of special-dividend-drift-long skeleton (same family, 8.01 text-split, LONG day-0 close,
   hold 20, month cluster, hedged per index, 5 variants, chosen all_sp1500_h20). Only the FROZEN regex
@@ -42,23 +66,14 @@
   look-ahead. Same fix as vrp-spy-long. Costs one overnight; stated.
 - Cost trap REUSED from vrp: universe ["sp500","sp400"] → floor 12.4 bps RT (sp400 close), overcharges
   SPY ~8x (conservative). ["sp500"] alone forces pit_filter which DELETES SPY → 0 trades. cost_bps 2 (my est).
-- 5 variants: bw_h5 CHOSEN; bw_h3 (horizon); bwstrict_h5 (VIX/VIX3M>1.03); bwfirst_h5 (1st day of episode,
-  thin ~15-25/yr — stated power risk for THAT variant only); vixhigh_h5 = VIX-LEVEL control (card's ask:
-  if bw≈vixhigh the edge is level not term structure). chosen pre-registered, not best-of-train.
-- Windows train 2014-2019 / holdout 2020-2026-10-31. ratio 1.14 (holdout LONGER on purpose) → need train
-  t ≥ ~2.18 for the power gate. Holdout rich in backwardation (COVID/2022/Aug-2024). Expect holdout death
-  on winner's curse even if train looks good — stated.
-- Smoke 2014: bw_h5 19 trades/9 wk, bwfirst 5/5 (thin), vixhigh 115/35. "chosen None" = the known quirk.
-- Paper sparsity caveat for Director: backwardation bursty (~1/wk avg, 0 in calm, 10-15 in a stress spell).
-  spec min_days 10/max_days 60; verdict may take >40 cal days. Overlapping SPY longs: runner supports it
-  (vrp-spy-long precedent) — no build request. ^VIX3M paper fetch = build request IF runner can't get it.
+- 5 variants: bw_h5 CHOSEN; +bw_h3, bwstrict_h5(>1.03), bwfirst_h5(thin), vixhigh_h5(VIX-LEVEL control).
+  Train 2014-2019 / holdout 2020-2026-10-31, ratio 1.14. Paper sparsity caveat: backwardation bursty →
+  verdict may take >40 cal days; spec min_days 10/max 60. ^VIX3M paper fetch = build request if runner can't.
 
 ## 2026-11-24 — vrp-spy-long (cboe_vrp; DIED on 2020-26 holdout) — FIRST cboe()/ETF idea
-- VRP timing on SPY (VIX minus 20-sess realized vol; z-score). Key lessons also in the vix entry above: SPY
-  has no hedge so long-only "passes" on the equity premium → used beta-neutral long/short (the only promotable
-  form); cost trap = universe `["sp500","sp400"]` for the floor (SPY isn't a member; `["sp500"]` alone forces
-  pit_filter which DELETES SPY); entry at NEXT close (VIX 16:15 look-ahead); overlapping daily entries so paper
-  accrues. 6 variants k×zwin, chosen k0_z126. Train 2000-2013 / holdout 2014-2026.
+- VRP timing on SPY. Lessons (also in vix entry): SPY has no hedge → long-only "passes" on equity premium,
+  use beta-neutral long/short; cost trap univ `["sp500","sp400"]` (SPY not a member; `["sp500"]` alone forces
+  pit_filter → DELETES SPY); entry NEXT close (VIX 16:15 look-ahead). 6 variants, chosen k0_z126.
 
 ## 2026-11-20 — antitakeover-adoption-short (planned) — SHORT poison-pill adoption
 - Family `8k_5_03` (2005-2013 screen used; train REUSED 2005-2013, holdout 2014-2026 clean, ratio 1.42).
@@ -67,12 +82,9 @@
   adopt-adjacency regex MISSED it (2 vs 18 in smoke), calibrated on counts. Positive-indicator design, no
   negative keyword list. 6 variants, chosen e0_sp1500_h15. Promotable day-0 SHORT, real_hedged_bps 30/t2.0.
 
-## 2026-11-20 — buyback-announcement-long (planned, check+smoke pass)
-- Family `8k_8_01`. LONG 8-K 8.01 open-market SHARE REPURCHASE authorization (Peyer-Vermaelen 2009).
-  FROZEN filter strips `repurchase agreements?` THEN requires BUYBACK_RE (tighter than card's bare
-  "repurchase"). Train 2014-2019 (reused special-div), holdout 2020-2026-10-24 clean. Day-0 close, hold
-  20, month cluster. 5 variants; chosen all_sp1500_h20. Risk: 30yr-published large-cap effect → decay;
-  day-0 close is after the pop. metric real_hedged_bps, pass 30/t2.0.
+## 2026-11-20 — buyback-announcement-long (planned) — 8k_8_01 LONG
+- 8-K 8.01 open-market repurchase authorization (Peyer-Vermaelen). FROZEN strips `repurchase agreements?`
+  THEN BUYBACK_RE. Day-0 close, hold 20, month cluster, 5 variants, chosen all_sp1500_h20.
 
 ## 2026-11-17 — special-dividend-drift-long (the TEXT-filter skeleton; check+smoke pass)
 - Family `8k_8_01`. LONG 8-K 8.01 matching FROZEN special-div regex. First idea using rd.filing_text to
@@ -88,24 +100,11 @@
   — raw missed every post-2024 "SCHEDULE 13D"). chosen e0_sp1500_h3. e0-vs-e1 is the direct read; if
   e0_h1≈0 the premium is intraday-only. PROMOTABLE day-0. metric real_hedged_bps.
 
-## 2026-11-14 — material-impairment-short (the SHORT skeleton; check+smoke pass)
-- Family `8k_2_06` (SHORT; holdout 2014-2026 clean, 2005-2013 screen was LONG only). SHORT 8-K item 2.06
-  (goodwill/asset impairment). chosen e0_sp1500_h3: short at CLOSE of entry_session, cover close+3. 9
-  variants incl drop (short only if day-0 reaction<0) + noearn (exclude co-filed 2.02). cluster week,
-  hold 5, cost 25, metric hedged, univ sp500/sp400/sp600. sp500 uses pit_filter. Survivorship HELPS a
-  short (worst delisted → absent = conservative). strategy.py was e1 best-effort marked DO-NOT-PROMOTE
-  (day-0 feed not built THEN — now it IS, 2026-11-14). Hedged SHORT gross = (hedge_ret - stock_ret)*1e4.
-
-## Earlier planned ideas (one line each)
-- proxy-contest-long: `proxy_contest`. LONG DFAN14A+DEFC14A (dissident, 14A subject-indexed→target). First-
-  in-campaign dedup (>90 quiet days). ~3-8/yr early → slow paper. Train 2001-2015 / holdout 2016-2026.
-- issuer-self-tender-long: `self_tender`. LONG initial SC TO-I (raw form, drops /A). ~17/yr → slow paper.
-- pre-earnings-premium: `pre_earnings`. LONG close A-2 → exit close A-1 (FLAT before number). sp500-only.
-  Uses rd.earnings (not filings); risk = scheduling look-ahead (Yahoo estimated dates shift).
-- seo-short: `seo_offering`. SHORT 424B4/424B5. close of first_session+1. b4 also IPO form + no PIT → leak.
-- activist-13d-long (DIED 11-07): raw form=="SC 13D" missed post-2024 initials.
-- restructuring-bounce: `8k_2_05`. LONG 8-K 2.05, OPEN+2 entry.
-- analyst-initiation-buy: analyst_ratings. NOT PROMOTABLE (ratings = one-time yfinance snapshot).
+## Earlier planned ideas (one line each) — SHORT skeleton = material-impairment-short (8k_2_06, 2026-11-14:
+  SHORT hedged gross=(hedge_ret-stock_ret)*1e4, day-0 close, pit_filter sp500, survivorship HELPS a short)
+- proxy-contest-long / issuer-self-tender-long / seo-short / restructuring-bounce / pre-earnings-premium /
+  analyst-initiation-buy: all single-event short-hold, now HARD-STOP per PLAYBOOK (don't revive w/o a
+  past-day-0 drift mechanism + a long hold). ratings/earnings-date feeds have promotability caveats.
 
 ## Data facts learned (reuse)
 - filings(forms,items,tickers) cols: ticker cik form filing_date accepted items accession primary_doc

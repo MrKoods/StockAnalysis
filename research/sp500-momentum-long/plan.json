@@ -1,0 +1,6 @@
+{"family": "price_momentum",
+ "train_start": "2001-01-01", "train_end": "2011-12-31",
+ "holdout_start": "2012-01-01", "holdout_end": "2026-10-31",
+ "cost_bps": 8, "cluster": "month", "max_variants": 5, "hold_days": 20,
+ "metric": "hedged", "entry_at": "close", "exit_at": "close",
+ "universe": ["sp500"]}
