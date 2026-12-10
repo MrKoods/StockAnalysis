@@ -31,7 +31,7 @@ import pandas as pd
 import requests
 
 import edgar
-from common import TEAM, LockBusy, log, read_env, state_lock
+from common import atomic, TEAM, LockBusy, log, read_env, state_lock
 
 OUT = TEAM / "data" / "edgar" / "text"
 ITEMS = ["8.01", "5.02", "1.01", "1.02", "2.01", "3.02", "2.05", "2.06", "3.01", "5.03", "7.01"]
@@ -144,7 +144,9 @@ def fetch(row) -> dict:
 def _done() -> set[str]:
     acc: set[str] = set()
     for p in OUT.glob("part-*.parquet"):
-        acc |= set(pd.read_parquet(p, columns=["accession"])["accession"])
+        d = pd.read_parquet(p, columns=["accession", "status"])
+        # an "error: ..." row (SEC throttling lasts ~10 min, longer than the retries) is NOT done: fetch it again
+        acc |= set(d.loc[~d["status"].astype(str).str.startswith("error"), "accession"])
     return acc
 
 
@@ -165,7 +167,8 @@ def todo() -> pd.DataFrame:
 def _write(rows: list[dict]) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     n = len(list(OUT.glob("part-*.parquet")))
-    pd.DataFrame(rows).to_parquet(OUT / f"part-{n:05d}-{int(time.time())}.parquet", compression="zstd")
+    atomic(OUT / f"part-{n:05d}-{int(time.time())}.parquet",
+           lambda t: pd.DataFrame(rows).to_parquet(t, compression="zstd"))
 
 
 def _fetch_all(q: pd.DataFrame, progress: bool) -> int:

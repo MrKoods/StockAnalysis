@@ -307,6 +307,9 @@ def prepare(today: date, weekly_day: bool, dry_run: bool = False, diagnose: list
     since = st.get("last_run") or str(today - timedelta(days=7))
     urgent, weekly = collect(today, since)
     urgent += [f"Ops Monitor ({today}): {d[:300]}" for d in diagnose or []]
+    # Tickets from a run that never happened (weekly cap, logged out, timed out) come back: prepare() already moved
+    # last_run past them, so collect() won't find them again (2026-12-09 review). attempts still caps retries.
+    urgent += [u for u in st.get("pending", []) if u not in urgent]
     # The exact text of an item names its date, so "handled" means THAT occurrence only: a new failure of the same
     # job on another day is a new ticket. (2026-11-10..12: one power cut re-ticketed for three Engineer runs.)
     handled = set(st.get("handled", []))

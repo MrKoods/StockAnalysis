@@ -51,7 +51,8 @@ def by_year(res) -> dict:
     if ho.get("by_year"):
         return ho["by_year"]
     alt = load_json(res / "holdout_by_year.json", {})
-    return alt.get("by_year", {}) if alt.get("n_trades") == ho.get("n_trades") else {}
+    same = all(alt.get(k) == ho.get(k) for k in ("n_trades", "n_periods", "t", "mean_bps"))
+    return alt.get("by_year", {}) if same else {}
 
 
 def one_year_carries(years: dict) -> tuple[bool, str]:
@@ -102,6 +103,7 @@ def checks(sid: str, smoke: bool = True, probation: bool = False) -> list[tuple[
     out.append(("spec family = plan family", bool(fam) and spec.get("family") == fam,
                 f"plan {fam or '?'} / spec {spec.get('family', '?')}"))
     bar = budget.holdout_bar(fam, extra=0) if fam else budget.FLOOR_T
+    bar = max(bar, float(ho.get("bar") or 0))          # never below the bar the holdout was actually run against
     t_ho, mean_ho = float(ho.get("t", 0)), float(ho.get("mean_bps", 0))
     if not probation:
         ok_ho = ho.get("runs") == 1 and t_ho >= bar and mean_ho > 0
@@ -129,10 +131,13 @@ def checks(sid: str, smoke: bool = True, probation: bool = False) -> list[tuple[
     active = sum(m.get("status") == "active" for m in reg["strategies"].values())
     cap = int(reg.get("max_active", 5))
     out.append(("active slot free", active < cap, f"{active}/{cap} active"))
+    out.append(("not already registered", sid not in reg["strategies"],
+                "a strategy gets one paper test (a retired one's ledger would count toward a new one)"))
+    import jobs
+    out.append(("plan + test unchanged since locked", not jobs.plan_changed(sid), "research/<id>/plan.lock, test.lock"))
     if probation:
         on_prob = sum(m.get("status") == "active" and m.get("tier") == "probation" for m in reg["strategies"].values())
         out.append(("probation slot free", on_prob < PROBATION_MAX, f"{on_prob}/{PROBATION_MAX} on probation"))
-        out.append(("not already registered", sid not in reg["strategies"], "a strategy gets one paper test"))
     out.append(("team not stopped", not stopped(), "STOP file present" if stopped() else "ok"))
     return out
 
@@ -143,7 +148,9 @@ def smoke_test(sid: str) -> tuple[str, bool, str]:
         mod, spec = pr.load_strategy(sid)
         uni = list(mod.universe())
         today = datetime.now().date()
-        bars = pr.download(uni, today)
+        # Yesterday's data, never today's key: a midday check would cache a half-finished bar under the key the
+        # after-close paper run then reuses (2026-12-09 review).
+        bars = {t: df[df.index < today] for t, df in pr.download(uni, today - timedelta(days=1)).items()}
         sessions = sorted(bars["SPY"].index)[-5:]
         n = 0
         for d in sessions:
@@ -203,7 +210,11 @@ def retire(sid: str, reason: str) -> int:
     save_json(REGISTRY, reg)
     import ideas
     if ideas.get(sid):
-        ideas.set_stage(sid, "passed" if status.get("verdict") == "PASS" else "dead", f"retired: {reason}")
+        prob = reg["strategies"][sid].get("tier") == "probation"
+        passed = status.get("verdict") == "PASS" or bool(status.get("first_pass"))
+        ideas.set_stage(sid, "passed" if passed else "dead",
+                        ("PROBATION pass - forward test only, holdout was below the bar; " if prob and passed else "")
+                        + f"retired: {reason}")
     log_decision("retire", sid, reason)
     post("director", f"⚪ **Paper test stopped: {sid}** - {reason}\nFinal: {status}", "Team - Director")
     print("RETIRED")

@@ -20,7 +20,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from common import TEAM, load_json, log, save_json
+from common import atomic, TEAM, load_json, log, save_json
 
 V3_DAILY = TEAM.parent / "StockAnalysis-V3" / "data" / "intraday" / "daily_max"
 OUT = TEAM / "data" / "daily"
@@ -92,7 +92,7 @@ def run(force: bool = False) -> str:
             got = {}
         for t in batch:
             if t in got and better(got[t], OUT / f"{t}.parquet"):
-                got[t].to_parquet(OUT / f"{t}.parquet")
+                atomic(OUT / f"{t}.parquet", got[t].to_parquet)
                 saved += 1
             else:
                 kept.append(t)

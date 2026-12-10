@@ -325,7 +325,10 @@ def filing_text(df: pd.DataFrame) -> pd.DataFrame:
         return out
     want = set(out["accession"])
     got = [t[t["accession"].isin(want)] for t in (_read(p) for p in parts) if t is not None]
-    txt = pd.concat(got)[["accession", "text", "exhibit"]].drop_duplicates("accession") if got else pd.DataFrame(
+    # a filing re-fetched after a throttled first try has two rows: keep the one with text (2026-12-09)
+    txt = (pd.concat(got)[["accession", "text", "exhibit"]].assign(_n=lambda x: x["text"].fillna("").str.len())
+           .sort_values("_n", ascending=False, kind="stable").drop_duplicates("accession").drop(columns="_n")
+           ) if got else pd.DataFrame(
         columns=["accession", "text", "exhibit"])
     out = out.merge(txt, on="accession", how="left")
     out["has_text"] = out["text"].notna()

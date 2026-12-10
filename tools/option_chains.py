@@ -23,7 +23,7 @@ from datetime import date, datetime, time
 
 import pandas as pd
 
-from common import TEAM, log, now_pt
+from common import EARLY_CLOSE, atomic, TEAM, log, now_pt
 
 OUT = TEAM / "paper" / "options"
 UNDERLYINGS = {"SPY": "SPY", "QQQ": "QQQ", "IWM": "IWM", "SPX": "_SPX"}
@@ -68,6 +68,8 @@ def due(now: datetime) -> bool:
     """First weekday Scan Operator tick in the window without today's files."""
     if now.weekday() >= 5 or not (CAPTURE_FROM <= now.time() <= CAPTURE_UNTIL):
         return False
+    if str(now.date()) in EARLY_CLOSE:     # 1 PM ET close: a 12:30 PT capture would be after the bell
+        return False
     return not all((OUT / f"{now.date()}_{s}.csv.gz").exists() for s in UNDERLYINGS)
 
 
@@ -87,7 +89,7 @@ def capture(today: date | None = None, force: bool = False) -> str:
         if stamp[:10] != str(today):
             notes.append(f"{sym} stale (last trade {stamp or '?'}) - market closed? not saved")
             continue
-        rows.to_csv(path, index=False, compression="gzip")
+        atomic(path, lambda t: rows.to_csv(t, index=False, compression="gzip"))
         done.append(f"{sym} {len(rows)}")
     return f"option chains {today}: saved {', '.join(done) or 'nothing'}" + (f"; {'; '.join(notes)}" if notes else "")
 

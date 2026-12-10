@@ -184,6 +184,13 @@ not a loosened bar: the idea still FAILED its holdout and is reported that way; 
   build requests, the Engineer builds tested classifiers in tools/lab/ over rd.filing_text (keyword/phrase rules
   with a hand-checked precision sample; no new paid service). Ideas using them still need the playbook's revival
   test (named mechanism, 10-60 day hold). Don't ask the user again.
+- **The PC clock is NOT synced (found 2026-12-09)**: Windows Time service disabled, clock ~1 min fast. On 7 sessions
+  (11-27..12-07) the 9:31 "open" capture landed BEFORE 09:30 ET (545 pre-market rows, spreads ~2x). Since 12-09
+  quotes.py rejects, and every reader drops, any open quote Webull stamped before 09:30 ET (common.before_open) -
+  judged by the quote's own timestamp, so it holds whatever the clock says. Turning the time service on is the
+  USER's (admin) job - if the daily report still shows pre-open drops, say so once, don't re-diagnose.
+  Knock-on: ON1's real-price FAIL used those rows; without them it has 9 clean days (-123 bps, t -2.3) - still
+  clearly losing, so ON1 stays retired (user informed 12-09). ON1's status file now reads COLLECTING: ignore it.
 - **SEC renamed SC 13D/13G to SCHEDULE 13D/13G in late 2024**: `rd.filings(forms=['SC 13D'])` matches both since
   2026-11-14. Older code filtering the raw form missed every 13D after 2024 (e.g. strategies/activist-13d-long).
 

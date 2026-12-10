@@ -43,6 +43,7 @@ from common import STATE, TEAM, load_json, log, save_json, stopped
 REGISTRY = TEAM / "strategies" / "registry.json"
 PAPER = TEAM / "paper"
 CACHE = STATE / "cache"
+VOID_AFTER = 2       # sessions past a missing entry/exit bar before a trade is voided (not one flaky download)
 FIELDS = ["strategy", "signal_date", "ticker", "side", "status", "entry_date", "entry_px", "exit_date",
           "exit_px", "exit_reason", "gross_bps", "net_bps", "spy_bps", "hedged_bps",
           "real_entry_px", "real_exit_px", "real_legs", "real_bps", "real_hedged_bps"]
@@ -101,11 +102,13 @@ def read_ledger(sid: str) -> list[dict]:
 
 def write_ledger(sid: str, rows: list[dict]) -> None:
     PAPER.mkdir(parents=True, exist_ok=True)
-    with open(ledger_path(sid), "w", newline="", encoding="utf-8") as f:
+    tmp = ledger_path(sid).with_suffix(".tmp")     # write-then-rename: a power loss mid-write can't truncate it
+    with open(tmp, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         for r in rows:
             w.writerow({k: r.get(k, "") for k in FIELDS})
+    tmp.replace(ledger_path(sid))
 
 
 # ---------- simulation ----------
@@ -132,7 +135,10 @@ def advance(row: dict, spec: dict, bars: dict[str, pd.DataFrame], sessions: list
     at_close = spec.get("entry_at", "open") in ("close", "same_close")
     entry_col = "Close" if at_close else "Open"
     if df is None or entry_day not in df.index or pd.isna(df.at[entry_day, entry_col]):
-        row.update(status="void", exit_reason="no bar on entry day")
+        # Void only once the market has moved 2+ sessions past the entry day: a ticker that merely dropped out of
+        # today's batch download (yfinance does that) stays pending and is retried tomorrow (2026-12-09 review).
+        if len(later) >= VOID_AFTER + 1:
+            row.update(status="void", exit_reason="no bar on entry day")
         return row
     entry = float(df.at[entry_day, entry_col])
     row.update(status="open", entry_date=str(entry_day), entry_px=round(entry, 4))
@@ -162,6 +168,10 @@ def advance(row: dict, spec: dict, bars: dict[str, pd.DataFrame], sessions: list
         if exit_px is not None:
             break
     if exit_px is None:
+        # The time exit never fired because the stock had no bar on its exit day (halt, delisting, data gap): after
+        # VOID_AFTER more sessions, void it instead of leaving it open forever, out of every score (2026-12-09).
+        if len(later) > hold + VOID_AFTER:
+            row.update(status="void", exit_reason="no bar on exit day")
         return row
     gross = _bps(side, entry, exit_px)
     net = gross - float(spec.get("cost_bps", 10))
@@ -200,12 +210,14 @@ def score(rows: list[dict], rule: dict) -> dict:
     metric = rule.get("metric", "net_bps")
     closed = [r for r in rows if r["status"] == "closed"]
     by_day: dict[str, list[float]] = {}
-    week = rule.get("cluster") == "week"     # probation tests with multi-session holds (tools/gate.py)
+    cluster = rule.get("cluster", "day")     # week/month for multi-session holds (cluster_rule)
     for r in closed:
         key = r["exit_date"]
-        if week:
+        if cluster == "week":
             y, w, _ = date.fromisoformat(key).isocalendar()
             key = f"{y}-W{w:02d}"
+        elif cluster == "month":
+            key = key[:7]
         by_day.setdefault(key, []).append(float(r[metric]))
     daily = [sum(v) / len(v) for v in by_day.values()]
     n = len(daily)
@@ -224,22 +236,31 @@ def score(rows: list[dict], rule: dict) -> dict:
         verdict = "CONTINUE"
     out = {"metric": metric, "trades": len(closed), "days": n, "mean_bps": round(mean, 2),
            "t": round(t, 2), "open": sum(r["status"] in ("pending", "open") for r in rows),
-           "verdict": verdict}
-    return out | {"cluster": "week", "weeks": n} if week else out
+           "void": sum(r["status"] == "void" for r in rows), "verdict": verdict}
+    if metric.startswith("real") and closed:     # how much of "real" really came from captured quotes
+        out["real_legs_pct"] = round(100 * sum(int(r.get("real_legs") or 0) for r in closed) / (2 * len(closed)), 1)
+    return out | ({"cluster": cluster, "periods": n} if cluster != "day" else {})
 
 
-def probation_rule(rule: dict, spec: dict, meta: dict) -> dict:
-    """A probation test (gate.py) is clustered by week when it holds more than one session: overlapping holds
-    exiting on consecutive days are one bet, and day clusters would overstate t."""
-    if meta.get("tier") == "probation" and int(spec.get("hold_sessions", 0)) > 1:
-        return rule | {"cluster": "week"}
-    return rule
+def cluster_rule(rule: dict, spec: dict, meta: dict | None = None) -> dict:
+    """Every paper test is clustered as TEAM.md says research is: by week when it holds more than one session, by
+    month over 10 (overlapping holds exiting on consecutive days are one bet; day clusters overstate t). Was
+    probation-only until the 2026-12-09 review; no non-probation test was running then. A rule's own explicit
+    `cluster` wins."""
+    hold = int(spec.get("hold_sessions", 0))
+    if "cluster" in rule or hold <= 1:
+        return rule
+    return rule | {"cluster": "month" if hold > 10 else "week"}
+
+
+probation_rule = cluster_rule      # name used by the 2026-12-09 tests
 
 
 def probation_deadline(status: dict, meta: dict, asof: date) -> dict:
     """A probation test that hasn't PASSED by review_by FAILS (it was below the holdout bar to begin with)."""
     rb = meta.get("review_by")
-    if meta.get("tier") == "probation" and rb and asof >= date.fromisoformat(rb) and status.get("verdict") != "PASS":
+    if meta.get("tier") == "probation" and rb and asof >= date.fromisoformat(rb) and status.get("verdict") != "PASS" \
+            and not status.get("first_pass"):
         return status | {"verdict": "FAIL", "why": f"probation ended {rb} without a PASS"}
     return status | ({"tier": "probation", "review_by": rb} if meta.get("tier") == "probation" else {})
 
@@ -290,8 +311,15 @@ def run_one(sid: str, asof: date, bars_cache: dict, dry_run: bool, meta: dict | 
                                 int(spec.get("max_signals_per_day", 20)))
         rows += [{"strategy": sid, "signal_date": str(asof), "status": "pending", **s} for s in sigs]
         new = len(sigs)
-    status = score(rows, probation_rule(spec["rule"], spec, meta)) | {"new_signals": new, "asof": str(asof),
-                                                                      "traded_today": traded_today}
+    status = score(rows, cluster_rule(spec["rule"], spec, meta)) | {"new_signals": new, "asof": str(asof),
+                                                                    "traded_today": traded_today}
+    # The rule is re-checked daily, so a PASS can later slip back to CONTINUE. The FIRST pass is kept, with its
+    # numbers, so the Director acts on it (and a probation deadline doesn't fail a test that already passed).
+    prev = load_json(PAPER / f"{sid}_status.json", {})
+    first = prev.get("first_pass") or ({k: status[k] for k in ("asof", "trades", "mean_bps", "t")}
+                                       if status.get("verdict") == "PASS" else None)
+    if first:
+        status["first_pass"] = first
     status = probation_deadline(status, meta, asof)
     if not dry_run:
         write_ledger(sid, rows)
@@ -309,6 +337,10 @@ def run_day0(asof: date, dry_run: bool = False) -> dict[str, int]:
     reg = load_json(REGISTRY, {"strategies": {}})
     out: dict[str, int] = {}
     if stopped():
+        return out
+    from common import EARLY_CLOSE
+    if str(asof) in EARLY_CLOSE:     # 1 PM close: a 15:30 ET filing cutoff would trade on post-close news
+        log(f"paper day0 {asof}: early close - no day-0 signals today", "paper")
         return out
     for sid, meta in reg.get("strategies", {}).items():
         if meta.get("status") != "active":

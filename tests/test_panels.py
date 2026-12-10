@@ -32,7 +32,7 @@ def fake_members(monkeypatch, team, verdicts: dict, status="ok"):
     lock = threading.Lock()
 
     def fake_run(role, cfg, reason, today, dry, name=None, settings_role=None, post_it=True):
-        assert settings_role == f"{role}_panel" and post_it is False and ("LENS" in reason or "LANE" in reason)
+        assert settings_role.startswith(f"{role}_panel") and post_it is False and ("LENS" in reason or "LANE" in reason)
         with lock:
             running[0] += 1
             peak[0] = max(peak[0], running[0])
@@ -127,8 +127,8 @@ def test_idea_registration_stops_at_five_waiting(tmp_path, monkeypatch):
 def test_live_config_uses_the_panels():
     cfg = json.loads((Path(__file__).resolve().parents[1] / "team" / "roles.json").read_text(encoding="utf-8"))
     assert cfg["roles"]["skeptic"]["panel"] and cfg["roles"]["scout"]["panel"]
-    for role in ("skeptic_panel", "scout_panel"):
+    for role in ("skeptic_panel_leaks", "skeptic_panel_stats", "skeptic_panel_context", "scout_panel"):
         assert (Path(__file__).resolve().parents[1] / "team" / "settings" / f"{role}.json").exists()
-    deny = json.loads((Path(__file__).resolve().parents[1] / "team" / "settings" / "skeptic_panel.json")
+    deny = json.loads((Path(__file__).resolve().parents[1] / "team" / "settings" / "skeptic_panel_stats.json")
                       .read_text())["permissions"]["deny"]
     assert any(d.endswith("/research/*/skeptic.json)") for d in deny)   # a lens can never PASS an idea alone

@@ -26,7 +26,7 @@ import pandas as pd
 
 import edgar
 import edgar_text
-from common import TEAM, load_json, log, now_pt, save_json
+from common import atomic, TEAM, load_json, log, now_pt, save_json
 
 LIVE = TEAM / "data" / "edgar" / "live"
 CIKS = LIVE / "cik_map.json"
@@ -113,9 +113,9 @@ def capture(day: date | None = None) -> str:
         scope = k8[k8["group"].notna() & k8["primary_doc"].notna()]
         txt = [edgar_text.fetch(r) for r in scope.itertuples()]
         if txt:
-            pd.DataFrame(txt).to_parquet(LIVE / f"{day}-text.parquet", compression="zstd")
+            atomic(LIVE / f"{day}-text.parquet", lambda t: pd.DataFrame(txt).to_parquet(t, compression="zstd"))
     LIVE.mkdir(parents=True, exist_ok=True)
-    df.to_parquet(LIVE / f"{day}.parquet")
+    atomic(LIVE / f"{day}.parquet", df.to_parquet)
     before = int((df["accepted"].dt.time < DAY0_CUTOFF).sum()) if len(df) else 0
     return f"edgar_live {day}: {len(df)} universe filings ({before} accepted before 15:30 ET, tradeable day-0)"
 

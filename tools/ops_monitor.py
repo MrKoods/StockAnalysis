@@ -23,6 +23,7 @@ from common import LOGS, PYTHON, SNAPSHOT, STATE, TEAM, LIVE_V2, WEBULL_HELP, lo
 
 # 0 = success, 267009 = still running, 267011 = never run (new task)
 OK_RESULTS = {0, 267009, 267011}
+HUNG_AFTER = timedelta(hours=4)
 
 PS_TASKS = r"""
 Get-ScheduledTask -TaskName 'StockAnalysis_*' | ForEach-Object {
@@ -48,7 +49,8 @@ class Findings:
 
 
 def scheduled_tasks() -> list[dict]:
-    r = subprocess.run(["powershell", "-NoProfile", "-Command", PS_TASKS], capture_output=True, text=True)
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", PS_TASKS], capture_output=True, text=True,
+                       timeout=180)          # a hung task query must not hang the dispatch (callers catch it)
     data = json.loads(r.stdout or "[]")
     return data if isinstance(data, list) else [data]
 
@@ -128,6 +130,12 @@ def check_tasks(tasks: list[dict], now: datetime, f: Findings, sched: dict | Non
         f.tasks_checked += 1
         name = t["Name"].removeprefix("StockAnalysis_")
         last = datetime.fromisoformat(t["LastRun"]) if t.get("LastRun") else None
+        # "still running" counts as OK - but not for hours: a hung job would otherwise never be reported (2026-12-09)
+        if t["State"] == "Running" and last and now - last > HUNG_AFTER:
+            f.alerts.append(f"{name} has been RUNNING since {last:%a %m-%d %H:%M} - hung? (End it in Task Scheduler; "
+                            "the next run starts clean.)")
+            f.diagnose.append(f"{name} hung since {last:%m-%d %H:%M}")
+            continue
         bad = last is None or last < due - timedelta(minutes=2) or int(t["LastResult"]) not in OK_RESULTS
         if bad and (note := window_gap(t["Name"], due, now, sched, ticks)):
             f.notes.append(note)

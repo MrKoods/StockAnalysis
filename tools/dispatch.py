@@ -323,7 +323,7 @@ def run_role(role: str, cfg: dict, reason: str, today: date, dry_run: bool, name
     # a lost login (a bare "401" matched normal output once and raised a false LOGGED OUT alarm).
     finished = out_file.exists() and out_file.stat().st_mtime > start
     status = ("ok" if finished else
-              "logged_out" if re.search(LOGGED_OUT_RX, raw)
+              "logged_out" if re.search(LOGGED_OUT_RX, raw) and str(res.get("num_turns", "")) in ("", "0", "1")
               else "limited" if plan_limit.is_limited(raw, res) else "failed")
     usage_row(today, name, cfg["model"], res.get("num_turns", ""), (time.time() - start) / 60,
               res.get("total_cost_usd", ""), status)
@@ -392,6 +392,10 @@ def merge_skeptic(why: str, today: date, members: list[str]) -> tuple[str, str]:
     fresh = {x: d / f"skeptic_{x}.json" for x in members}
     lenses = {x: load_json(f, {}) if f.exists() and datetime.fromtimestamp(f.stat().st_mtime).date() == today else {}
               for x, f in fresh.items()}         # a verdict left by an earlier, half-failed panel doesn't count
+    lenses = {x: (v if isinstance(v, dict) else {}) for x, v in lenses.items()}
+    for v in lenses.values():                    # tolerate a lens that wrote checks as a list or summary as null
+        v["checks"] = v.get("checks") if isinstance(v.get("checks"), dict) else {}
+        v["summary"] = str(v.get("summary") or "")
     missing = [x for x, v in lenses.items() if v.get("verdict") not in ("PASS", "FAIL")]
     if missing:
         return "failed", f"{iid}: lens(es) {missing} wrote no verdict - review re-runs next dispatch"
@@ -428,9 +432,16 @@ def run_panel(role: str, cfg: dict, why: str, today: date, dry_run: bool) -> dic
     start = time.time()
 
     def one(m):
+        out = OUTBOX / f"{role}-{m[0]}.txt"
+        if not dry_run and out.exists() and datetime.fromtimestamp(out.stat().st_mtime).date() == today:
+            # already finished today (a plan-limit resume re-runs the panel): don't pay for it twice
+            return {"status": "ok", "date": str(today), "note": "finished earlier today"}
+        # Each Skeptic lens gets its OWN settings file: it can write only its own verdict, never another lens's
+        # (2026-12-09 review). Scout lanes share one (they all write ideas via the locked ideas.py).
+        settings = f"{role}_panel_{m[0]}" if role == "skeptic" else f"{role}_panel"
         return run_role(role, cfg, f"{why}\nYou are ONE of {len(members)} independent {role}s working in parallel. "
                                    f"{m[1]} Follow the PANEL section of prompts/{role}.md.",
-                        today, dry_run, name=f"{role}-{m[0]}", settings_role=f"{role}_panel", post_it=False)
+                        today, dry_run, name=f"{role}-{m[0]}", settings_role=settings, post_it=False)
     with ThreadPoolExecutor(len(members)) as ex:
         res = list(ex.map(one, members))
     if dry_run:
@@ -441,11 +452,15 @@ def run_panel(role: str, cfg: dict, why: str, today: date, dry_run: bool) -> dic
                 "resets_at": max(r["resets_at"] for r in limited)}
     if any(r["status"] == "logged_out" for r in res):
         return {"status": "logged_out", "date": str(today), "note": LOGIN_HELP}
-    status, text = MERGERS[role](why, today, [m[0] for m in members])
+    try:   # a malformed lens/lane file must fail this role, not the rest of the dispatch
+        status, text = MERGERS[role](why, today, [m[0] for m in members])
+    except Exception as e:  # noqa: BLE001
+        status, text = "failed", f"merging the {role} panel failed: {e!r}"
     usage_row(today, role, "panel", "", (time.time() - start) / 60, "", status)
     if status == "ok":
         (OUTBOX / f"{role}.txt").write_text(text + "\n", encoding="utf-8")
-        post(cfg["channel"], text, cfg["username"])
+        for part in daily_report.chunks(text):       # 3 lanes can exceed one Discord message
+            post(cfg["channel"], part, cfg["username"])
     else:
         post("ops", f"🔴 Team role **{role}** panel did not finish ({today}): {text}", "Team - Ops Monitor")
     return {"status": status, "date": str(today), "note": "" if status == "ok" else text,
@@ -811,7 +826,9 @@ def main(argv: list[str]) -> int:
         for r in a.force:
             want.setdefault(r, "forced by hand")
         if not a.dry_run:
-            save_json(STATE / "dispatch_state.json", {"metrics": cur, "date": str(today)})
+            # merge, don't replace: a crashed snapshot (or one missing a section) must not erase the last value,
+            # or the next day's checkpoint crossing is never seen (2026-12-09 review)
+            save_json(STATE / "dispatch_state.json", {"metrics": {**state.get("metrics", {}), **cur}, "date": str(today)})
 
         paused = stopped() or a.no_claude
         if paused:
@@ -820,6 +837,14 @@ def main(argv: list[str]) -> int:
                      "Team - Ops Monitor", a.dry_run)
             write_context(today, f, hits, paper, {}, pipeline)
             log("paused - no Claude roles", "dispatch")
+            return 0
+        if not a.dry_run and plan_limit.running():
+            # a plan-limit resume is still running its roles: two sets of roles at once would race on commits,
+            # role_runs.json and context.md
+            log("a plan-limit resume is still running - today's roles skipped (it covers them)", "dispatch")
+            post("ops", "⏸️ A plan-limit resume is still running, so today's dispatch skipped its Claude roles.",
+                 "Team - Ops Monitor")
+            write_context(today, f, hits, paper, {}, pipeline)
             return 0
         limit = run_roles(today, a, cfg, want, f, hits, paper, pipeline)
         if limit["roles"]:

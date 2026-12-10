@@ -64,8 +64,10 @@ def run(dry_run: bool = False) -> str:
     if ahead == "0":
         return "publish: nothing to push"
     rng = f"{REMOTE}/{BRANCH}..{BRANCH}"
-    names = git("diff", "--name-only", "--diff-filter=A", rng).splitlines()
-    problems = scan(git("diff", "-U0", "--no-color", "--no-ext-diff", rng), names, env_values())
+    # EVERY unpushed commit, not the net tree diff (2026-12-09 review): a secret added in one commit and removed in a
+    # later one nets out of `git diff A..B`, but the public history would still carry it.
+    names = [n for n in git("log", "--name-only", "--diff-filter=A", "--format=", rng).splitlines() if n.strip()]
+    problems = scan(git("log", "-p", "-U0", "--no-color", "--no-ext-diff", "--format=", rng), names, env_values())
     if problems:
         msg = (f"🔒 **GitHub push BLOCKED** - {len(problems)} possible secret(s) in {ahead} unpushed team commit(s). "
                "Nothing was pushed. Remove them (amend/rewrite the local commits), then the next dispatch pushes:\n"

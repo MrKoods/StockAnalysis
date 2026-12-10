@@ -136,7 +136,7 @@ def check(now: datetime, tasks: list[dict], sched: dict, st: dict, dry_run: bool
             frozen = " Its timing is part of a running test, so today is a gap in that test." if j.get("frozen") else ""
             once(f"gave_up:{name}", f"🛑 **{short}** ({j['what']}) {problem} and can't be fixed automatically - "
                                     f"{why}. Today's {j['model']} results from it are missing.{frozen} "
-                                    f"The Scorekeeper will diagnose it at 2:50 PM.")
+                                    f"The Engineer will diagnose it at 2:50 PM.")
             issue = {"date": today, "job": name, "problem": problem}
             if issue not in st.setdefault("issues", []):  # one issue per job per day, not one per 10-min tick
                 st["issues"].append(issue)
@@ -237,7 +237,10 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["status"]:
         print(status())
     else:
-        run(dry_run="--dry-run" in sys.argv)
+        try:  # one bad check (e.g. PowerShell printing a warning into the task JSON) must not skip the jobs below
+            run(dry_run="--dry-run" in sys.argv)
+        except Exception as e:  # noqa: BLE001
+            log(f"scan_ops check failed: {e!r}", "scan_ops")
         try:  # backup for the plan-limit waiter: start the held team roles if it hasn't (tools/plan_limit.py)
             import plan_limit
             if "--dry-run" not in sys.argv and plan_limit.due(plan_limit.BACKUP_GRACE) and not plan_limit.running():

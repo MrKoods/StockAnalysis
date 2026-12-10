@@ -56,6 +56,9 @@ MAX_ADDED = 200
 # Not blocked (the user decides) but called out in the post so a yes is an informed one.
 WATCH = [r"\bsubprocess\b", r"\brequests\b|\burllib\b|\bsocket\b", r"ScheduledTask|schtasks", r"\.env\b",
          r"\bholdout\b", r"registry\.json|ideas\.csv|trials\.csv", r"real_price_rules|RULES\.md", r"\brmtree\b|\.unlink\("]
+EXEC = [r"\bos\.(system|popen|exec\w*|spawn\w*)\b", r"\b(eval|exec|compile)\s*\(", r"__import__", r"\bimportlib\b",
+        r"\bctypes\b", r"\bbuiltins\b", r"\bgetattr\([^)]*['\"]__", r"\bsubprocess\b", r"\bpty\b",
+        r"\bmarshal\b|\bpickle\.loads"]
 AUTO_FILES = ["team/tools/" + n + ".py" for n in (
     "catalog", "cboe_history", "daily_bars", "daily_report", "edgar", "edgar_live", "edgar_text", "evening_check",
     "fomc_dates", "ops_monitor", "option_chains", "scan_ops", "screen")] + ["team/tests/test_eng_*.py"]
@@ -164,6 +167,15 @@ def validate(p: dict) -> tuple[list[str], dict[str, str]]:
     problems += [why for e in edits if (why := allowed(e.get("file", "")))]
     problems += [f"edit {i}: needs file/old/new" for i, e in enumerate(edits)
                  if not all(isinstance(e.get(k), str) for k in ("file", "old", "new"))]
+    if problems:
+        return problems, {}
+    # A patch's tests RUN during check(), before anyone has looked at it, so code that can execute arbitrary commands
+    # is refused outright (2026-12-09 review). A fix that truly needs one is applied by the user by hand.
+    for e in edits:
+        old = set(e["old"].splitlines())
+        hits = sorted({rx for l in e["new"].splitlines() if l not in old for rx in EXEC if re.search(rx, l)})
+        if hits:
+            problems.append(f"{e['file']}: adds {', '.join(hits)} - not allowed in a patch (apply by hand if needed)")
     if problems:
         return problems, {}
     texts, more = _apply_edits(edits, ROOTS)

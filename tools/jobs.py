@@ -117,12 +117,46 @@ def pit_problems(plan: dict, path) -> list[str]:
     return []
 
 
+# test.py runs with the user's full rights (jobs.py child, `jobs.py smoke`), so the regex list above is backed by a
+# parse-based ALLOWLIST (2026-12-09 review: the regex missed os.system, io.open, getattr tricks, `open (`).
+ALLOWED_IMPORTS = {"__future__", "research_data", "lab", "numpy", "pandas", "scipy", "math", "statistics",
+                   "datetime", "collections", "itertools", "functools", "typing", "dataclasses", "bisect", "heapq"}
+BANNED_NAMES = {"open", "eval", "exec", "compile", "globals", "locals", "vars", "__import__", "setattr", "delattr",
+                "breakpoint", "input", "memoryview"}
+
+
+def ast_problems(code: str) -> list[str]:
+    import ast
+    try:
+        tree = ast.parse(code)
+    except SyntaxError as e:
+        return [f"test.py does not parse: {e}"]
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            out |= {f"import {a.name}" for a in n.names if a.name.split(".")[0] not in ALLOWED_IMPORTS}
+        elif isinstance(n, ast.ImportFrom):
+            if n.level or (n.module or "").split(".")[0] not in ALLOWED_IMPORTS:
+                out.add(f"from {'.' * n.level}{n.module or ''} import")
+        elif isinstance(n, ast.Name) and n.id in BANNED_NAMES:
+            out.add(n.id)
+        elif isinstance(n, (ast.Name, ast.Attribute)) and (getattr(n, "id", None) or getattr(n, "attr", "")).startswith("__")                 and (getattr(n, "id", None) or getattr(n, "attr", "")) not in ("__name__", "__future__"):
+            out.add(getattr(n, "id", None) or n.attr)
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "getattr" and not (
+                len(n.args) >= 2 and isinstance(n.args[1], ast.Constant) and isinstance(n.args[1].value, str)
+                and not n.args[1].value.startswith("_")):
+            out.add("getattr with a computed or private name")
+    return sorted(out)
+
+
 def static_problems(path) -> list[str]:
     if not path.exists():
         return []
     code = path.read_text(encoding="utf-8", errors="replace")
     hits = [rx for rx in FORBIDDEN if re.search(rx, code)]
-    return [f"test.py uses forbidden {h} - load data only via research_data" for h in hits]
+    return ([f"test.py uses forbidden {h} - load data only via research_data" for h in hits]
+            + [f"test.py uses {h} - only research_data/lab/numpy/pandas/scipy and the standard maths modules are "
+               "allowed" for h in ast_problems(code)])
 
 
 # ---------- statistics (harness-owned) ----------
@@ -224,6 +258,9 @@ def child(iid: str, phase: str) -> None:
 
 
 def run_phase(iid: str, phase: str) -> tuple[dict | None, str]:
+    # Checked again at EVERY run, not only when the plan is accepted: test.py can change until the train lock.
+    if probs := static_problems(RESEARCH / iid / "test.py"):
+        return None, "refused to run test.py: " + "; ".join(probs)
     plan = load_json(RESEARCH / iid / "plan.json", {})
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC"))}
     if phase == "smoke":  # first year of the train window only - can never reach the holdout

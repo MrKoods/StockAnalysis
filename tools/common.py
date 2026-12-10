@@ -56,9 +56,38 @@ def _v4_calendar():
 EARLY_CLOSE, CALENDAR_LAST_COVERED = _v4_calendar()
 
 
+def atomic(path, write) -> None:
+    """write(tmp_path), then rename over `path`: a crash mid-write leaves the old file, never a truncated one
+    (2026-12-09 review - the PC has lost power mid-run before). Usage: atomic(p, lambda t: df.to_parquet(t))."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    write(tmp)
+    os.replace(tmp, path)
+
+
+def before_open(when: str, quote_time) -> bool:
+    """An 'open'/'open2' quote that Webull itself stamped before 09:30:00 ET is a PRE-MARKET quote, not the open.
+    Found 2026-12-09: the PC clock is not synced (Windows Time service disabled) and ran up to ~1 min fast, so on
+    7 sessions (11-27..12-07) the 9:31 capture landed before the bell (median spread 256 bps vs 120). Judged by the
+    quote's own timestamp, so it holds whatever the PC clock says."""
+    if when not in ("open", "open2") or not str(quote_time).split(".")[0].isdigit():
+        return False
+    from zoneinfo import ZoneInfo
+    t = datetime.fromtimestamp(int(str(quote_time).split(".")[0]) / 1000, ZoneInfo("America/New_York"))
+    return (t.hour, t.minute) < (9, 30)
+
+
 def drop_after_close(q):
-    """Quotes DataFrame minus 'close' captures taken on early-close days (they were after the bell)."""
-    return q[~((q["when"] == "close") & q["date"].astype(str).isin(EARLY_CLOSE))]
+    """Quotes DataFrame minus captures that weren't at the moment they claim: 'close' captures on early-close days
+    (after the bell) and 'open' captures Webull stamped before 09:30 ET (pre-market, before_open)."""
+    late = (q["when"] == "close") & q["date"].astype(str).isin(EARLY_CLOSE)
+    early = (pd_series_apply(q, lambda r: before_open(r["when"], r.get("quote_time")))
+             if "quote_time" in q else False)
+    return q[~(late | early)]
+
+
+def pd_series_apply(q, fn):
+    return q.apply(fn, axis=1) if len(q) else q["when"].astype(bool)
 
 
 # Channel -> .env key, then fallbacks. Never the general scan channel (DISCORD_WEBHOOK_URL).
@@ -184,13 +213,29 @@ def state_lock(name: str, wait_s: float = 60, stale_s: float = 900):
         lock.unlink(missing_ok=True)
 
 
-def git(*args: str) -> str:
-    r = subprocess.run(["git", *args], cwd=TEAM, capture_output=True, text=True, encoding="utf-8", errors="replace")
+GIT_ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}   # never wait on a login prompt
+
+
+def git(*args: str, timeout: int = 300) -> str:
+    """A hung git (credential prompt, network) must not hang the dispatch forever (2026-12-09 review)."""
+    try:
+        r = subprocess.run(["git", *args], cwd=TEAM, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=GIT_ENV, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return f"TIMEOUT: git {' '.join(args[:2])} took over {timeout}s"
     return (r.stdout + r.stderr).strip()
 
 
+_commit_alarm = [False]
+
+
 def commit(message: str) -> None:
-    """Only the dispatcher commits (agents have no git access), so every commit time is trustworthy."""
+    """Only the dispatcher commits (agents have no git access), so every commit time is trustworthy. A commit that
+    fails (e.g. a stale .git/index.lock after a power loss) is said once per run instead of silently piling up."""
     git("add", "-A")
     if git("status", "--porcelain"):
-        git("commit", "-q", "-m", message)
+        out = git("commit", "-q", "-m", message)
+        if git("status", "--porcelain") and not _commit_alarm[0]:
+            _commit_alarm[0] = True
+            log(f"COMMIT FAILED ({message[:60]}): {out[:300]}", "dispatch")
+            post("ops", f"🔴 git commit failed - team work is not being saved: {out[:300]}", "Team - Ops Monitor")

@@ -57,6 +57,11 @@ def get(iid: str) -> dict | None:
 
 def set_stage(iid: str, stage: str, note: str = "", by_script: bool = True) -> None:
     """Scripts call this directly; the CLI path below is the role path and checks ROLE_MOVES."""
+    with state_lock("ideas"):          # same lock as add(): parallel Scout lanes may call the CLI at once
+        _set_stage(iid, stage, note, by_script)
+
+
+def _set_stage(iid: str, stage: str, note: str, by_script: bool) -> None:
     rows = load()
     for r in rows:
         if r["id"] == iid:

@@ -14,7 +14,7 @@ import urllib.request
 
 import pandas as pd
 
-from common import TEAM
+from common import atomic, TEAM
 
 OUT = TEAM / "data" / "cboe"
 SYMBOLS = ["VIX", "VIX9D", "VIX3M", "SKEW", "PUT", "WPUT", "BXM", "CNDR", "BFLY"]
@@ -40,7 +40,7 @@ def run() -> str:
             df = fetch(s)
             if len(df) < 100:
                 raise ValueError(f"only {len(df)} rows")
-            df.to_csv(OUT / f"{s}.csv", index=False)
+            atomic(OUT / f"{s}.csv", lambda t: df.to_csv(t, index=False))
             done.append(s)
         except Exception as e:  # noqa: BLE001 - keep yesterday's file for that symbol
             bad.append(f"{s} ({str(e)[:60]})")

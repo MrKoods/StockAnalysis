@@ -36,7 +36,7 @@ from datetime import date, datetime, timedelta
 
 import pandas as pd
 
-from common import EARLY_CLOSE, LIVE_V3, LIVE_V4, LOGGED_OUT_RX, drop_after_close, LOGIN_HELP, STATE, WEBULL_AUTH_RX, WEBULL_HELP, TEAM, load_json, log, now_pt, post, save_json
+from common import EARLY_CLOSE, before_open, LIVE_V3, LIVE_V4, LOGGED_OUT_RX, drop_after_close, LOGIN_HELP, STATE, WEBULL_AUTH_RX, WEBULL_HELP, TEAM, load_json, log, now_pt, post, save_json
 
 QUOTES = TEAM / "paper" / "quotes.csv"
 QFIELDS = ["date", "when", "ticker", "bid", "ask", "bid_size", "ask_size", "last", "quote_time"]
@@ -302,7 +302,7 @@ def _rows(results: list, want: set, today, when: str) -> dict:
         qt = d.get("quote_time")
         qday = (datetime.fromtimestamp(int(qt) / 1000).date() if str(qt).isdigit() else None)
         bid, ask = _f(d.get("bid")), _f(d.get("ask"))
-        if sym in want and bid and ask and ask >= bid and qday == today:
+        if sym in want and bid and ask and ask >= bid and qday == today and not before_open(when, qt):
             rows[sym] = {"date": str(today), "when": when, "ticker": sym, "bid": bid, "ask": ask,
                          "bid_size": d.get("bid_size", ""), "ask_size": d.get("ask_size", ""),
                          "last": d.get("price", ""), "quote_time": qt}

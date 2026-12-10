@@ -98,7 +98,7 @@ def test_probation_paper_scoring_weeks_and_deadline():
     assert pr.probation_rule(rule, {"hold_sessions": 1}, meta) == rule            # 1-session hold: days are fine
     wk = pr.probation_rule(rule, {"hold_sessions": 5}, meta)
     assert pr.score(rows, wk)["days"] == 2 and pr.score(rows, rule)["days"] == 5
-    assert pr.probation_rule(rule, {"hold_sessions": 5}, {}) == rule              # normal tests unchanged
+    assert pr.probation_rule(rule, {"hold_sessions": 20}, {})["cluster"] == "month"   # every tier (2026-12-09 review)
     s = {"verdict": "CONTINUE"}
     assert pr.probation_deadline(s, meta, date(2027, 6, 8))["verdict"] == "CONTINUE"
     assert pr.probation_deadline(s, meta, date(2027, 6, 9))["verdict"] == "FAIL"

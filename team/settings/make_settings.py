@@ -25,7 +25,14 @@ BASE_DENY = ["Read(//c/Users/user/Documents/Git/**/.env)", "PowerShell", "Agent"
              f"Edit({T}/research/*/train_result.json)", f"Edit({T}/research/*/holdout_result.json)",
              f"Edit({T}/research/*/train_error.txt)", f"Edit({T}/research/*/plan_problems.txt)",
              f"Edit({T}/research/*/plan.lock)",
-             "Bash(git *)", "Bash(rm *)", "Bash(schtasks*)", "Bash(powershell*)"] + WEBULL_ORDERS
+             "Bash(git *)", "Bash(rm *)", "Bash(schtasks*)", "Bash(powershell*)",
+             # 2026-12-09 review: allowed commands are relative paths (python tools/x.py), so `cd` into a writable
+             # folder holding a planted tools/x.py would run it; and no role ever needs the user's login tokens.
+             "Bash(cd *)", "Bash(pushd *)", "Bash(*&& *)", "Bash(*; *)",
+             f"Edit({T}/reports/**/*.py)", f"Edit({T}/ideas/**/*.py)", f"Edit({T}/notes/**/*.py)",
+             "Read(//c/Users/user/.claude/.credentials.json)", "Read(//c/Users/user/AppData/**)",
+             "Read(//c/Users/user/.config/**)", "Read(//c/Users/user/.ssh/**)", "Read(//c/Users/user/.git-credentials)",
+             "Read(//c/Users/user/Documents/Git/**/.env.*)"] + WEBULL_ORDERS
 
 
 def own(role):
@@ -36,14 +43,17 @@ ROLES = {
     "scorekeeper": {"allow": ["Read", "Glob", "Grep"] + own("scorekeeper"),
                     "deny": ["Bash", "WebFetch", "WebSearch"]},
     "scout": {"allow": ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "ToolSearch",
-                        "Bash(python tools/ideas.py *)", "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)",
+                        "Bash(python tools/ideas.py add *)", "Bash(python tools/ideas.py list)", "Bash(python tools/ideas.py list *)",
+                        "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)",
                         f"Edit({T}/ideas/**)"] + own("scout") + WEBULL_READ,
               "deny": []},
     "researcher": {"allow": ["Read", "Glob", "Grep", "WebSearch", "WebFetch",
                              f"Edit({T}/research/**)", f"Edit({T}/strategies/**)",
                              "Bash(python tools/jobs.py check *)", "Bash(python tools/jobs.py smoke *)",
                              "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)", "Bash(python tools/ideas.py list)", "Bash(python tools/ideas.py list *)"] + own("researcher"),
-                   "deny": [f"Edit({T}/research/*/skeptic.json)", f"Edit({T}/research/*/review.md)"]},
+                   "deny": [f"Edit({T}/research/*/skeptic.json)", f"Edit({T}/research/*/review.md)",
+                            f"Edit({T}/research/*/skeptic_*.json)", f"Edit({T}/research/*/review_*.md)",
+                            f"Edit({T}/research/*/test.lock)", f"Edit({T}/research/*/holdout_by_year.json)"]},
     "skeptic": {"allow": ["Read", "Glob", "Grep", "WebSearch",
                           f"Edit({T}/research/*/skeptic.json)", f"Edit({T}/research/*/review.md)",
                           "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)", "Bash(python tools/jobs.py check *)",
@@ -85,11 +95,14 @@ ROLES = {
 # Panel members (tools/dispatch.py run_panel, user 2026-12-09): run in parallel, so each writes only its OWN files.
 # A Skeptic lens can't write skeptic.json/review.md (the dispatcher merges the lenses into them) - a single lens
 # must never be able to PASS an idea on its own.
-ROLES["skeptic_panel"] = {
-    "allow": [x for x in ROLES["skeptic"]["allow"] if not x.endswith(("/skeptic.json)", "/review.md)", "/skeptic.txt)"))]
-    + [f"Edit({T}/research/*/skeptic_*.json)", f"Edit({T}/research/*/review_*.md)", f"Edit({T}/outbox/skeptic-*.txt)"],
-    "deny": ROLES["skeptic"]["deny"] + [f"Edit({T}/research/*/skeptic.json)", f"Edit({T}/research/*/review.md)",
-                                        f"Edit({T}/outbox/skeptic.txt)"]}
+# One settings file PER LENS (2026-12-09 review): a lens may write only its own verdict, never another lens's.
+for _lens in ("leaks", "stats", "context"):
+    ROLES[f"skeptic_panel_{_lens}"] = {
+        "allow": [x for x in ROLES["skeptic"]["allow"] if not x.endswith(("/skeptic.json)", "/review.md)", "/skeptic.txt)"))]
+        + [f"Edit({T}/research/*/skeptic_{_lens}.json)", f"Edit({T}/research/*/review_{_lens}.md)",
+           f"Edit({T}/outbox/skeptic-{_lens}.txt)"],
+        "deny": ROLES["skeptic"]["deny"] + [f"Edit({T}/research/*/skeptic.json)", f"Edit({T}/research/*/review.md)",
+                                            f"Edit({T}/outbox/skeptic.txt)"]}
 ROLES["scout_panel"] = {
     "allow": [x for x in ROLES["scout"]["allow"] if not x.endswith("/scout.txt)")] + [f"Edit({T}/outbox/scout-*.txt)"],
     "deny": ROLES["scout"]["deny"] + [f"Edit({T}/outbox/scout.txt)"]}

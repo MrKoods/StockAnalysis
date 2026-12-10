@@ -26,7 +26,7 @@ from datetime import date, timedelta
 import pandas as pd
 import requests
 
-from common import TEAM, log, read_env, save_json, load_json
+from common import atomic, TEAM, log, read_env, save_json, load_json
 
 OUT = TEAM / "data" / "edgar"
 FILINGS = OUT / "filings.parquet"
@@ -126,7 +126,7 @@ def backfill() -> None:
     # A filing about two companies (e.g. a merger) is one accession per filer - keep one row per ticker+accession.
     df = df.drop_duplicates(["ticker", "accession"])
     OUT.mkdir(parents=True, exist_ok=True)
-    df.sort_values(["accepted", "ticker"]).reset_index(drop=True).to_parquet(FILINGS)
+    atomic(FILINGS, df.sort_values(["accepted", "ticker"]).reset_index(drop=True).to_parquet)
     save_json(STATE, {"updated_through": str(date.today() - timedelta(days=1)), "unmapped": missing})
     log(f"edgar backfill done: {len(df):,} filings, {df['ticker'].nunique()} tickers", "edgar")
 
@@ -159,7 +159,7 @@ def update() -> str:
     old = pd.read_parquet(FILINGS)
     df = pd.concat([old, new], ignore_index=True).drop_duplicates(["ticker", "accession"], keep="last")
     OUT.mkdir(parents=True, exist_ok=True)
-    df.sort_values(["accepted", "ticker"]).reset_index(drop=True).to_parquet(FILINGS)
+    atomic(FILINGS, df.sort_values(["accepted", "ticker"]).reset_index(drop=True).to_parquet)
     save_json(STATE, {**st, "updated_through": str(last_ok or st.get("updated_through"))})
     return f"edgar: {len(filers)} companies filed; archive now {len(df):,} filings (through {last_ok})"
 
@@ -215,7 +215,7 @@ def splits() -> str:
     df = pd.concat([old, new], ignore_index=True) if len(new) else old
     if len(df):
         OUT.mkdir(parents=True, exist_ok=True)
-        df.sort_values(["ex_date", "ticker"]).reset_index(drop=True).to_parquet(SPLITS)
+        atomic(SPLITS, df.sort_values(["ex_date", "ticker"]).reset_index(drop=True).to_parquet)
     failed = int((df["found_by"] == "search_failed").sum()) if len(df) else 0
     return f"edgar splits: {len(new)} new splits; {len(df)} total" + (f"; {failed} searches to retry" if failed else "")
 
