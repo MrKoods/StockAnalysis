@@ -1,1 +1,14 @@
-{"max_active": 5, "strategies": {}}
+{
+  "max_active": 5,
+  "strategies": {
+    "vix-ts-regime-long": {
+      "status": "active",
+      "family": "cboe_vrp",
+      "started": "2026-12-09",
+      "reason": "User decision 2026-12-09: holdout near miss (t 2.06 vs bar 3.00, +114.9 bps/week, 43 weeks), positive in every holdout year 2020-26 (drop-one-year mean >= 65 bps). Forward paper on probation - NOT a holdout pass. Long SPY at the close after VIX > VIX3M, hold 5 sessions, real Webull close prices, scored by week; must PASS (mean >= 25 bps, t >= 2, >= 10 weeks) within 182 days or it fails.",
+      "fingerprint": "ca5c90a50258fe1d",
+      "tier": "probation",
+      "review_by": "2027-06-09"
+    }
+  }
+}
