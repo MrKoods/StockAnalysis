@@ -19,7 +19,7 @@ import pandas as pd
 import requests
 
 from . import nyse
-from .calendar import earnings_frame
+from .calendar import earnings_frame, event_from_frame
 from .config import CALENDAR, COST_BPS, HEDGE, LEDGER, N_POSTED, ROOT, TZ
 from .rules import entry_session, reaction_session
 
@@ -81,7 +81,8 @@ def save_ledger(led: pd.DataFrame) -> None:
 # ------------------------------------------------------------------ signals
 def entries_for(day: date, cal: pd.DataFrame, recheck: bool = True) -> pd.DataFrame:
     """Calendar events whose entry session is `day`. With recheck, each candidate's date and time are
-    re-read from Yahoo right now and dropped if they no longer map to the same reaction session."""
+    re-read from Yahoo right now and dropped if they no longer map to the same reaction session
+    (date AND before-open/after-close, with the calendar's placeholder-time rule)."""
     rows = []
     for r in cal.itertuples():
         d0 = reaction_session(date.fromisoformat(r.report_day), int(r.minute))
@@ -95,18 +96,23 @@ def entries_for(day: date, cal: pd.DataFrame, recheck: bool = True) -> pd.DataFr
     keep = []
     for r in q.itertuples():
         try:
-            f = earnings_frame(r.ticker, limit=4)
+            f = earnings_frame(r.ticker)
             if f.empty:      # Yahoo gave no answer at all (throttle) - keep the calendar's, as for an error
                 log.warning("recheck %s: no earnings data returned - calendar kept", r.ticker)
                 keep.append(True)
                 continue
             fut = f[~f["reported"] & (f["ts"].dt.date >= day)]
-            ok = len(fut) and str(fut.iloc[0]["ts"].date()) == r.report_day
+            ev = event_from_frame(f, day)
+            if ev is not None:   # same reaction session, not just the same date (amendment 2026-12-10)
+                d0 = reaction_session(date.fromisoformat(ev["report_day"]), int(ev["minute"]))
+                ok = str(d0) == r.exit_day
+            else:                # time of day unknown now: the date alone decides, as before
+                ok = len(fut) and str(fut.iloc[0]["ts"].date()) == r.report_day
         except Exception as exc:  # noqa: BLE001 - a failed recheck keeps the calendar's answer
             log.warning("recheck %s failed: %s", r.ticker, exc)
             ok = True
         if not ok:
-            log.info("%s: report date moved since the calendar refresh - dropped", r.ticker)
+            log.info("%s: report date or before-open/after-close moved since the calendar refresh - dropped", r.ticker)
         keep.append(bool(ok))
     return q[np.array(keep, bool)]
 
@@ -375,6 +381,46 @@ def _day_t(x: pd.DataFrame) -> float:
     return float(per_day.mean() / (sd / np.sqrt(len(per_day)))) if len(per_day) > 1 and sd > 0 else float("nan")
 
 
+def _date_acc(x: pd.DataFrame) -> float:
+    chk = x["date_ok"].dropna().astype(str).str.lower() == "true"
+    return float(chk.mean()) if len(chk) else float("nan")
+
+
+def first_n(x: pd.DataFrame, n: int) -> pd.DataFrame:
+    """The first n closed trades by exit day (ledger order within a day) - the fixed sample a checkpoint is
+    judged on (RULES.md amendment 2026-12-10), so later trades can never re-open its answer."""
+    order = x.assign(_row=np.arange(len(x))).sort_values(["exit_day", "_row"], kind="stable")
+    return order.head(n).drop(columns="_row")
+
+
+def judge(x: pd.DataFrame, checkpoints: tuple[int, int, int]) -> str:
+    """The RULES.md decision rule. Each checkpoint is judged ONCE, on exactly its first N closed trades;
+    a FAIL is final, and checkpoint B's answer stands until C (amendment 2026-12-10)."""
+    a, b, c = checkpoints
+    n = len(x)
+    if n < a:
+        return f"collecting ({n}/{a:,} trades to checkpoint A)"
+    sa = first_n(x, a)
+    if sa["hedged_bps"].mean() < -20:
+        return f"FAIL at checkpoint A (first {a:,}: mean {sa['hedged_bps'].mean():+.1f} < -20 bps) - stop"
+    if n < b:
+        return f"checkpoint A passed; collecting ({n}/{b:,} to checkpoint B)"
+    sb = first_n(x, b)
+    mb, tb, accb = float(sb["hedged_bps"].mean()), _day_t(sb), _date_acc(sb)
+    fixed = f"first {b:,}: mean {mb:+.1f}, day-t {tb:.2f}, dates {accb:.0%}"
+    if mb < 0:
+        return f"FAIL at checkpoint B ({fixed}; mean < 0) - stop"
+    if n < c:
+        if mb >= 10 and tb >= 1.0 and accb >= 0.90:
+            return (f"checkpoint B: SMALL REAL MONEY OK ({fixed}; needs mean >= +10, t >= 1, dates >= 90%); "
+                    f"keep paper to {c:,}")
+        return f"checkpoint B inconclusive ({fixed}); collecting ({n}/{c:,} to checkpoint C)"
+    sc = first_n(x, c)
+    mc, tc = float(sc["hedged_bps"].mean()), _day_t(sc)
+    res = "PASS" if mc >= 10 and tc >= 2 else "FAIL at checkpoint C"
+    return f"{res} (first {c:,}: mean {mc:+.1f} bps, day-t {tc:.2f}; needs mean >= +10 bps, t >= 2)"
+
+
 def variant_ml_verdict(led: pd.DataFrame) -> str:
     """EPRE-ML: the same paper trades, S&P 500 + 400 only, entries from ML_START on. Judged on its own, beside
     the original - it never changes the original's verdict."""
@@ -384,55 +430,22 @@ def variant_ml_verdict(led: pd.DataFrame) -> str:
     head = f"EPRE-ML (S&P 500+400, entries from {ML_START})"
     if n == 0:
         return f"{head}: no closed trades yet."
-    t, m = _day_t(x), float(x["hedged_bps"].mean())
-    chk = x["date_ok"].dropna().astype(str).str.lower() == "true"
-    acc = float(chk.mean()) if len(chk) else float("nan")
-    a, b, c = ML_CHECKPOINTS
-    if n < a:
-        state = f"collecting ({n}/{a:,} trades to checkpoint A)"
-    elif n < b:
-        state = ("FAIL at checkpoint A (mean < -20 bps) - stop" if m < -20
-                 else f"checkpoint A passed; collecting ({n}/{b:,} to checkpoint B)")
-    elif n < c:
-        if m < 0:
-            state = "FAIL at checkpoint B (mean < 0) - stop"
-        elif m >= 10 and t >= 1.0 and acc >= 0.90:
-            state = f"checkpoint B: SMALL REAL MONEY OK (mean >= +10, t >= 1, dates >= 90%); keep paper to {c:,}"
-        else:
-            state = f"checkpoint B inconclusive; collecting ({n}/{c:,} to checkpoint C)"
-    else:
-        state = "PASS (mean >= +10 bps, t >= 2)" if m >= 10 and t >= 2 else "FAIL at checkpoint C"
+    t, m, acc = _day_t(x), float(x["hedged_bps"].mean()), _date_acc(x)
     return (f"{head}: {n} closed, {x['exit_day'].nunique()} exit days | hedged {m:+.1f} bps | day-t {t:.2f} | "
-            f"dates {acc:.0%}\nVerdict (EPRE-ML): {state}")
+            f"dates {acc:.0%}\nVerdict (EPRE-ML): {judge(x, ML_CHECKPOINTS)}")
 
 
 # ------------------------------------------------------------------ verdict (RULES.md)
+CHECKPOINTS = (1000, 3000, 6000)
+
+
 def verdict(led: pd.DataFrame) -> str:
     x = led.dropna(subset=["hedged_bps"])
     n = len(x)
     if n == 0:
         return "Verdict: no closed trades yet."
-    per_day = x.groupby("exit_day")["hedged_bps"].mean()
-    sd = per_day.std(ddof=1)
-    t = float(per_day.mean() / (sd / np.sqrt(len(per_day)))) if len(per_day) > 1 and sd > 0 else float("nan")
-    m = float(x["hedged_bps"].mean())
-    chk = x["date_ok"].dropna().astype(str).str.lower() == "true"
-    acc = float(chk.mean()) if len(chk) else float("nan")
+    t, m, acc = _day_t(x), float(x["hedged_bps"].mean()), _date_acc(x)
     head = (f"Running: {n} closed trades, {x['exit_day'].nunique()} exit days | hedged {m:+.1f} bps/trade "
             f"(net unhedged {x['net_bps'].mean():+.1f}) | day-t {t:.2f} | report-date accuracy {acc:.0%} | "
             f"backtest expectation ~ +19 bps.")
-    if n < 1000:
-        state = f"collecting ({n}/1,000 trades to checkpoint A)"
-    elif n < 3000:
-        state = ("FAIL at checkpoint A (mean < -20 bps) - stop" if m < -20
-                 else f"checkpoint A passed; collecting ({n}/3,000 to checkpoint B)")
-    elif n < 6000:
-        if m < 0:
-            state = "FAIL at checkpoint B (mean < 0) - stop"
-        elif m >= 10 and t >= 1.0 and acc >= 0.90:
-            state = "checkpoint B: SMALL REAL MONEY OK (mean >= +10, t >= 1, dates >= 90%); keep paper to 6,000"
-        else:
-            state = f"checkpoint B inconclusive; collecting ({n}/6,000 to checkpoint C)"
-    else:
-        state = ("PASS (mean >= +10 bps, t >= 2)" if m >= 10 and t >= 2 else "FAIL at checkpoint C")
-    return head + "\nVerdict: " + state
+    return head + "\nVerdict: " + judge(x, CHECKPOINTS)

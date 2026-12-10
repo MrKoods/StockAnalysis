@@ -78,3 +78,20 @@ real money, so the choice is not made under pressure or from results:
 - Tracking: StockAnalysis-Team tools/epre_book.py prints this book in dollars next to holding SPY (real Webull
   prices where captured), every dispatch; the Friday scorecard shows it. It is a dollar view of the same trades,
   never a separate test.
+
+## Amendment 2026-12-10 - each checkpoint judged once; recheck compares the session (approved by the user)
+Why: the code re-judged a checkpoint on EVERY evening's growing pile of trades (e.g. B on 3,000, 3,020, 3,040 ...
+up to 6,000). Each look is another chance for luck to cross "SMALL REAL MONEY OK" once - more looks, more false
+"go"s. And a FAIL at A was forgotten once the count passed 3,000. Both make the test looser than written. Fixed
+now, at 1,115 closed trades (checkpoint A passed; the verdict today is identical under the new code), before B is
+reached, so the change cannot be chosen from B's numbers. It only makes the rule stricter; no threshold changes.
+- Each checkpoint (A, B, C; EPRE and EPRE-ML alike) is judged ONCE, on exactly its first N closed trades, ordered by
+  exit day (ledger order within a day): A on the first 1,000 (EPRE-ML 700), B on the first 3,000 (2,000), C on
+  the first 6,000 (4,000). Void trades are excluded as before.
+- A FAIL at any checkpoint is final. B's answer (FAIL / SMALL REAL MONEY OK / inconclusive) stands until C;
+  trades after the first 3,000 are tracked and shown but cannot change it.
+- Pre-entry recheck: a candidate is dropped if Yahoo's current date AND time no longer give the same reaction
+  session (e.g. after-close moved to before-open on the same date - entering would be one session late). Times
+  are read with the calendar's own placeholder rule; if the time is unknown, the date alone decides as before.
+  A Yahoo error or empty answer still keeps the calendar's entry.
+- Code: epre/paper.py judge / first_n / entries_for; epre/calendar.py event_from_frame. Tests: tests/test_rules.py.

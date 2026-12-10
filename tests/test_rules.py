@@ -87,3 +87,52 @@ def test_variant_ml_counts_only_forward_mid_large_trades():
     big = pd.concat([led[led["entry_day"] >= paper.ML_START]] * 2)
     big = big.assign(hedged_bps=-30.0)
     assert "FAIL at checkpoint A" in paper.variant_ml_verdict(big)
+
+
+def _closed(n, bps, start_day=1, dates="True"):
+    import pandas as pd
+    return pd.DataFrame({"exit_day": [f"2027-{1 + (start_day + i // 20) // 28:02d}-{1 + (start_day + i // 20) % 28:02d}"
+                                      for i in range(n)],
+                         "hedged_bps": bps, "net_bps": bps, "date_ok": dates,
+                         "index": "sp500", "entry_day": "2027-01-01"})
+
+
+def test_checkpoint_b_is_judged_once_on_the_first_3000():
+    """Amendment 2026-12-10: later trades cannot turn a judged checkpoint into a different answer."""
+    import numpy as np
+    import pandas as pd
+    from epre import paper
+    rng = np.random.default_rng(0)
+    early = _closed(3000, 2.0 + rng.normal(0, 1, 3000))          # first 3,000: inconclusive (mean ~ +2)
+    late = _closed(1500, 80.0 + rng.normal(0, 1, 1500), start_day=200)   # a later lucky run
+    v = paper.verdict(pd.concat([early, late], ignore_index=True))
+    assert "inconclusive" in v and "first 3,000: mean +2" in v and "SMALL REAL MONEY OK" not in v
+    # and a FAIL at A stays a FAIL however good the trades after it are
+    bad = pd.concat([_closed(1000, -40.0), _closed(5000, 50.0, start_day=100)], ignore_index=True)
+    assert "FAIL at checkpoint A" in paper.verdict(bad)
+
+
+def test_checkpoint_sample_is_by_exit_day_not_ledger_order():
+    import pandas as pd
+    from epre import paper
+    late_first_in_ledger = _closed(10, 99.0, start_day=300)
+    early = _closed(10, 1.0)
+    got = paper.first_n(pd.concat([late_first_in_ledger, early], ignore_index=True), 10)
+    assert (got["hedged_bps"] == 1.0).all()
+
+
+def test_recheck_drops_a_switch_from_after_close_to_before_open(monkeypatch):
+    """Amendment 2026-12-10: same date but before-open instead of after-close = a different reaction session."""
+    from datetime import date
+    import pandas as pd
+    from epre import paper
+    cal = pd.DataFrame([{"ticker": "X", "index": "sp500", "report_day": "2027-03-10", "minute": 16 * 60 + 5,
+                         "time_source": "yahoo", "bmo": False}])
+    entry = date(2027, 3, 9)          # AMC 03-10 -> reaction 03-11 -> entry 03-09
+    def frame(minute):
+        ts = pd.Timestamp("2027-03-10", tz="America/New_York") + pd.Timedelta(minutes=minute)
+        return lambda t, limit=8: pd.DataFrame({"ts": [ts], "minute": [minute], "reported": [False]})
+    monkeypatch.setattr(paper, "earnings_frame", frame(16 * 60 + 5))
+    assert len(paper.entries_for(entry, cal)) == 1                 # unchanged -> kept
+    monkeypatch.setattr(paper, "earnings_frame", frame(7 * 60))
+    assert len(paper.entries_for(entry, cal)) == 0                 # now before the open -> dropped

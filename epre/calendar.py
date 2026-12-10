@@ -41,7 +41,12 @@ def earnings_frame(ticker: str, limit: int = 8) -> pd.DataFrame:
 
 
 def next_event(ticker: str, today: date) -> dict | None:
-    f = earnings_frame(ticker)
+    return event_from_frame(earnings_frame(ticker), today)
+
+
+def event_from_frame(f: pd.DataFrame, today: date) -> dict | None:
+    """The next unreported event in an earnings_frame, with the placeholder-time rule (shared with the
+    pre-entry recheck in paper.py, so both read Yahoo's times the same way)."""
     if f.empty:
         return None
     fut = f[~f["reported"] & (f["ts"].dt.date >= today)]
