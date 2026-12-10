@@ -23,7 +23,7 @@ import re
 import sys
 from datetime import date
 
-from common import TEAM
+from common import TEAM, state_lock
 
 IDEAS = TEAM / "registry" / "ideas.csv"
 FIELDS = ["id", "date", "source", "family", "horizon", "stage", "summary", "mechanism", "data_needed",
@@ -91,18 +91,27 @@ def cost_hurdle(gross, cost) -> str | None:
     return None
 
 
+MAX_WAITING = 5   # = dispatch.IDEA_TARGET
+
+
 def add(a) -> None:
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,40}", a.id):
         raise SystemExit("id must be a lowercase slug (a-z 0-9 _ -), 3-41 chars")
     if why := cost_hurdle(a.gross, a.cost):
         raise SystemExit(f"refused: {why}")
-    rows = load()
-    if any(r["id"] == a.id for r in rows):
-        raise SystemExit(f"id {a.id} already exists")
-    rows.append({"id": a.id, "date": str(date.today()), "source": a.source, "family": a.family,
-                 "horizon": a.horizon, "stage": "idea", "summary": a.summary, "mechanism": a.mechanism,
-                 "data_needed": a.data, "est_cost_bps": a.cost, "notes": a.notes, "est_gross_bps": a.gross})
-    save(rows)
+    # Three Scouts run in parallel since 2026-12-09: the read-check-write of ideas.csv must not interleave, and the
+    # "5 waiting" target is enforced here, not only in the prompt.
+    with state_lock("ideas"):
+        rows = load()
+        if any(r["id"] == a.id for r in rows):
+            raise SystemExit(f"id {a.id} already exists")
+        waiting = sum(r["stage"] == "idea" for r in rows)
+        if waiting >= MAX_WAITING:
+            raise SystemExit(f"refused: {waiting} ideas already waiting (max {MAX_WAITING}) - add none this run")
+        rows.append({"id": a.id, "date": str(date.today()), "source": a.source, "family": a.family,
+                     "horizon": a.horizon, "stage": "idea", "summary": a.summary, "mechanism": a.mechanism,
+                     "data_needed": a.data, "est_cost_bps": a.cost, "notes": a.notes, "est_gross_bps": a.gross})
+        save(rows)
     print(f"added {a.id}")
 
 

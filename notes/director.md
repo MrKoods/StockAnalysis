@@ -11,6 +11,14 @@
   ~20 trading days of SPY/QQQ/IWM/SPX chains by then (PLAYBOOK "VRP timing rule: revisit at ~20 days"). Decide:
   queue a pre-registered timed/selective option rule (defined-risk, judged at the recorded bid/ask) or write
   down why not yet. Don't let it slide past December.
+- **8-K text reading is FUNDED** (answers Strategist proposal #2 / Auditor's standing question - drop it from
+  user asks). At your 12-12 review file 2-3 `## Build requests` for the Engineer: text classifiers over
+  rd.filing_text for the filing types with a slow, named mechanism (e.g. guidance raised/cut in 2.02/7.01/8.01
+  text, restatement/non-reliance 4.02, going-concern or covenant language, auditor change 4.01 reasons), each
+  returning labels + a hand-checked precision sample. Ideas built on them need a 10-60 day hold (revival test).
+- **Scout and Skeptic now run as parallel panels** (3 lanes / 3 lenses, TEAM.md roles). Watch the first two
+  Scout batches: are lane ideas on-priority and not duplicates? Is the panel Skeptic too strict (every idea FAIL)?
+  Say so in your report - that's what tunes it.
 - **The "make state/engineer.json survive out-of-band commits" request is CLOSED - wrong diagnosis.** The real
   cause was tests writing the real state/engineer.json (fixed 12-07, tests/conftest.py); since 12-09 any test that
   writes the real state/ folder fails. Drop it from open requests; the Engineer was told too.

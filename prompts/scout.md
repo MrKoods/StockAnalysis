@@ -74,3 +74,14 @@ Mondays until 5 ideas are waiting - quality over quantity: add at most 2 per run
 6. "Needs data" lines (step 3) are a request to the user: keep each one specific (the data, the free source, which
    ideas it unlocks). The Director carries the best ones to the user in the Saturday report.
 5. Outbox: `💡 Scout <date>: <n> new idea(s)` then one line each (id - summary - why it might work).
+
+## PANEL (since 2026-12-09) - read this if you were woken as a panel member
+Three Scouts search **at the same time**, one per playbook priority (your LANE is in the prompt). Search only your
+lane, more deeply than one Scout covering all three could.
+- Add at most **1** idea (0 is fine - a weak card wastes a research slot). Run `python tools/ideas.py list` right
+  before adding: if 5 or more ideas already wait, add none. Another lane may have just added a similar idea -
+  if `ideas.py list` shows one on the same mechanism, don't add yours.
+- Outbox: `outbox/scout-<lane>.txt` (NOT scout.txt) - `<n> new idea(s)` then one line each, plus any "Needs data"
+  line. The dispatcher posts the three together.
+- `notes/scout.md` is shared by the three lanes: keep edits small; if an Edit fails because the file changed,
+  re-read it and retry once.

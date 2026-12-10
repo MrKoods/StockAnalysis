@@ -1,25 +1,100 @@
 {
   "_doc": "Per-role launch settings read by tools/dispatch.py. enabled=false roles never launch. weekly_claude_run_cap counts every Claude launch Mon-Sun; past it, roles are skipped and #agent-ops is told.",
-  "weekly_claude_run_cap": 25,
+  "weekly_claude_run_cap": 40,
   "roles": {
-    "scorekeeper": {"enabled": false, "_retired": "2026-11-13 (user): failures -> Engineer, checkpoints -> Director, Friday scorecard -> dispatch.write_scorecard",  "phase": 1, "model": "sonnet", "effort": "medium", "max_turns": 30, "timeout_min": 20,
-                    "channel": "director", "username": "Team - Scorekeeper"},
-    "scout":       {"enabled": true,  "phase": 2, "model": "sonnet", "effort": "medium", "max_turns": 40, "timeout_min": 30,
-                    "channel": "research", "username": "Team - Scout"},
-    "researcher":  {"enabled": true,  "phase": 2, "model": "opus",   "effort": "high",   "max_turns": 60, "timeout_min": 45,
-                    "channel": "research", "username": "Team - Researcher"},
-    "skeptic":     {"enabled": true,  "phase": 2, "model": "opus",   "effort": "high",   "max_turns": 40, "timeout_min": 30,
-                    "channel": "research", "username": "Team - Skeptic"},
-    "director":    {"enabled": true,  "phase": 2, "model": "opus",   "effort": "high",   "max_turns": 40, "timeout_min": 40,
-                    "channel": "director", "username": "Team - Director"},
-    "auditor":     {"enabled": true,  "phase": 3, "model": "opus",   "effort": "high",   "max_turns": 50, "timeout_min": 40,
-                    "channel": "director", "username": "Team - Auditor"},
-    "strategist":  {"enabled": true,  "phase": 6, "model": "opus",   "effort": "high",   "max_turns": 50, "timeout_min": 40,
-                    "channel": "director", "username": "Team - Strategist",
-                    "_doc": "monthly (first Saturday 4+ weeks after the last review): revises playbook/PLAYBOOK.md - tools/playbook.py"},
-    "engineer":    {"enabled": true,  "phase": 5, "model": "opus",   "effort": "high",   "max_turns": 50, "timeout_min": 40,
-                    "channel": "ops", "username": "Team - Engineer"},
-    "quote_clerk": {"enabled": true,  "phase": 4, "model": "haiku",  "max_turns": 16, "timeout_min": 4, "weekly_cap": 20,
-                    "_doc": "launched by tools/quotes.py from its own scheduled tasks (not the dispatcher); own cap, not counted in weekly_claude_run_cap"}
-  }
+    "scorekeeper": {
+      "enabled": false,
+      "_retired": "2026-11-13 (user): failures -> Engineer, checkpoints -> Director, Friday scorecard -> dispatch.write_scorecard",
+      "phase": 1,
+      "model": "sonnet",
+      "effort": "medium",
+      "max_turns": 30,
+      "timeout_min": 20,
+      "channel": "director",
+      "username": "Team - Scorekeeper"
+    },
+    "scout": {
+      "enabled": true,
+      "phase": 2,
+      "model": "opus",
+      "effort": "high",
+      "max_turns": 40,
+      "timeout_min": 30,
+      "channel": "research",
+      "username": "Team - Scout",
+      "panel": true
+    },
+    "researcher": {
+      "enabled": true,
+      "phase": 2,
+      "model": "opus",
+      "effort": "max",
+      "max_turns": 60,
+      "timeout_min": 45,
+      "channel": "research",
+      "username": "Team - Researcher"
+    },
+    "skeptic": {
+      "enabled": true,
+      "phase": 2,
+      "model": "opus",
+      "effort": "max",
+      "max_turns": 40,
+      "timeout_min": 30,
+      "channel": "research",
+      "username": "Team - Skeptic",
+      "panel": true
+    },
+    "director": {
+      "enabled": true,
+      "phase": 2,
+      "model": "opus",
+      "effort": "high",
+      "max_turns": 40,
+      "timeout_min": 40,
+      "channel": "director",
+      "username": "Team - Director"
+    },
+    "auditor": {
+      "enabled": true,
+      "phase": 3,
+      "model": "opus",
+      "effort": "high",
+      "max_turns": 50,
+      "timeout_min": 40,
+      "channel": "director",
+      "username": "Team - Auditor"
+    },
+    "strategist": {
+      "enabled": true,
+      "phase": 6,
+      "model": "opus",
+      "effort": "high",
+      "max_turns": 50,
+      "timeout_min": 40,
+      "channel": "director",
+      "username": "Team - Strategist",
+      "_doc": "monthly (first Saturday 4+ weeks after the last review): revises playbook/PLAYBOOK.md - tools/playbook.py"
+    },
+    "engineer": {
+      "enabled": true,
+      "phase": 5,
+      "model": "opus",
+      "effort": "high",
+      "max_turns": 50,
+      "timeout_min": 40,
+      "channel": "ops",
+      "username": "Team - Engineer"
+    },
+    "quote_clerk": {
+      "enabled": true,
+      "phase": 4,
+      "model": "haiku",
+      "max_turns": 16,
+      "timeout_min": 4,
+      "weekly_cap": 20,
+      "_doc": "launched by tools/quotes.py from its own scheduled tasks (not the dispatcher); own cap, not counted in weekly_claude_run_cap"
+    }
+  },
+  "_max_plan": "2026-12-09 (user on Claude Max): cap 25->40; Scout sonnet->opus as a 3-lane parallel panel; Skeptic a 3-lens parallel panel (PASS only if all pass); Researcher + Skeptic effort high->max. Panel members each count as one run toward the cap."
 }

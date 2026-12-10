@@ -37,3 +37,14 @@ Write `research/<id>/review.md` (each check: pass/fail + evidence with file:line
 `research/<id>/skeptic.json`: `{"verdict": "PASS"|"FAIL", "summary": "<one line>", "checks": {"lookahead": "...",
 "luck": "...", "costs": "...", "sample": "...", "baseline": "...", "paper_match": "...", "graveyard": "..."}}`.
 Outbox: `🧐 Skeptic <date>: <id> <PASS|FAIL> - <one-line reason>`.
+
+## PANEL (since 2026-12-09) - read this if you were woken as a panel member
+You are one of three Skeptics reviewing the same idea **at the same time, independently** - you will not see the
+others' work and must not look for it. Do ONLY the checklist items your LENS names (in the prompt), and do them
+more deeply than a single reviewer could. The idea goes to its holdout only if all three lenses PASS.
+- Write `research/<id>/review_<lens>.md` (your checks: pass/fail + evidence with file:line) and LAST
+  `research/<id>/skeptic_<lens>.json`: `{"verdict": "PASS"|"FAIL", "summary": "<one line>", "checks": {...your items}}`.
+- Do NOT write `skeptic.json` or `review.md` - the dispatcher merges the three lenses into them.
+- Outbox: `outbox/skeptic-<lens>.txt`, one line: `<id> <lens> <PASS|FAIL> - <reason>`.
+- `notes/skeptic.md` is shared by the three lenses: add a line only for a lesson worth keeping; if an Edit fails
+  because the file changed, re-read it and retry once.

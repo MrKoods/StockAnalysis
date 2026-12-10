@@ -37,8 +37,14 @@ FIXED = """## Fixed by the user (the Strategist cannot change this section)
 - Options are allowed (defined-risk), forward-recorded only (paper/options) - no free option history.
 - Costs are real Webull spreads (team/fill_costs.json); an idea needs gross edge >= 3x its round-trip cost
   (code-enforced in tools/ideas.py). Holdouts are used once; luck bars count every variant ever tried.
-- Ask the user before paying for any data or service. Cadence (Scout Mondays to 5 ideas, 1 idea in research at a
-  time) is the user's setting in tools/dispatch.py - propose changes, don't assume them."""
+- Ask the user before paying for any data or service. Cadence (Scout Mon+Thu to 5 ideas as 3 parallel lanes - one
+  per search priority; 1 idea in research at a time; Skeptic = 3 independent lenses, all must PASS) is the user's
+  setting in tools/dispatch.py + team/roles.json (2026-12-09, Claude Max) - propose changes, don't assume them.
+- Holdout near misses (t 2.0 to the bar) may get a forward PROBATION paper test (tools/gate.py, 2026-12-09); the
+  holdout bar itself never moves.
+- 8-K TEXT READING IS FUNDED (2026-12-09): the Engineer builds tested text classifiers in tools/lab/ (what a filing
+  SAYS, from rd.filing_text) on the Director's build requests, each with a hand-checked precision sample. Ideas built
+  on them still obey the stop list: a named mechanism and a 10-60 day hold (the revival test), not <= 5-day trades."""
 
 
 def _reports(role: str) -> list:

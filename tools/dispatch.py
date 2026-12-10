@@ -24,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from datetime import date, datetime, timedelta
 
@@ -108,7 +109,7 @@ def runs_this_week() -> int:
     # The Quote Clerk has its own cap (tools/quotes.py) - its fixed-time runs must not crowd out the team's.
     # A run refused at once (plan limit, lost login, crash before work: 0-1 turns, no tokens) is not a run.
     return sum(1 for line in USAGE.read_text(encoding="utf-8").splitlines()[1:]
-               if line[:10] >= monday and ",quote_clerk," not in line
+               if line[:10] >= monday and ",quote_clerk," not in line and ",panel," not in line
                and not (line.rsplit(",", 1)[-1] in ("limited", "logged_out", "failed")
                         and line.split(",")[3] in ("", "0", "1")))
 
@@ -285,17 +286,23 @@ def allowed_commands(role: str) -> str:
             + "\n".join(f"  {c}" for c in cmds))
 
 
-def run_role(role: str, cfg: dict, reason: str, today: date, dry_run: bool) -> dict:
-    out_file = OUTBOX / f"{role}.txt"
+def run_role(role: str, cfg: dict, reason: str, today: date, dry_run: bool, name: str | None = None,
+             settings_role: str | None = None, post_it: bool = True) -> dict:
+    """One headless Claude run. `name` (default: role) names its outbox, log and usage row - a panel member
+    (run_panel) is e.g. skeptic-leaks, reads prompts/skeptic.md and uses team/settings/skeptic_panel.json."""
+    name = name or role
+    settings_role = settings_role or role
+    out_file = OUTBOX / f"{name}.txt"
     prompt = (f"Today is {today}. You are the team's {role.upper()}. Read TEAM.md, then prompts/common.md, "
-              f"then prompts/{role}.md, and follow them exactly. Why you were woken: {reason}" + allowed_commands(role))
+              f"then prompts/{role}.md, and follow them exactly. Why you were woken: {reason}"
+              + allowed_commands(settings_role))
     cmd = [shutil.which("claude") or "claude", "-p", prompt, "--permission-mode", "dontAsk",
-           "--settings", str(TEAM / "team" / "settings" / f"{role}.json"),
+           "--settings", str(TEAM / "team" / "settings" / f"{settings_role}.json"),
            "--model", cfg["model"], "--effort", cfg.get("effort", "medium"),
            "--max-turns", str(cfg["max_turns"]), "--output-format", "json",
-           "--add-dir", str(LIVE_V2), str(LIVE_V3), str(LIVE_V4), "-n", f"team-{role}-{today}"]
+           "--add-dir", str(LIVE_V2), str(LIVE_V3), str(LIVE_V4), "-n", f"team-{name}-{today}"]
     if dry_run:
-        print("[dry-run] would launch:", role, "|", reason)
+        print("[dry-run] would launch:", name, "|", reason[:120])
         return {"status": "dry_run"}
     start = time.time()
     stdout = ""
@@ -305,28 +312,27 @@ def run_role(role: str, cfg: dict, reason: str, today: date, dry_run: bool) -> d
         stdout, raw = r.stdout, r.stdout + r.stderr
     except subprocess.TimeoutExpired:
         raw = f"TIMEOUT after {cfg['timeout_min']} min"
-    log_path = run_log_path(today, role)
-    log_path.write_text(raw, encoding="utf-8")
+    with _USAGE_LOCK:        # panel members finish in parallel threads
+        log_path = run_log_path(today, name)
+        log_path.write_text(raw, encoding="utf-8")
     try:
         res = json.loads(stdout) if stdout.strip().startswith("{") else {}
     except json.JSONDecodeError:
         res = {}
-    new_usage = not USAGE.exists()
-    with open(USAGE, "a", encoding="utf-8") as fh:
-        if new_usage:
-            fh.write("date,role,model,turns,minutes,cost_equiv_usd,status\n")
-        # A finished run (outbox written) is ok whatever its text says; only an unfinished one is checked for
-        # a lost login (a bare "401" matched normal output once and raised a false LOGGED OUT alarm).
-        finished = out_file.exists() and out_file.stat().st_mtime > start
-        status = ("ok" if finished else
-                  "logged_out" if re.search(LOGGED_OUT_RX, raw)
-                  else "limited" if plan_limit.is_limited(raw, res) else "failed")
-        fh.write(f"{today},{role},{cfg['model']},{res.get('num_turns', '')},{(time.time() - start) / 60:.1f},"
-                 f"{res.get('total_cost_usd', '')},{status}\n")
+    # A finished run (outbox written) is ok whatever its text says; only an unfinished one is checked for
+    # a lost login (a bare "401" matched normal output once and raised a false LOGGED OUT alarm).
+    finished = out_file.exists() and out_file.stat().st_mtime > start
+    status = ("ok" if finished else
+              "logged_out" if re.search(LOGGED_OUT_RX, raw)
+              else "limited" if plan_limit.is_limited(raw, res) else "failed")
+    usage_row(today, name, cfg["model"], res.get("num_turns", ""), (time.time() - start) / 60,
+              res.get("total_cost_usd", ""), status)
     if status == "limited":   # hold() posts one message for all the roles held back - no per-role alarm
         resets = plan_limit.reset_time(raw, now_pt())
-        log(f"{role} hit the Claude plan limit; resets {resets:%m-%d %H:%M}", "dispatch")
+        log(f"{name} hit the Claude plan limit; resets {resets:%m-%d %H:%M}", "dispatch")
         return {"status": status, "date": str(today), "note": raw[-300:], "resets_at": resets.isoformat()}
+    if status == "ok" and not post_it:
+        return {"status": status, "date": str(today), "note": ""}
     if status == "ok":
         channel = cfg["channel"]
         if role == "scorekeeper" and reason.startswith("diagnose") and "checkpoint" not in reason \
@@ -336,8 +342,114 @@ def run_role(role: str, cfg: dict, reason: str, today: date, dry_run: bool) -> d
     else:
         why = (f"{LOGIN_HELP} No more roles are launched today." if status == "logged_out"
                else f"no report written - see state/logs/{log_path.name}")
-        post("ops", f"🔴 Team role **{role}** did not finish ({today}): {why}", "Team - Ops Monitor")
+        post("ops", f"🔴 Team role **{name}** did not finish ({today}): {why}", "Team - Ops Monitor")
     return {"status": status, "date": str(today), "note": raw[-300:] if status != "ok" else ""}
+
+
+_USAGE_LOCK = threading.Lock()
+
+
+def usage_row(today: date, name: str, model: str, turns, minutes: float, cost, status: str) -> None:
+    with _USAGE_LOCK:
+        new_usage = not USAGE.exists()
+        with open(USAGE, "a", encoding="utf-8") as fh:
+            if new_usage:
+                fh.write("date,role,model,turns,minutes,cost_equiv_usd,status\n")
+            fh.write(f"{today},{name},{model},{turns},{minutes:.1f},{cost},{status}\n")
+
+
+# ---------- panels: several independent Claude runs of one role at once (user 2026-12-09, Max plan) ----------
+# Each member reads the role's prompt plus its own focus, writes only its own files, and never sees the others'
+# work - independent reads, not one reviewer anchored on its first impression. A script merges them. Counted as
+# one run per member in the weekly cap; the merged row (model "panel") is what ran_ok_today() counts.
+PANELS = {
+    "skeptic": [
+        ("leaks", "LENS leaks: checklist items 1 (look-ahead) and 6 (paper match) only - trace every input to "
+                  "the moment it is known, and diff strategy.py/spec.json against test.py's chosen config."),
+        ("stats", "LENS stats: checklist items 2 (luck), 3 (costs & fills), 4 (sample) and 9 (power) only."),
+        ("context", "LENS context: checklist items 5 (baseline / beta / survivorship), 7 (graveyard rerun) and 8 "
+                    "(family honesty, hedge) only."),
+    ],
+    "scout": [
+        ("etf", "LANE etf: playbook priority #1 only - ETF / index-level risk premia and forced flows (overnight vs "
+                "intraday, rebalance and month-end flows, macro-announcement premia)."),
+        ("longhold", "LANE longhold: playbook priority #2 only - longer holds (10-60 trading days) at the close, "
+                     "slow-moving mechanisms (drift, index changes, fund flows) across the S&P 1500."),
+        ("vol", "LANE vol: playbook priority #3 only - volatility-premium timing with free CBOE data, and option "
+                "rules for the forward record (paper/options). vix-ts-regime-long is already on probation - don't "
+                "re-propose it or a renamed variant."),
+    ],
+}
+
+
+def merge_skeptic(why: str, today: date, members: list[str]) -> tuple[str, str]:
+    """skeptic.json = PASS only if EVERY lens passed. Written by this script only (lens runs are denied it)."""
+    m = re.search(r"REVIEW (\S+)", why)
+    if not m:
+        return "failed", f"no idea id in {why!r}"
+    iid = m.group(1)
+    d = TEAM / "research" / iid
+    fresh = {x: d / f"skeptic_{x}.json" for x in members}
+    lenses = {x: load_json(f, {}) if f.exists() and datetime.fromtimestamp(f.stat().st_mtime).date() == today else {}
+              for x, f in fresh.items()}         # a verdict left by an earlier, half-failed panel doesn't count
+    missing = [x for x, v in lenses.items() if v.get("verdict") not in ("PASS", "FAIL")]
+    if missing:
+        return "failed", f"{iid}: lens(es) {missing} wrote no verdict - review re-runs next dispatch"
+    verdict = "PASS" if all(v["verdict"] == "PASS" for v in lenses.values()) else "FAIL"
+    checks = {f"{x}.{k}": c for x, v in lenses.items() for k, c in (v.get("checks") or {}).items()}
+    line = " · ".join(f"{x} {v['verdict']}" + ("" if v["verdict"] == "PASS" else f" ({v.get('summary', '')[:120]})")
+                      for x, v in lenses.items())
+    save_json(d / "skeptic.json", {"verdict": verdict, "summary": f"panel of {len(lenses)}: {line}",
+                                   "panel": {x: {"verdict": v["verdict"], "summary": v.get("summary", "")}
+                                             for x, v in lenses.items()}, "checks": checks})
+    (d / "review.md").write_text("\n\n".join(f"# Lens: {x}\n\n" + (d / f"review_{x}.md").read_text(encoding="utf-8")
+                                             if (d / f"review_{x}.md").exists() else f"# Lens: {x}\n\n(no review file)"
+                                             for x in members) + "\n", encoding="utf-8")
+    return "ok", f"🧐 Skeptic panel {today}: {iid} **{verdict}** - {line}"
+
+
+def merge_scout(why: str, today: date, members: list[str]) -> tuple[str, str]:
+    parts = []
+    for x in members:
+        f = OUTBOX / f"scout-{x}.txt"
+        if f.exists() and datetime.fromtimestamp(f.stat().st_mtime).date() == today:
+            parts.append(f"**[{x}]** " + f.read_text(encoding="utf-8").strip())
+    if not parts:
+        return "failed", "no searcher wrote a report"
+    return "ok", f"💡 Scout {today} - {len(parts)} searchers in parallel:\n" + "\n".join(parts)
+
+
+MERGERS = {"skeptic": merge_skeptic, "scout": merge_scout}
+
+
+def run_panel(role: str, cfg: dict, why: str, today: date, dry_run: bool) -> dict:
+    from concurrent.futures import ThreadPoolExecutor
+    members = PANELS[role]
+    start = time.time()
+
+    def one(m):
+        return run_role(role, cfg, f"{why}\nYou are ONE of {len(members)} independent {role}s working in parallel. "
+                                   f"{m[1]} Follow the PANEL section of prompts/{role}.md.",
+                        today, dry_run, name=f"{role}-{m[0]}", settings_role=f"{role}_panel", post_it=False)
+    with ThreadPoolExecutor(len(members)) as ex:
+        res = list(ex.map(one, members))
+    if dry_run:
+        return {"status": "dry_run"}
+    limited = [r for r in res if r["status"] == "limited"]
+    if limited:
+        return {"status": "limited", "date": str(today), "note": limited[0]["note"],
+                "resets_at": max(r["resets_at"] for r in limited)}
+    if any(r["status"] == "logged_out" for r in res):
+        return {"status": "logged_out", "date": str(today), "note": LOGIN_HELP}
+    status, text = MERGERS[role](why, today, [m[0] for m in members])
+    usage_row(today, role, "panel", "", (time.time() - start) / 60, "", status)
+    if status == "ok":
+        (OUTBOX / f"{role}.txt").write_text(text + "\n", encoding="utf-8")
+        post(cfg["channel"], text, cfg["username"])
+    else:
+        post("ops", f"🔴 Team role **{role}** panel did not finish ({today}): {text}", "Team - Ops Monitor")
+    return {"status": status, "date": str(today), "note": "" if status == "ok" else text,
+            "members": {m[0]: r["status"] for m, r in zip(members, res)}}
 
 
 def run_log_path(today: date, role: str):
@@ -389,7 +501,8 @@ def run_roles(today: date, a, cfg: dict, want: dict[str, str], f: ops_monitor.Fi
         if role == "engineer" and not a.dry_run:
             commit(f"team-runner: before engineer {today}")   # so its guard sees only the Engineer's own edits
         write_context(today, f, hits, paper, {role: why}, pipeline)
-        role_runs[role] = run_role(role, cfg["roles"][role], why, today, a.dry_run)
+        runner = run_panel if cfg["roles"][role].get("panel") and role in PANELS else run_role
+        role_runs[role] = runner(role, cfg["roles"][role], why, today, a.dry_run)
         if role == "engineer" and not a.dry_run:              # keep or roll back BEFORE anything is committed
             role_runs[role]["guard"] = engineer.finish(today, role_runs[role]["status"])
         if not a.dry_run:

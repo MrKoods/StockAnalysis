@@ -66,9 +66,9 @@ and say in PLAN.md how much it could inflate a long result. Paid fix (CRSP/Norga
 | Quote Clerk | Claude (Haiku) | 9:31 AM / ~9:45 AM / 3:56 PM ET captures live Webull bid/ask for every paper trade that fills then, plus 6 index ETFs. One read-only tool; numbers parsed by script |
 | Paper Runner | script | Trades every active team strategy on paper; scores it against its frozen rule |
 | Scorekeeper | retired 2026-11-13 | Its jobs moved: failures -> Engineer, checkpoints -> Director, Friday scorecard -> a script (`reports/<Fri>-scorecard.md`, tools/dispatch.py) |
-| Scout | Claude (Sonnet) | Mondays until 5 ideas wait (halved 2026-11-23): finds ideas (papers, practitioner work, the free 8-K event screen in state/screen.md, Webull market data) -> idea cards that name their data. Reads `state/dropped_ideas.md` (why the Director dropped ideas) |
+| Scout | Claude (Opus) x3 in parallel | Mon+Thu until 5 ideas wait; since 2026-12-09 three lanes run at once, one per playbook priority (`run_panel`, max 1 idea each): finds ideas (papers, practitioner work, the free 8-K event screen in state/screen.md, Webull market data) -> idea cards that name their data. Reads `state/dropped_ideas.md` (why the Director dropped ideas) |
 | Researcher | Claude (Opus) | Writes a pre-registered PLAN + test script for a queued idea; scripts run it on TRAIN data |
-| Skeptic | Claude (Opus) | Tries to kill every result (look-ahead, costs, luck vs variants tried, survivorship) |
+| Skeptic | Claude (Opus, max effort) x3 in parallel | Tries to kill every result. Since 2026-12-09 three independent lenses (leaks / stats / context) review at once; the dispatcher writes skeptic.json = PASS only if all three PASS |
 | Director | Claude (Opus) | Runs the pipeline: queues ideas, starts/stops paper tests via the gate, tells the user what matters |
 | Holdout Keeper | script | Runs a strategy on the locked holdout period exactly once |
 | Engineer | Claude (Opus) + script guard | Last in a dispatch, when something failed, when the Director files a build request, and every Saturday: the ONLY role that diagnoses failures; finds the cause, fixes the team's own machinery, proves it with tests. **Builds research tools** the Director asks for (`tools/lab/`, pure tested functions, frozen once a locked test uses them - user 2026-11-14), so the team grows its own capabilities instead of asking the user. tools/engineer.py keeps the edit only if it is on the editable list, passes static checks and passes every test; otherwise it rolls the run back. Log: registry/engineer_log.csv |
@@ -178,6 +178,12 @@ not a loosened bar: the idea still FAILED its holdout and is reported that way; 
   re-ran the frozen test with nothing written and reproduced the recorded result exactly - not a second look, and
   only allowed because jobs.py now records `by_year` at the holdout itself. Signals are sparse (backwardation ~15-30
   trades a year): a calm market means few trades - expected, not a failure.
+- **Claude Max (user 2026-12-09)**: weekly run cap 40 (team/roles.json); each panel member counts as a run.
+  Researcher + Skeptic at max effort. Usage is not the team's bottleneck - ideas, costs and statistics are.
+- **8-K text reading is FUNDED (user 2026-12-09)** - the Strategist's 11-28 proposal #2, answered: the Director files
+  build requests, the Engineer builds tested classifiers in tools/lab/ over rd.filing_text (keyword/phrase rules
+  with a hand-checked precision sample; no new paid service). Ideas using them still need the playbook's revival
+  test (named mechanism, 10-60 day hold). Don't ask the user again.
 - **SEC renamed SC 13D/13G to SCHEDULE 13D/13G in late 2024**: `rd.filings(forms=['SC 13D'])` matches both since
   2026-11-14. Older code filtering the raw form missed every 13D after 2024 (e.g. strategies/activist-13d-long).
 
