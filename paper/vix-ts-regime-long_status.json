@@ -1,0 +1,17 @@
+{
+  "metric": "real_bps",
+  "trades": 0,
+  "days": 0,
+  "mean_bps": 0.0,
+  "t": 0.0,
+  "open": 1,
+  "void": 0,
+  "verdict": "COLLECTING",
+  "cluster": "week",
+  "periods": 0,
+  "new_signals": 1,
+  "asof": "2026-12-10",
+  "traded_today": true,
+  "tier": "probation",
+  "review_by": "2027-06-09"
+}
