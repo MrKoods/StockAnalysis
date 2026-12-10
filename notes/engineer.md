@@ -1,5 +1,13 @@
 # Engineer notes
 
+## From the user (session 2026-12-09) - read first
+- **CLOSE the open request "make state/engineer.json survive out-of-band commits"** - the diagnosis was wrong.
+  state/ is gitignored, so no commit can revert it; the resets came from TESTS writing the real
+  state/engineer.json (dispatcher tests on fake dates). Fixed 12-07 (tests/conftest.py isolates it). Since 12-09
+  an audit hook in conftest FAILS any test that writes anything under the real state/ (it also caught tests
+  appending fake lines to the real state/logs and taking the live scan_ops.lock - both fixed). Don't re-raise it;
+  leave it out of your request list.
+
 ## Resolved - don't repeat (from the user's session, 2026-11-13 audit; TEAM.md "Settled facts" has the details)
 - 2026-11-10 was a POWER LOSS (09:52-15:23), not sleep. A gap; nothing to fix. Gaps are now notes, not tickets.
 - The quotes.py late-run guard (too_late) exists since 2026-11-11 - don't propose it again.

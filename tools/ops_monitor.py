@@ -185,6 +185,19 @@ def check_integrity(f: Findings) -> None:
         f.diagnose.append(f"integrity: {x}")
 
 
+def check_calendar(f: Findings, today=None) -> None:
+    """The NYSE holiday/early-close table (V4 epre/nyse.py, hand-entered) must be extended before it runs out:
+    a note a year ahead, an alert 90 days ahead (user 2026-12-09)."""
+    import common
+    left = (common.CALENDAR_LAST_COVERED - (today or now_pt().date())).days
+    msg = (f"NYSE calendar (StockAnalysis-V4 epre/nyse.py, shared by the team) ends {common.CALENDAR_LAST_COVERED} "
+           f"- {left} days left. Add the next year's holidays + early closes from nyse.com (Engineer: patch mode).")
+    if left <= 90:
+        f.alerts.append(msg)
+    elif left <= 365:
+        f.notes.append(msg)
+
+
 def check_team(f: Findings) -> None:
     runs = load_json(STATE / "role_runs.json", {})
     for role, r in runs.items():
@@ -215,6 +228,7 @@ def run(dry_run: bool = False, post_it: bool = True) -> Findings:
     except Exception as e:  # noqa: BLE001
         f.alerts.append(f"integrity check did not finish: {e}")
     check_team(f)
+    check_calendar(f)
     (STATE / "snapshot.txt").write_text(f.snapshot, encoding="utf-8")
     if post_it and f.alerts:
         post("ops", f"🛑 **Problem found {now:%a %m-%d %H:%M}** - {len(f.alerts)} (the daily report follows)\n"

@@ -101,3 +101,61 @@ def test_promote_refuses_and_writes_nothing_when_a_check_fails(repo, monkeypatch
     build(repo, skeptic="FAIL")
     assert gate.promote(SID, "test") == 1
     assert not gate.REGISTRY.exists()
+
+
+# ---------- probation tier (user 2026-12-09) ----------
+
+def prob_holdout(repo, t=2.06, n_periods=43, by_year=None, status="done"):
+    by_year = by_year if by_year is not None else {"2020": [53, 38], "2022": [15, 100], "2025": [29, 81]}
+    (repo / "research" / SID / "holdout_result.json").write_text(json.dumps(
+        {"runs": 1, "status": status, "t": t, "mean_bps": 80, "n_trades": 97, "n_periods": n_periods,
+         "by_year": by_year}))
+
+
+def prob_verdicts(repo):
+    return {name: ok for name, ok, _ in gate.checks(SID, smoke=False, probation=True)}
+
+
+def test_near_miss_qualifies_for_probation_but_not_promotion(repo):
+    build(repo)
+    prob_holdout(repo)
+    assert all(prob_verdicts(repo).values()), prob_verdicts(repo)
+    assert verdicts(repo)["holdout passed once, clears budget bar"] is False     # the real bar is untouched
+
+
+@pytest.mark.parametrize("kw, check", [
+    ({"t": 1.9}, "holdout ran once, near miss (probation band)"),
+    ({"t": 3.2}, "holdout ran once, near miss (probation band)"),          # a pass goes through promote, not here
+    ({"status": "crashed"}, "holdout ran once, near miss (probation band)"),
+    ({"n_periods": 20}, "holdout has enough clusters"),
+    ({"by_year": {"2020": [50, 200], "2022": [20, -30], "2025": [30, -20]}}, "no single year carries it"),
+    ({"by_year": {"2020": [50, 40], "2022": [20, 30]}}, "no single year carries it"),     # < 3 years
+])
+def test_probation_refuses(repo, kw, check):
+    build(repo)
+    prob_holdout(repo, **kw)
+    assert prob_verdicts(repo)[check] is False
+
+
+def test_probation_cap_and_registration(repo, monkeypatch):
+    import paper_runner
+    monkeypatch.setattr(gate, "smoke_test", lambda sid: ("smoke test (5 sessions)", True, "ok"))
+    monkeypatch.setattr(gate, "post", lambda *a, **k: None)
+    monkeypatch.setattr(gate, "DECISIONS", repo / "decisions.csv")
+    monkeypatch.setattr(paper_runner, "TEAM", repo)
+    build(repo)
+    prob_holdout(repo)
+    (repo / "strategies" / "registry.json").write_text(json.dumps({"max_active": 5, "strategies": {
+        "a": {"status": "active", "tier": "probation"}, "b": {"status": "active", "tier": "probation"}}}))
+    assert prob_verdicts(repo)["probation slot free"] is False
+    (repo / "strategies" / "registry.json").write_text(json.dumps({"max_active": 5, "strategies": {}}))
+    assert gate.promote(SID, "near miss", probation=True) == 0
+    m = json.loads(gate.REGISTRY.read_text())["strategies"][SID]
+    assert m["tier"] == "probation" and m["status"] == "active" and m["review_by"]
+    assert prob_verdicts(repo)["not already registered"] is False
+
+
+def test_one_year_carries():
+    assert gate.one_year_carries({"2020": [53, 38.45], "2021": [2, 198.77], "2022": [15, 99.84],
+                                  "2024": [9, 301.55], "2025": [29, 80.91], "2026": [10, 84.07]})[0]
+    assert not gate.one_year_carries({"2020": [10, 500], "2021": [10, -100], "2022": [10, -100]})[0]

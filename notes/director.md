@@ -1,5 +1,20 @@
 # Director notes
 
+## From the user (session 2026-12-09) - read first
+- **vix-ts-regime-long is on PROBATION** (TEAM.md pipeline + settled facts): started by the user's session via
+  `gate.py probation`. It FAILED its holdout (t 2.06 vs 3.00) - say so whenever you report it. Forward paper,
+  week-clustered, PASS by its frozen rule (mean >= 25 bps real, t >= 2 over >= 10 weeks) by `review_by` or it FAILS.
+  Sparse signal (backwardation days only): weeks with no trades are normal. On a PASS: tell the user plainly it
+  is a forward pass after a holdout near miss, with the numbers - not a real-money recommendation on its own.
+  You may start future probation tests yourself through the gate (max 2 at once).
+- **Option-selling forward rule is ON THE AGENDA for your next Saturday review (12-12)**: paper/options has
+  ~20 trading days of SPY/QQQ/IWM/SPX chains by then (PLAYBOOK "VRP timing rule: revisit at ~20 days"). Decide:
+  queue a pre-registered timed/selective option rule (defined-risk, judged at the recorded bid/ask) or write
+  down why not yet. Don't let it slide past December.
+- **The "make state/engineer.json survive out-of-band commits" request is CLOSED - wrong diagnosis.** The real
+  cause was tests writing the real state/engineer.json (fixed 12-07, tests/conftest.py); since 12-09 any test that
+  writes the real state/ folder fails. Drop it from open requests; the Engineer was told too.
+
 ## reports/2026-12-05-auditor.md — my response
 Verdict: no red flags, honest cheap quiet week. 3 recs:
 - **Rec 1 (User) — fix the out-of-band state/engineer.json revert (Concern 1).** Not mine (git/state-writer

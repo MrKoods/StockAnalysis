@@ -158,9 +158,12 @@ def stats(trades, cost_bps: float, cluster: str, start: str, end: str) -> dict:
     mean = float(per.mean()) if n else 0.0
     sd = float(per.std(ddof=1)) if n > 1 else 0.0
     t = mean / (sd / math.sqrt(n)) if sd > 0 else 0.0
+    # Per calendar year (trades, net mean bps): lets the probation gate check no single year carries the result
+    # (tools/gate.py, user 2026-12-09). Descriptive only - never part of the pass/fail bar.
+    by_year = {str(y): [int(len(g)), round(float(g.mean()), 2)] for y, g in df.groupby(df["date"].dt.year)["net"]}
     return {"n_trades": int(len(df)), "n_periods": n, "mean_bps": round(mean, 2), "t": round(t, 2),
             "trade_mean_bps": round(float(df["net"].mean()), 2) if len(df) else 0.0,
-            "outside_window": outside}
+            "outside_window": outside, "by_year": by_year}
 
 
 def luck_t(n_variants: int) -> float:
@@ -343,7 +346,7 @@ def do_holdout(iid: str, dry_run: bool) -> None:
     save_json(d / "holdout_result.json", {"runs": 1, "status": "done" if res else "crashed", "bar": round(bar, 2),
                                           "t": cs.get("t", 0), "mean_bps": cs.get("mean_bps", 0),
                                           "n_trades": cs.get("n_trades", 0), "n_periods": cs.get("n_periods", 0),
-                                          "passed": passed, "chosen": (res or {}).get("chosen"),
+                                          "by_year": cs.get("by_year", {}), "passed": passed, "chosen": (res or {}).get("chosen"),
                                           "error": err[-1500:] if err else ""})
     budget.append({"date": str(date.today()), "idea_id": iid, "family": plan["family"], "stage": "holdout",
                    "variants": 1, "data": f"{plan['holdout_start']}..{plan['holdout_end']}",

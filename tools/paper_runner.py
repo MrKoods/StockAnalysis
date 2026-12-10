@@ -200,8 +200,13 @@ def score(rows: list[dict], rule: dict) -> dict:
     metric = rule.get("metric", "net_bps")
     closed = [r for r in rows if r["status"] == "closed"]
     by_day: dict[str, list[float]] = {}
+    week = rule.get("cluster") == "week"     # probation tests with multi-session holds (tools/gate.py)
     for r in closed:
-        by_day.setdefault(r["exit_date"], []).append(float(r[metric]))
+        key = r["exit_date"]
+        if week:
+            y, w, _ = date.fromisoformat(key).isocalendar()
+            key = f"{y}-W{w:02d}"
+        by_day.setdefault(key, []).append(float(r[metric]))
     daily = [sum(v) / len(v) for v in by_day.values()]
     n = len(daily)
     mean = sum(daily) / n if n else 0.0
@@ -217,9 +222,26 @@ def score(rows: list[dict], rule: dict) -> dict:
         verdict = "FAIL"
     else:
         verdict = "CONTINUE"
-    return {"metric": metric, "trades": len(closed), "days": n, "mean_bps": round(mean, 2),
-            "t": round(t, 2), "open": sum(r["status"] in ("pending", "open") for r in rows),
-            "verdict": verdict}
+    out = {"metric": metric, "trades": len(closed), "days": n, "mean_bps": round(mean, 2),
+           "t": round(t, 2), "open": sum(r["status"] in ("pending", "open") for r in rows),
+           "verdict": verdict}
+    return out | {"cluster": "week", "weeks": n} if week else out
+
+
+def probation_rule(rule: dict, spec: dict, meta: dict) -> dict:
+    """A probation test (gate.py) is clustered by week when it holds more than one session: overlapping holds
+    exiting on consecutive days are one bet, and day clusters would overstate t."""
+    if meta.get("tier") == "probation" and int(spec.get("hold_sessions", 0)) > 1:
+        return rule | {"cluster": "week"}
+    return rule
+
+
+def probation_deadline(status: dict, meta: dict, asof: date) -> dict:
+    """A probation test that hasn't PASSED by review_by FAILS (it was below the holdout bar to begin with)."""
+    rb = meta.get("review_by")
+    if meta.get("tier") == "probation" and rb and asof >= date.fromisoformat(rb) and status.get("verdict") != "PASS":
+        return status | {"verdict": "FAIL", "why": f"probation ended {rb} without a PASS"}
+    return status | ({"tier": "probation", "review_by": rb} if meta.get("tier") == "probation" else {})
 
 
 # ---------- strategies ----------
@@ -249,7 +271,8 @@ def validate_signals(sigs, universe: set[str], cap: int) -> list[dict]:
     return out[:cap]
 
 
-def run_one(sid: str, asof: date, bars_cache: dict, dry_run: bool) -> dict:
+def run_one(sid: str, asof: date, bars_cache: dict, dry_run: bool, meta: dict | None = None) -> dict:
+    meta = meta or {}
     mod, spec = load_strategy(sid)
     uni = list(mod.universe())
     bars = bars_cache.setdefault(tuple(sorted(uni)), download(uni, asof))
@@ -267,7 +290,9 @@ def run_one(sid: str, asof: date, bars_cache: dict, dry_run: bool) -> dict:
                                 int(spec.get("max_signals_per_day", 20)))
         rows += [{"strategy": sid, "signal_date": str(asof), "status": "pending", **s} for s in sigs]
         new = len(sigs)
-    status = score(rows, spec["rule"]) | {"new_signals": new, "asof": str(asof), "traded_today": traded_today}
+    status = score(rows, probation_rule(spec["rule"], spec, meta)) | {"new_signals": new, "asof": str(asof),
+                                                                      "traded_today": traded_today}
+    status = probation_deadline(status, meta, asof)
     if not dry_run:
         write_ledger(sid, rows)
         save_json(PAPER / f"{sid}_status.json", status)
@@ -327,7 +352,7 @@ def run(asof: date, dry_run: bool = False, only: str | None = None) -> dict[str,
             log(f"paper {sid} REFUSED: files changed since promotion", "paper")
             continue
         try:
-            results[sid] = run_one(sid, asof, bars_cache, dry_run)
+            results[sid] = run_one(sid, asof, bars_cache, dry_run, meta)
             log(f"paper {sid}: {results[sid]}", "paper")
         except Exception as e:  # noqa: BLE001 - one broken strategy must not stop the others
             results[sid] = {"verdict": "ERROR", "error": repr(e)[:500]}

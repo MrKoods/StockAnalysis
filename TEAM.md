@@ -80,6 +80,14 @@ and say in PLAN.md how much it could inflate a long result. Paid fix (CRSP/Norga
 (train result in) -> `skeptic_pass` / `dead` (Skeptic) -> `holdout_done` (Holdout Keeper) -> `paper` (Director
 via `tools/gate.py promote`) -> `passed` / `dead`. Every dead idea goes to registry/graveyard.md with the reason.
 
+**Probation (user decision 2026-12-09)** - a near miss gets a forward paper test instead of the graveyard:
+`python tools/gate.py probation <id> --reason ...` when the holdout ran once with t >= 2.0 but below the bar, mean
+> 0, >= 30 clusters, and no single calendar year carries it (drop any one year: still positive; >= 3 years). At most
+2 at once (they count toward the 5). Scored by WEEK when the hold is > 1 session; it must PASS its frozen rule
+within 182 days (`review_by`) or it FAILS. **The holdout bar is unchanged**: a probation idea has NOT passed its
+backtest, and a probation PASS goes to the user as "forward test passed after a holdout near miss" - weaker
+evidence than a full pass, with the numbers. `gate.py check <id>` prints the probation checks when promotion fails.
+
 The three tests an edge must pass, in order:
 1. **Backtest**: train run, Skeptic, then ONE holdout look at the trial-budget bar.
 2. **Paper test at real Webull prices**: every fill at the captured bid/ask (`real_bps` / `real_hedged_bps` -
@@ -98,7 +106,8 @@ affects); the user's session makes the change.
 
 ## Director authority
 The Director may, without asking the user: queue/drop ideas, start a paper test **through the gate**
-(`python tools/gate.py promote <id> --reason ...`), retire a paper test whose rule says FAIL or that is broken.
+(`python tools/gate.py promote <id> --reason ...`), start a **probation** test the same way (`gate.py probation`,
+see the pipeline), retire a paper test whose rule says FAIL or that is broken.
 The gate enforces: plan committed before results, Skeptic PASS, holdout passed once at the trial-budget bar,
 a complete frozen rule, at most 5 active paper tests, no STOP file.
 
@@ -120,7 +129,8 @@ a complete frozen rule, at most 5 active paper tests, no STOP file.
 Cluster t-stats by day (week for multi-day holds, month for holds over 10 days). Count variants and say how many
 (the harness counts every variant the family ever tried, plus the whole 8-K screen for screen-born families). Compare to the right baseline
 (SPY/sector hedge, random picks, costs). t < 2 is noise; a holdout must clear `python tools/budget.py bar <family>`
-(>= 3.0). Weeks of live data are mostly noise - say "too early" when it is. Never loosen a frozen bar.
+(>= 3.0). Weeks of live data are mostly noise - say "too early" when it is. Never loosen a frozen bar. (Probation is
+not a loosened bar: the idea still FAILED its holdout and is reported that way; it only earns a forward paper test.)
 
 ## Settled facts - don't re-argue or re-ask (update here, not in notes)
 - **2026-11-10 outage was a POWER LOSS** (Windows: unexpected shutdown 09:52, reboot 15:23, no crash code), not
@@ -163,6 +173,11 @@ Cluster t-stats by day (week for multi-day holds, month for holds over 10 days).
 - **8-K text is held** (2026-11-14): data/edgar/text, ~250k filings of items 8.01/5.02/1.01/... (`rd.filing_text`),
   topped up every dispatch. Ideas that need WHAT a filing says are build requests for the Engineer, not data
   requests for the user. FOMC dates: `rd.fomc()`.
+- **vix-ts-regime-long is on PROBATION** (user 2026-12-09): holdout t 2.06 vs bar 3.00, positive every year
+  2020-26 (2020 n53 +38 bps, 2022 +100, 2024 +302, 2025 +81). Its per-year file (research/.../holdout_by_year.json)
+  re-ran the frozen test with nothing written and reproduced the recorded result exactly - not a second look, and
+  only allowed because jobs.py now records `by_year` at the holdout itself. Signals are sparse (backwardation ~15-30
+  trades a year): a calm market means few trades - expected, not a failure.
 - **SEC renamed SC 13D/13G to SCHEDULE 13D/13G in late 2024**: `rd.filings(forms=['SC 13D'])` matches both since
   2026-11-14. Older code filtering the raw form missed every 13D after 2024 (e.g. strategies/activist-13d-long).
 

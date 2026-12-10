@@ -1,0 +1,6 @@
+{
+  "by_year": {"2020": [53, 38.45], "2021": [2, 198.77], "2022": [15, 99.84], "2024": [9, 301.55], "2025": [29, 80.91], "2026": [10, 84.07]},
+  "format": "year: [trades, net mean bps after the 12.4 bps cost floor]",
+  "n_trades": 118, "n_periods": 43, "t": 2.06, "mean_bps": 114.9,
+  "provenance": "User session 2026-12-09, for the probation tier (tools/gate.py). The holdout ran once on 2026-12-01, before jobs.py recorded per-year numbers. This file re-ran the SAME frozen test.py (test.lock unchanged) on the SAME window through jobs.run_phase with nothing written; it reproduced the recorded result exactly (118 trades, 43 weeks, t 2.06, 114.9 bps). Descriptive only: it does not change the holdout verdict (FAIL at bar 3.00) and nothing was tuned on it."
+}

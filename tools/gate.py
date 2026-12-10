@@ -14,13 +14,22 @@ A strategy may start paper trading only if ALL of these hold (TEAM.md "Hard limi
      (signals on the last 5 sessions, truncated data) runs without error;
   5. fewer than max_active (registry, default 5) paper tests are active;
   6. the team isn't STOPped.
+
+PROBATION (user decision 2026-12-09) - `python tools/gate.py probation <id> --reason ...`. A near-miss gets a
+forward paper test instead of the graveyard. The holdout bar itself is NOT loosened: a probation idea never counts as
+having passed its backtest, and a probation PASS is reported to the user as exactly that. Requirement 3 becomes:
+  3p. holdout ran once, mean > 0, PROBATION_T <= t < bar, >= PROBATION_MIN_PERIODS clusters, and no single calendar
+      year carries it (drop any one year: the remaining trades' mean is still > 0; >= 3 years with trades);
+plus at most PROBATION_MAX probation tests at once. The paper test is scored with WEEK clusters when it holds more
+than one session (overlapping holds make day clusters overstate t) and FAILS if it has not PASSED by `review_by`
+(PROBATION_DAYS after the start) - tools/paper_runner.py applies both.
 """
 from __future__ import annotations
 
 import argparse
 import subprocess
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import budget
 from common import TEAM, git, load_json, now_pt, post, save_json, stopped
@@ -29,6 +38,31 @@ REGISTRY = TEAM / "strategies" / "registry.json"
 DECISIONS = TEAM / "registry" / "decisions.csv"
 RULE_KEYS = ("min_days", "max_days", "pass_mean_bps", "pass_t")
 RESULT_FILES = ("train_result.json", "skeptic.json", "holdout_result.json")
+PROBATION_T = 2.0            # holdout t from here up to (not including) the family bar
+PROBATION_MIN_PERIODS = 30   # holdout clusters (weeks/months/days, as the plan clustered)
+PROBATION_MAX = 2            # probation tests at once (they also count toward max_active)
+PROBATION_DAYS = 182         # calendar days to PASS, else FAIL
+
+
+def by_year(res) -> dict:
+    """Per-year [trades, net mean bps] of the holdout: holdout_result.json (from 2026-12-09) or, for a holdout
+    run before then, holdout_by_year.json (re-run of the frozen test, must reproduce the recorded trade count)."""
+    ho = load_json(res / "holdout_result.json", {})
+    if ho.get("by_year"):
+        return ho["by_year"]
+    alt = load_json(res / "holdout_by_year.json", {})
+    return alt.get("by_year", {}) if alt.get("n_trades") == ho.get("n_trades") else {}
+
+
+def one_year_carries(years: dict) -> tuple[bool, str]:
+    """(ok, detail): ok when >= 3 years have trades and dropping any single year leaves a positive mean."""
+    rows = {y: (int(v[0]), float(v[1])) for y, v in years.items() if int(v[0]) > 0}
+    if len(rows) < 3:
+        return False, f"{len(rows)} year(s) with trades - need >= 3"
+    tot_n = sum(n for n, _ in rows.values())
+    tot = sum(n * m for n, m in rows.values())
+    worst = min(((tot - n * m) / (tot_n - n), y) for y, (n, m) in rows.items())
+    return worst[0] > 0, f"{len(rows)} years; mean without {worst[1]} = {worst[0]:.1f} bps (lowest drop-one-year)"
 
 
 def first_commit(path) -> str | None:
@@ -46,7 +80,7 @@ def strictly_before(a: str, b: str) -> bool:
     return r.returncode == 0
 
 
-def checks(sid: str, smoke: bool = True) -> list[tuple[str, bool, str]]:
+def checks(sid: str, smoke: bool = True, probation: bool = False) -> list[tuple[str, bool, str]]:
     res = TEAM / "research" / sid
     strat = TEAM / "strategies" / sid
     out: list[tuple[str, bool, str]] = []
@@ -68,9 +102,20 @@ def checks(sid: str, smoke: bool = True) -> list[tuple[str, bool, str]]:
     out.append(("spec family = plan family", bool(fam) and spec.get("family") == fam,
                 f"plan {fam or '?'} / spec {spec.get('family', '?')}"))
     bar = budget.holdout_bar(fam, extra=0) if fam else budget.FLOOR_T
-    ok_ho = ho.get("runs") == 1 and float(ho.get("t", 0)) >= bar and float(ho.get("mean_bps", 0)) > 0
-    out.append(("holdout passed once, clears budget bar", ok_ho,
-                f"t {ho.get('t', '-')} vs bar {bar:.2f} (family {fam or '?'}), runs {ho.get('runs', 0)}"))
+    t_ho, mean_ho = float(ho.get("t", 0)), float(ho.get("mean_bps", 0))
+    if not probation:
+        ok_ho = ho.get("runs") == 1 and t_ho >= bar and mean_ho > 0
+        out.append(("holdout passed once, clears budget bar", ok_ho,
+                    f"t {ho.get('t', '-')} vs bar {bar:.2f} (family {fam or '?'}), runs {ho.get('runs', 0)}"))
+    else:
+        ok_ho = ho.get("runs") == 1 and ho.get("status") == "done" and PROBATION_T <= t_ho < bar and mean_ho > 0
+        out.append(("holdout ran once, near miss (probation band)", ok_ho,
+                    f"t {ho.get('t', '-')} - need {PROBATION_T} <= t < bar {bar:.2f}, mean {mean_ho} > 0, "
+                    f"runs {ho.get('runs', 0)}"))
+        n_per = int(ho.get("n_periods", 0))
+        out.append(("holdout has enough clusters", n_per >= PROBATION_MIN_PERIODS,
+                    f"{n_per} vs {PROBATION_MIN_PERIODS}"))
+        out.append(("no single year carries it", *one_year_carries(by_year(res))))
 
     rule = spec.get("rule", {})
     ok_spec = (strat / "strategy.py").exists() and all(k in rule for k in RULE_KEYS) and "cost_bps" in spec
@@ -84,6 +129,10 @@ def checks(sid: str, smoke: bool = True) -> list[tuple[str, bool, str]]:
     active = sum(m.get("status") == "active" for m in reg["strategies"].values())
     cap = int(reg.get("max_active", 5))
     out.append(("active slot free", active < cap, f"{active}/{cap} active"))
+    if probation:
+        on_prob = sum(m.get("status") == "active" and m.get("tier") == "probation" for m in reg["strategies"].values())
+        out.append(("probation slot free", on_prob < PROBATION_MAX, f"{on_prob}/{PROBATION_MAX} on probation"))
+        out.append(("not already registered", sid not in reg["strategies"], "a strategy gets one paper test"))
     out.append(("team not stopped", not stopped(), "STOP file present" if stopped() else "ok"))
     return out
 
@@ -113,8 +162,8 @@ def log_decision(action: str, sid: str, reason: str) -> None:
         f.write(f"{now_pt():%Y-%m-%d %H:%M},{action},{sid},\"{reason.replace(chr(34), chr(39))}\"\n")
 
 
-def promote(sid: str, reason: str) -> int:
-    res = checks(sid)
+def promote(sid: str, reason: str, probation: bool = False) -> int:
+    res = checks(sid, probation=probation)
     for name, ok, why in res:
         print(f"{'PASS' if ok else 'FAIL'}  {name}: {why}")
     if not all(ok for _, ok, _ in res):
@@ -124,16 +173,22 @@ def promote(sid: str, reason: str) -> int:
     spec = load_json(TEAM / "strategies" / sid / "spec.json", {})
     import ideas
     import paper_runner
-    reg["strategies"][sid] = {"status": "active", "family": spec.get("family"), "started": str(date.today()),
-                              "reason": reason, "fingerprint": paper_runner.fingerprint(sid)}
+    entry = {"status": "active", "family": spec.get("family"), "started": str(date.today()),
+             "reason": reason, "fingerprint": paper_runner.fingerprint(sid)}
+    if probation:
+        entry |= {"tier": "probation", "review_by": str(date.today() + timedelta(days=PROBATION_DAYS))}
+    reg["strategies"][sid] = entry
     if ideas.get(sid):
-        ideas.set_stage(sid, "paper", "paper test started via gate")
+        ideas.set_stage(sid, "paper", "PROBATION paper test started via gate (holdout below bar)" if probation
+                        else "paper test started via gate")
     save_json(REGISTRY, reg)
     budget.append({"date": str(date.today()), "idea_id": sid, "family": spec.get("family"), "stage": "paper",
-                   "variants": 1, "verdict": "started", "note": reason[:200]})
-    log_decision("promote", sid, reason)
-    post("director", f"🟢 **Paper test started: {sid}**\n{reason}\nRule: {spec.get('rule')}", "Team - Director")
-    print("PROMOTED")
+                   "variants": 1, "verdict": "probation" if probation else "started", "note": reason[:200]})
+    log_decision("probation" if probation else "promote", sid, reason)
+    head = (f"🟡 **Probation paper test started: {sid}** (holdout below the bar - a forward check, not a pass; "
+            f"must PASS by {entry.get('review_by')} or it FAILS)") if probation else f"🟢 **Paper test started: {sid}**"
+    post("director", f"{head}\n{reason}\nRule: {spec.get('rule')}", "Team - Director")
+    print("PROMOTED" + (" (probation)" if probation else ""))
     return 0
 
 
@@ -157,13 +212,13 @@ def retire(sid: str, reason: str) -> int:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["check", "promote", "retire", "list"])
+    ap.add_argument("action", choices=["check", "promote", "probation", "retire", "list"])
     ap.add_argument("sid", nargs="?")
     ap.add_argument("--reason", default="")
     a = ap.parse_args(argv)
     if a.action == "list":
         for sid, m in load_json(REGISTRY, {"strategies": {}})["strategies"].items():
-            print(sid, m.get("status"), m.get("started"), m.get("family"))
+            print(sid, m.get("status"), m.get("started"), m.get("family"), m.get("tier", ""), m.get("review_by", ""))
         return 0
     if not a.sid:
         ap.error("strategy id required")
@@ -171,10 +226,16 @@ def main(argv: list[str]) -> int:
         res = checks(a.sid)
         for name, ok, why in res:
             print(f"{'PASS' if ok else 'FAIL'}  {name}: {why}")
+        if not all(ok for _, ok, _ in res):
+            print("-- probation checks --")
+            for name, ok, why in checks(a.sid, smoke=False, probation=True):
+                print(f"{'PASS' if ok else 'FAIL'}  {name}: {why}")
         return 0 if all(ok for _, ok, _ in res) else 1
     if not a.reason:
         ap.error("--reason is required (it is posted to #agent-director)")
-    return promote(a.sid, a.reason) if a.action == "promote" else retire(a.sid, a.reason)
+    if a.action == "retire":
+        return retire(a.sid, a.reason)
+    return promote(a.sid, a.reason, probation=a.action == "probation")
 
 
 if __name__ == "__main__":

@@ -84,3 +84,23 @@ def test_plan_windows_must_be_ordered(tmp_path, monkeypatch):
             "holdout_end": "2020-01-01", "cost_bps": 10, "cluster": "day", "max_variants": 5, "hold_days": 1}
     (d / "plan.json").write_text(json.dumps(plan))
     assert any("train_end < holdout_start" in p for p in jobs.plan_problems("y"))
+
+
+def test_probation_paper_scoring_weeks_and_deadline():
+    """Probation tests (tools/gate.py): overlapping multi-day holds are scored by week, and a test that hasn't
+    PASSED by review_by FAILS."""
+    from datetime import date
+    import paper_runner as pr
+    rows = [{"status": "closed", "exit_date": d, "real_bps": v} for d, v in
+            [("2026-12-07", 50), ("2026-12-08", 60), ("2026-12-09", 40), ("2026-12-14", -10), ("2026-12-15", 30)]]
+    rule = {"metric": "real_bps", "min_days": 2, "max_days": 60, "pass_mean_bps": 25, "pass_t": 2.0}
+    meta = {"tier": "probation", "review_by": "2027-06-09"}
+    assert pr.probation_rule(rule, {"hold_sessions": 1}, meta) == rule            # 1-session hold: days are fine
+    wk = pr.probation_rule(rule, {"hold_sessions": 5}, meta)
+    assert pr.score(rows, wk)["days"] == 2 and pr.score(rows, rule)["days"] == 5
+    assert pr.probation_rule(rule, {"hold_sessions": 5}, {}) == rule              # normal tests unchanged
+    s = {"verdict": "CONTINUE"}
+    assert pr.probation_deadline(s, meta, date(2027, 6, 8))["verdict"] == "CONTINUE"
+    assert pr.probation_deadline(s, meta, date(2027, 6, 9))["verdict"] == "FAIL"
+    assert pr.probation_deadline({"verdict": "PASS"}, meta, date(2027, 7, 1))["verdict"] == "PASS"
+    assert pr.probation_deadline(s, {}, date(2030, 1, 1)) == s

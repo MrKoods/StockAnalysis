@@ -32,10 +32,28 @@ WEBULL_AUTH_RX = r"mcp__claude_ai_Webull__authenticate|Webull MCP server require
 WEBULL_HELP = ("the Webull CONNECTOR is signed out - go to claude.ai -> Settings -> Connectors -> Webull -> Connect "
                "and sign in again (can't be done by the team).")
 
-# NYSE 1 PM ET early closes (same list as V4 epre/nyse.py). The QuoteClose task fires at 3:56 PM ET, so on these
-# days its "close" quotes are after-hours quotes, not the close: never captured, and ignored if already stored
-# (2026-11-27 was captured before this - 8 after-hours rows; user session 2026-11-29).
-EARLY_CLOSE = {"2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24"}
+# NYSE 1 PM ET early closes. The QuoteClose task fires at 3:56 PM ET, so on these days its "close" quotes are
+# after-hours quotes, not the close: never captured, and ignored if already stored (2026-11-27 was captured before
+# this - 8 after-hours rows; user session 2026-11-29).
+# ONE calendar (user 2026-12-09): read from V4 epre/nyse.py (read-only), so extending the NYSE table there extends
+# it here. The copy below is only a fallback if that file can't be loaded. ops_monitor.check_calendar warns before
+# the table runs out (CALENDAR_LAST_COVERED).
+_EARLY_CLOSE_FALLBACK = {"2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24"}
+
+
+def _v4_calendar():
+    import importlib.util
+    try:
+        spec = importlib.util.spec_from_file_location("v4_nyse_calendar", LIVE_V4 / "epre" / "nyse.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return {str(d) for d in mod.EARLY_CLOSE}, mod.LAST_COVERED
+    except Exception:  # noqa: BLE001 - V4 folder missing/moved: keep working on the fallback copy
+        from datetime import date
+        return set(_EARLY_CLOSE_FALLBACK), date(2028, 12, 31)
+
+
+EARLY_CLOSE, CALENDAR_LAST_COVERED = _v4_calendar()
 
 
 def drop_after_close(q):

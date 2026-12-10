@@ -156,3 +156,16 @@ def test_early_close_day_skips_close_capture_and_ignores_stored_after_hours_quot
     ]).to_csv(q, index=False)
     monkeypatch.setattr(quotes, "QUOTES", q)
     assert set(quotes.load_quotes()) == {("2026-11-27", "open", "SPY"), ("2026-11-25", "close", "SPY")}
+
+
+def test_early_close_list_is_v4s_calendar_and_expiry_is_flagged():
+    """One NYSE calendar (2026-12-09): the team reads V4 epre/nyse.py; ops warns before the table runs out."""
+    from datetime import date
+    import common
+    import ops_monitor
+    assert "2026-12-24" in common.EARLY_CLOSE and common.CALENDAR_LAST_COVERED >= date(2028, 12, 31)
+    end = common.CALENDAR_LAST_COVERED
+    for days_left, alerts, notes in ((400, 0, 0), (200, 0, 1), (60, 1, 0)):
+        f = ops_monitor.Findings()
+        ops_monitor.check_calendar(f, today=end - __import__("datetime").timedelta(days=days_left))
+        assert (len(f.alerts), len(f.notes)) == (alerts, notes)

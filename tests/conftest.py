@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import common  # noqa: E402
 import engineer  # noqa: E402
 
 
@@ -23,3 +24,58 @@ def _isolate_engineer_state(monkeypatch, tmp_path_factory):
     monkeypatch.setattr(engineer, "TICKETS", d / "engineer_tickets.md")
     monkeypatch.setattr(engineer, "RECORD", d / "engineer_log.csv")
     monkeypatch.setattr(engineer, "post", lambda *a, **k: True)
+    # common.log() appends to state/logs/<day>-<name>.log, which the Ops Monitor scans for errors: test runs were
+    # adding fake lines ("paper day0 d0: 1 signal") to the REAL day's logs (found by the guard below, 2026-12-09).
+    logs = d / "logs"
+    logs.mkdir()
+    monkeypatch.setattr(common, "LOGS", logs)
+    # state_lock() takes STATE/<name>.lock: a test holding the REAL scan_ops lock makes a live 10-minute tick skip.
+    monkeypatch.setattr(common, "STATE", d)
+
+
+# ---------- guard: no test may write the REAL state/ (user 2026-12-09) ----------
+# The engineer.json leak above went unseen for a month because state/ is gitignored. This audit hook sees every
+# file open-for-write / rename / delete the test process makes; any under the real state/ fails that test, naming
+# the path. It only watches this process, so the live scheduled tasks writing state/ meanwhile can't trip it.
+import os  # noqa: E402
+
+REAL_STATE = (Path(__file__).resolve().parents[1] / "state").resolve()
+_hits: list[str] = []
+_armed = [False]
+
+
+def _under_state(p) -> bool:
+    try:
+        return Path(os.fsdecode(p)).resolve().is_relative_to(REAL_STATE)
+    except (TypeError, ValueError, OSError):
+        return False
+
+
+def _hook(event, args):
+    if not _armed[0]:
+        return
+    if event == "open" and len(args) >= 2 and isinstance(args[1], str) and any(c in args[1] for c in "wax+"):
+        paths = [args[0]]
+    elif event == "open" and len(args) >= 3 and isinstance(args[2], int) and args[2] & (os.O_WRONLY | os.O_RDWR):
+        paths = [args[0]]
+    elif event in ("os.rename", "os.replace"):
+        paths = [args[0], args[1]]
+    elif event in ("os.remove", "os.rmdir", "os.mkdir", "shutil.rmtree"):
+        paths = [args[0]]
+    else:
+        return
+    _hits.extend(os.fsdecode(p) for p in paths if isinstance(p, (str, bytes, os.PathLike)) and _under_state(p))
+
+
+sys.addaudithook(_hook)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_state_writes():
+    _hits.clear()
+    _armed[0] = True
+    yield
+    _armed[0] = False
+    if _hits:
+        pytest.fail("test wrote the REAL state/ folder (patch the module's STATE/path to tmp_path): "
+                    + ", ".join(sorted(set(_hits))[:5]), pytrace=False)
