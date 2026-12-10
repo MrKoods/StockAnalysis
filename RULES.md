@@ -64,3 +64,17 @@ widest real spreads and the survivorship risk. So the mid/large half is worth ju
   (before-open vs after-close) or size variants will be added from live results.
 - Real-money use also needs the team's real-price check (Webull bid/ask) to hold on these trades.
 - Code: epre/paper.py variant_ml_verdict; printed by `python -m epre status` and in every evaluate post.
+
+## Execution plan at the user's account size (user session 2026-12-09) - changes no rule or verdict
+If checkpoint B (EPRE or EPRE-ML) allows small real money, this is how it would be traded - fixed now, before any
+real money, so the choice is not made under pressure or from results:
+- Which trades: exactly the N_POSTED (20) names posted to Discord each day - already drawn at random, seeded by the
+  date, before any outcome is known. EPRE-ML: only its S&P 500/400 posted names. No picking by hand.
+- Size: equal slots of account x 0.9 / 40 (20 a day, 2-session hold => up to 40 open): $450 at $20k, 2.25% each.
+- Hedge: each position shorted against the same dollars split equally across SPY/IJH/IJR (= the ledger's hedge
+  leg). Long $18k + short $18k needs $18k Reg-T margin on $20k - the 0.9 leaves the cushion. Unhedged, the live
+  trades lost money: the hedge is part of the trade, not an extra.
+- Orders: limit at the ask ~3:55 PM ET to buy, at the bid ~3:55 PM ET to sell (no retail market-on-close).
+- Tracking: StockAnalysis-Team tools/epre_book.py prints this book in dollars next to holding SPY (real Webull
+  prices where captured), every dispatch; the Friday scorecard shows it. It is a dollar view of the same trades,
+  never a separate test.
