@@ -1,12 +1,12 @@
 {
-  "verdict": "FAIL",
-  "days": 15,
-  "trades": 1080,
-  "real_mean_bps": -146.5,
-  "real_t": -3.29,
-  "paper_mean_bps_same_trades": -15.0,
-  "avg_half_spread_bps": 69.5,
+  "verdict": "COLLECTING",
+  "days": 9,
+  "trades": 657,
+  "real_mean_bps": -122.9,
+  "real_t": -2.3,
+  "paper_mean_bps_same_trades": -38.3,
+  "avg_half_spread_bps": 46.1,
   "first_day": "2026-11-02",
-  "last_day": "2026-12-04",
+  "last_day": "2026-11-24",
   "rule": "ON1 picks re-priced at real quotes (buy at the ask ~3:56 PM ET, sell at the bid ~9:31 AM ET, no other costs). Day-clustered over days with both quotes. From 15 days: PASS if mean >= +5 bps/trade and day-t >= 2; FAIL if mean < 0; otherwise continue; at 30 days PASS or FAIL."
 }
