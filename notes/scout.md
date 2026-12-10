@@ -1,5 +1,46 @@
 # Scout notes (max ~150 lines)
 
+## Last run: 2026-12-10 (PANEL lane: vol / priority #3)
+- Run reason: scouting (0 ideas waiting, target 5). Lane = volatility-premium timing + option forward record.
+- Added 0 ideas (correct for this lane): cboe_vrp holdout is BURNED (2020-2026 FAIL) so no backtestable
+  VIX/VRP/term-structure/SKEW idea can produce a new result; vix-ts-regime-long is on probation (don't re-propose).
+  Option rules can't be backtested (no free option history) -> they are forward-record only, not ideas.py.
+- Option chains recorded since 2026-11-23 = 13 trading days now (SPY/QQQ/IWM/SPX, paper/options/). Playbook
+  open-question says revisit the forward VRP rule at ~20 days (~late Dec). Pre-registered the exact rule below
+  NOW (before anyone can peek at recorded outcomes) so the forward record isn't overfit after the fact.
+- No option paper ENGINE exists yet (only tools/option_chains.py records; etf_fill_status.json is lane #1's).
+  A forward option rule needs an engine -> that is a Director build request to the Engineer, flagged for Saturday.
+
+## Last run: 2026-12-10 (PANEL lane: etf / priority #1)
+- Run reason: scouting (0 ideas waiting, target 5). Lane = ETF/index risk premia + forced flows.
+- Added 0 ideas. Priority #1 testable-now space is fully closed:
+  VIX-family timing EXHAUSTED (cboe_vrp all periods used); ETF overnight premium forward-only + cost-gated,
+  still collecting (~12 trading days since 11-23, decide ~mid/late-Dec at ~20d — Director's lever, not mine);
+  month-end/turn-of-month/quarter-end DEAD/dropped + too few clusters; reconstitution needs paid data;
+  FOMC/macro only 8 events/yr (no CPI/NFP dates) below power + paper-feasibility floors.
+- Weighed + rejected vol-managed SPY timing (Moreira-Muir 2017): Cederburg et al. (2020) refute it OOS for the
+  MARKET factor specifically; per-trade gross edge not reliably >= 3x the 7.2 bps cost floor. Skeptic bait; skipped.
+- ETF cost-floor blocker still live: ideas.py min cost 7.2 bps means any ETF idea needs >= ~21.6 bps gross; a real
+  ETF cost row in fill_costs.json would unblock the overnight premium once ~20d of spreads are in. Director build req.
+
+## Last run: 2026-12-10 (PANEL lane: longhold / priority #2)
+- Run reason: scouting (0 ideas waiting, target 5). Added 0 (quality - no #2 card clears the 3x hurdle honestly).
+- sp500-momentum-long DIED at train 12-08 (t 1.76, price_momentum). Won't re-tread momentum family two days later.
+- Surveyed the whole #2 menu; cross-sectional equity premia are all cost-marginal after honest decay discounting
+  (= the Strategist's "cost is the binding limit"):
+  - Low-vol / BAB (Frazzini-Pedersen, Baker-Bradley-Wurgler): robust + undecayed, but the edge is Sharpe, not raw
+    mean. Long-only SPY-hedged raw mean excess ~15-25 bps/20d vs ~10-15 bps hedged cost = ~1.6x. FAILS 3x hurdle
+    (hurdle is raw gross, not Sharpe). DO NOT register low-vol/idio-vol long-only - it can't clear the gross hurdle.
+  - 52-week-high proximity (George-Hwang 2004): distinct + more robust than 12-1; held 60d ~40 bps after post-2004
+    decay discount vs ~14 bps cost = ~2.8x, marginal; also price_momentum family (just failed). DEFERRED candidate,
+    not worth the single research slot while momentum is freshly dead.
+  - Event-drift (split/PEAD/buyback/dividend/activist): all mined or holdout-burned.
+  - Index reconstitution / fund-flow / dividend-month premium: need announcement dates / ex-date / membership
+    history NOT free in catalog (already in Needs data).
+- Structural note for Director/Strategist: the #2 lane (long-only cross-sectional equity premia) looks exhausted of
+  hurdle-clearing ideas on current free data. Ways forward: (a) a high-gross-per-event mechanism (event-drift - but
+  mined/burned), or (b) paid data (membership / delisted prices) - a Proposal, not a card.
+
 ## Last run: 2026-12-07
 - Run reason: scouting (0 ideas waiting, target 5)
 - Ideas at start: 0 (dividend-increase-drift-long also dead per graveyard)
@@ -92,6 +133,16 @@
   verify actual SC TO-I event count from filings() before registering
 
 ## Needs data (not registered — the user decides)
+- **PRE-REGISTERED forward-record option rule (vol lane, 2026-12-10)** — the "timed/selective" VRP angle priority #3
+  is missing. Rule, frozen now before peeking: on each capture day, read VIX3M/VIX (cboe()). If CONTANGO
+  (VIX3M/VIX > 1.00, ~80% of days) SELL a defined-risk 30-45 DTE SPY put credit spread (short ~16-delta put, long
+  one strike lower, i.e. ~5-pt wing), at the recorded bid/ask mid in paper/options; stand ASIDE in backwardation
+  (VIX3M/VIX <= 1.00). Hold to expiry or close at 50% max profit / 21 DTE, whichever first. Mechanism: collect the
+  volatility risk premium only when the term structure says short-vol is safe; unconditional put-writing ≈ equity
+  beta (CBOE PUT/BXM 2007-17) so the regime FILTER is the edge. DISTINCT from vix-ts-regime-long (that is a SPY
+  CASH long in BACKWARDATION — opposite regime, opposite instrument, not a rename). Needs: (1) ~20 recorded days
+  (at 13 now, ~late Dec); (2) an option paper engine over the recorded chains = Director build request to Engineer.
+  Defined-risk, holds overnight+ -> real-money-eligible at $20k if it ever clears a forward record.
 - ETF overnight premium (buy SPY close, sell 9:31 open): ETF quote data collecting from 2026-11-23 (~7 days so far). Revisit at ~20 days (mid-Dec). Lou-Polk-Skouras (2019): ~7-10 bps unconditional overnight, ~15-25 bps conditional on down-day. If SPY open spread ≤ ~1 bp/side, the unconditional version clears 3x of ~2 bps RT cost. NOTE: tools/ideas.py enforces 7.2 bps minimum cost (individual stock floor); ETF-specific cost row may need to be added to fill_costs.json before this can be registered. Flag to Director.
 - FOMC biweekly cycle (Cieslak et al. 2019 JoF): 24 bps/week in even-weeks (weeks 0,2,4 of FOMC cycle); ~24 entries/year at 5-day hold = below 60/year; would need very short 1-day hold (120 events/year) but gross edge ~5 bps/day vs ~2 bps cost = marginal. Leave until a cleaner implementation is clear.
 
