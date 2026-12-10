@@ -507,12 +507,22 @@ def retire_on1(status: dict, dry_run: bool = False) -> bool:
     return True
 
 
+def _epre_book() -> dict:
+    """EPRE as the user's $20k hedged book (tools/epre_book.py, user 2026-12-09) - saved for the Friday scorecard."""
+    import epre_book
+    out = epre_book.run(write=True)
+    return {k: {x: (out[k] or {}).get(x) for x in ("trades", "pnl_usd", "day_t", "spy_hold_usd", "margin_ok")}
+            for k in ("epre", "epre_ml")}
+
+
 def write_scorecard(today: date, f: ops_monitor.Findings) -> None:
     """Friday scorecard - a script since the Scorekeeper was retired (2026-11-13). Numbers come only from
     snapshot.py's text and the real-price status files: nothing is re-computed here."""
     lines = [f"# Scorecard {today} - written by the dispatcher (script, no Claude)", "",
              "## Live tests (snapshot.py)"] + (daily_report.live_tests(f.snapshot) or ["- no snapshot"]) + [
-             "", "## Real Webull prices"] + (daily_report.real_prices(today) or ["- none"])
+             "", "## Real Webull prices"] + (daily_report.real_prices(today) or ["- none"]) + [
+             "", "## EPRE as the user's $20k account (tools/epre_book.py - execution plan, not a verdict)"] + (
+             _book_lines() or ["- not computed yet"])
     outlook = f.snapshot.split("Outlook", 1)
     if len(outlook) == 2:
         lines += ["", "## Outlook (what each next decision needs - snapshot.py)", "```", "Outlook" + outlook[1].strip(),
@@ -522,6 +532,14 @@ def write_scorecard(today: date, f: ops_monitor.Findings) -> None:
     lines += ["", "## Research pipeline"] + [f"- {s}: {', '.join(in_stage(s))}" for s in ideas.STAGES
                                              if s not in ("dead", "dropped") and in_stage(s)]
     (TEAM / "reports" / f"{today}-scorecard.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _book_lines() -> list[str]:
+    try:
+        import epre_book
+        return epre_book.scorecard_lines()
+    except Exception as e:  # noqa: BLE001 - the scorecard must still be written
+        return [f"- epre_book failed: {e}"]
 
 
 def _clock(at: datetime) -> str:
@@ -617,7 +635,7 @@ def main(argv: list[str]) -> int:
     # 1a. ON1 re-priced at the Quote Clerk's real bid/ask (tools/quotes.py) - read by the Scorekeeper/Director.
     if not a.dry_run:
         for name, job in (("on1 real-price", quotes.on1), ("epre real-price", quotes.epre),
-                          ("scan operator", scan_ops.run)):
+                          ("epre $20k book", _epre_book), ("scan operator", scan_ops.run)):
             try:
                 out = job()
                 log(f"{name}: {out}", "dispatch")

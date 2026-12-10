@@ -146,3 +146,29 @@ def test_saturday_director_review_is_exempt_from_the_weekly_cap(monkeypatch, tmp
     dispatch.run_roles(date(2026, 11, 7), a, cfg, {"scout": "scouting", "director": "weekly review"},
                        ops_monitor.Findings(), [], {}, [])
     assert ran == ["director"]                       # cap reached: scout skipped, weekly review still runs
+
+
+def test_epre_book_dollars_margin_and_real_prices():
+    """tools/epre_book.py (user 2026-12-09): posted trades only, real Webull bid/ask where both closes were quoted,
+    $450 slots on $20k, Reg-T margin check."""
+    import pandas as pd
+    import epre_book as eb
+    led = pd.DataFrame([
+        {"entry_day": "2026-12-01", "exit_day": "2026-12-03", "ticker": "AAA", "index": "sp500", "posted": True,
+         "hedged_bps": 100.0, "hedge_bps": 10.0, "void": None},
+        {"entry_day": "2026-12-01", "exit_day": "2026-12-03", "ticker": "BBB", "index": "sp600", "posted": True,
+         "hedged_bps": -50.0, "hedge_bps": 0.0, "void": None},
+        {"entry_day": "2026-12-02", "exit_day": "2026-12-04", "ticker": "CCC", "index": "sp400", "posted": False,
+         "hedged_bps": 900.0, "hedge_bps": 0.0, "void": None},                   # not posted: not in the book
+        {"entry_day": "2026-12-02", "exit_day": "2026-12-04", "ticker": "DDD", "index": "sp400", "posted": True,
+         "hedged_bps": 20.0, "hedge_bps": 0.0, "void": "no price on exit day"},  # void: excluded
+    ])
+    q = {("2026-12-01", "close", "AAA"): (99.9, 100.0), ("2026-12-03", "close", "AAA"): (102.0, 102.1)}
+    t = eb.priced(led, q)
+    assert list(t["ticker"]) == ["AAA", "BBB"]
+    assert round(t.loc[0, "bps"], 1) == 190.0 and t.loc[0, "real"]          # (102/100-1)*1e4 - 10 hedge
+    assert t.loc[1, "bps"] == -50.0 and not t.loc[1, "real"]
+    b = eb.book(t, spy_ret_bps=100.0)
+    assert b["slot_usd"] == 450 and b["pnl_usd"] == round(450 * 0.019 - 450 * 0.005, 2)
+    assert b["max_open_positions"] == 2 and b["margin_ok"] and b["spy_hold_usd"] == 200.0
+    assert eb.slot() * eb.MAX_OPEN * 2 * eb.REG_T <= eb.EQUITY                # a full book fits Reg-T
