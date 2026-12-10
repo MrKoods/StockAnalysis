@@ -73,7 +73,9 @@ def load_ledger() -> pd.DataFrame:
 
 def save_ledger(led: pd.DataFrame) -> None:
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
-    led[COLS].to_csv(LEDGER, index=False)
+    tmp = LEDGER.with_suffix(".tmp")            # write-then-rename: a crash mid-write can't truncate the ledger
+    led[COLS].to_csv(tmp, index=False)
+    os.replace(tmp, LEDGER)
 
 
 # ------------------------------------------------------------------ signals
@@ -94,6 +96,10 @@ def entries_for(day: date, cal: pd.DataFrame, recheck: bool = True) -> pd.DataFr
     for r in q.itertuples():
         try:
             f = earnings_frame(r.ticker, limit=4)
+            if f.empty:      # Yahoo gave no answer at all (throttle) - keep the calendar's, as for an error
+                log.warning("recheck %s: no earnings data returned - calendar kept", r.ticker)
+                keep.append(True)
+                continue
             fut = f[~f["reported"] & (f["ts"].dt.date >= day)]
             ok = len(fut) and str(fut.iloc[0]["ts"].date()) == r.report_day
         except Exception as exc:  # noqa: BLE001 - a failed recheck keeps the calendar's answer
@@ -297,6 +303,15 @@ def evaluate(dry: bool = False) -> None:
     start = min(date.fromisoformat(d) for d in sub["entry_day"])
     end = max(date.fromisoformat(d) for d in sub["exit_day"])
     px = _closes(sorted(set(sub["ticker"]) | set(HEDGE)), start, end)
+    # A ticker can drop out of a ~1,000-name batch download for one run ("possibly delisted" while trading - seen
+    # for ROKU/STWD in V3's logs). Before anything is VOIDED for a missing price, fetch each such ticker on its own
+    # (2026-12-09 review: on a normal scoring day the void cutoff already covers the entry day).
+    for t in sorted(set(sub["ticker"])):
+        if t not in px or px[t].empty:
+            try:
+                px.update({k: v for k, v in _closes([t], start, end).items() if not v.empty})
+            except Exception as exc:  # noqa: BLE001
+                log.warning("single re-download of %s failed: %s", t, exc)
     scored, voided = [], []
     for i in np.flatnonzero(due.to_numpy()):
         t, ed, xd = led.at[i, "ticker"], date.fromisoformat(led.at[i, "entry_day"]), date.fromisoformat(led.at[i, "exit_day"])
@@ -323,7 +338,7 @@ def evaluate(dry: bool = False) -> None:
         led.at[i, "net_bps"] = round(ret * 1e4 - cost, 1)
         led.at[i, "hedged_bps"] = round((ret - float(np.mean(hedge))) * 1e4 - cost, 1)
         ok = _date_ok(t, led.at[i, "exit_day"])
-        led.at[i, "date_ok"] = "" if ok is None else str(ok)
+        led.at[i, "date_ok"] = np.nan if ok is None else str(ok)   # unknown = NaN, as it reads back from the CSV
         led.at[i, "scored_on"] = str(now.date())
         scored.append(i)
     if not scored and not voided:
