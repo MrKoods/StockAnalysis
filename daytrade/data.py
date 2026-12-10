@@ -83,10 +83,19 @@ def _merge_into_archive(ticker: str, interval: str, new: pd.DataFrame) -> int:
     path = _path(ticker, interval)
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
-        old = pd.read_parquet(path)
-        new = pd.concat([old, new])
+        try:
+            old = pd.read_parquet(path)
+            new = pd.concat([old, new])
+        except Exception as exc:  # noqa: BLE001 - one damaged file must not stop the whole collection
+            bad = path.with_suffix(".corrupt")
+            path.replace(bad)
+            log.warning("%s %s archive unreadable (%s) - moved to %s, starting it fresh", ticker, interval, exc, bad.name)
     new = new[~new.index.duplicated(keep="last")].sort_index()
-    new.to_parquet(path)
+    # Write-then-rename (2026-12-09 review): a run killed mid-write (sleep, shutdown, task time limit) used to leave
+    # a truncated parquet that made every later fetch fail at that ticker.
+    tmp = path.with_suffix(".tmp")
+    new.to_parquet(tmp)
+    tmp.replace(path)
     return len(new)
 
 
