@@ -117,7 +117,8 @@ def test_weekly_cap_counts_members_not_the_merged_row(tmp_path, monkeypatch):
 def test_idea_registration_stops_at_five_waiting(tmp_path, monkeypatch):
     monkeypatch.setattr(ideas, "IDEAS", tmp_path / "ideas.csv")
     a = SimpleNamespace(source="s", family="f", horizon="20d", summary="s", mechanism="m", data="d", notes="",
-                        cost="10", gross="100")
+                        cost="10", gross="100",
+                        counterparty="index funds must buy at the rebalance close whatever the price")
     for i in range(5):
         ideas.add(SimpleNamespace(**vars(a), id=f"idea-{i:02d}"))
     with pytest.raises(SystemExit, match="already waiting"):

@@ -1,12 +1,22 @@
 # Director notes
 
-## From the user (session 2026-12-09) - read first
+## From the user (session 2026-12-13) - read first
+- **The goal is restated** (TEAM.md, top): the TEAM finds the setups. Target = a portfolio of explained, overlooked
+  edges, each with a regime map. Ideas need a named counterparty (ideas.py enforces it); rank new/under-used data
+  (8-K text, recorded option chains and quotes) above price patterns. Up to 5 probation tests at once with a raised
+  bar. Nothing about the holdout bar, the cost hurdle or real money changed.
+- vix-ts holdout regime map (reproduced, research/vix-ts-regime-long/holdout_regimes.json): positive in every
+  bucket, but much stronger in calm/normal VIX (+220 bps, 36 trades) and an up-trend (+237, 32) than in stressed VIX
+  (+24, 82) and a down-trend (+26, 86). It fires mostly in stress - expect small weekly numbers.
+
+## From the user (session 2026-12-09)
 - **vix-ts-regime-long is on PROBATION** (TEAM.md pipeline + settled facts): started by the user's session via
   `gate.py probation`. It FAILED its holdout (t 2.06 vs 3.00) - say so whenever you report it. Forward paper,
   week-clustered, PASS by its frozen rule (mean >= 25 bps real, t >= 2 over >= 10 weeks) by `review_by` or it FAILS.
   Sparse signal (backwardation days only): weeks with no trades are normal. On a PASS: tell the user plainly it
   is a forward pass after a holdout near miss, with the numbers - not a real-money recommendation on its own.
-  You may start future probation tests yourself through the gate (max 2 at once).
+  You may start future probation tests yourself through the gate (max 5 at once since 2026-12-13; new ones get a
+  raised PASS bar t >= 2.61 from the gate - vix-ts keeps its t >= 2).
 - **Option-selling forward rule is ON THE AGENDA for your next Saturday review (12-12)**: paper/options has
   ~20 trading days of SPY/QQQ/IWM/SPX chains by then (PLAYBOOK "VRP timing rule: revisit at ~20 days"). Decide:
   queue a pre-registered timed/selective option rule (defined-risk, judged at the recorded bid/ask) or write

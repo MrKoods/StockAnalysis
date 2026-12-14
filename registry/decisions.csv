@@ -1,2 +1,3 @@
 time,action,strategy,reason
 2026-12-09 22:14,probation,vix-ts-regime-long,"User decision 2026-12-09: holdout near miss (t 2.06 vs bar 3.00, +114.9 bps/week, 43 weeks), positive in every holdout year 2020-26 (drop-one-year mean >= 65 bps). Forward paper on probation - NOT a holdout pass. Long SPY at the close after VIX > VIX3M, hold 5 sessions, real Webull close prices, scored by week; must PASS (mean >= 25 bps, t >= 2, >= 10 weeks) within 182 days or it fails."
+2026-12-13 19:52,settings,registry,"user 2026-12-13: max_active 5 -> 8, probation slots 2 -> 5 with a raised PASS bar (gate.probation_pass_t); vix-ts keeps t >= 2"

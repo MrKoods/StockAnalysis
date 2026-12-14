@@ -145,13 +145,14 @@ def test_probation_cap_and_registration(repo, monkeypatch):
     monkeypatch.setattr(paper_runner, "TEAM", repo)
     build(repo)
     prob_holdout(repo)
-    (repo / "strategies" / "registry.json").write_text(json.dumps({"max_active": 5, "strategies": {
-        "a": {"status": "active", "tier": "probation"}, "b": {"status": "active", "tier": "probation"}}}))
+    full = {c: {"status": "active", "tier": "probation"} for c in "abcde"[:gate.PROBATION_MAX]}
+    (repo / "strategies" / "registry.json").write_text(json.dumps({"max_active": 8, "strategies": full}))
     assert prob_verdicts(repo)["probation slot free"] is False
     (repo / "strategies" / "registry.json").write_text(json.dumps({"max_active": 5, "strategies": {}}))
     assert gate.promote(SID, "near miss", probation=True) == 0
     m = json.loads(gate.REGISTRY.read_text())["strategies"][SID]
     assert m["tier"] == "probation" and m["status"] == "active" and m["review_by"]
+    assert m["pass_t"] > 2.0              # raised bar frozen at promotion (user 2026-12-13)
     assert prob_verdicts(repo)["not already registered"] is False
 
 

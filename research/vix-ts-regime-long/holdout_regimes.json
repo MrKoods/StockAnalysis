@@ -1,0 +1,35 @@
+{
+  "note": "Regime map of the frozen holdout, reproduced 2026-12-13 by re-running the locked test.py (no decision made from it; same trades as holdout_result.json). tools/regimes.py.",
+  "chosen": "bw_h5",
+  "n_trades": 118,
+  "n_periods": 43,
+  "t": 2.06,
+  "mean_bps": 114.9,
+  "regimes": {
+    "weak": [],
+    "vol": {
+      "calm": [
+        3,
+        201.11
+      ],
+      "normal": [
+        33,
+        220.05
+      ],
+      "stressed": [
+        82,
+        24.01
+      ]
+    },
+    "trend": {
+      "down": [
+        86,
+        26.07
+      ],
+      "up": [
+        32,
+        237.25
+      ]
+    }
+  }
+}

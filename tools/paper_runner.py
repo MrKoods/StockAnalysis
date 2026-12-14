@@ -256,6 +256,14 @@ def cluster_rule(rule: dict, spec: dict, meta: dict | None = None) -> dict:
 probation_rule = cluster_rule      # name used by the 2026-12-09 tests
 
 
+def registry_bar(rule: dict, meta: dict) -> dict:
+    """A probation test's PASS t raised for running several at once (gate.probation_pass_t, frozen into the registry
+    at promotion, user 2026-12-13). Never lowers the spec's own bar."""
+    if meta.get("pass_t") and "pass_t" in rule:
+        return rule | {"pass_t": max(float(rule["pass_t"]), float(meta["pass_t"]))}
+    return rule
+
+
 def probation_deadline(status: dict, meta: dict, asof: date) -> dict:
     """A probation test that hasn't PASSED by review_by FAILS (it was below the holdout bar to begin with)."""
     rb = meta.get("review_by")
@@ -263,6 +271,29 @@ def probation_deadline(status: dict, meta: dict, asof: date) -> dict:
             and not status.get("first_pass"):
         return status | {"verdict": "FAIL", "why": f"probation ended {rb} without a PASS"}
     return status | ({"tier": "probation", "review_by": rb} if meta.get("tier") == "probation" else {})
+
+
+def regime_status(sid: str, rows: list[dict], rule: dict) -> dict:
+    """Regime map of the live trades + a warning when today's market is one the holdout lost money in
+    (tools/regimes.py, user 2026-12-13). Informational - never changes the verdict; never breaks a run."""
+    try:
+        import regimes
+        res = TEAM / "research" / sid
+        ho = load_json(res / "holdout_result.json", {})
+        if not ho.get("regimes"):       # holdouts run before 2026-12-13: reproduced map, if one was made
+            alt = load_json(res / "holdout_regimes.json", {})
+            same = all(alt.get(k) == ho.get(k) for k in ("n_trades", "n_periods", "t", "mean_bps"))
+            ho = ho | {"regimes": alt.get("regimes", {}) if same else {}}
+        cur = regimes.current()
+        metric = rule.get("metric", "net_bps")
+        closed = [r for r in rows if r["status"] == "closed" and r.get(metric) not in (None, "")]
+        out = {"regime_now": cur, "regimes": regimes.regime_map([r["entry_date"] for r in closed],
+                                                               [float(r[metric]) for r in closed])}
+        if w := regimes.warning(ho, cur):
+            out["regime_warning"] = w
+        return out
+    except Exception as e:  # noqa: BLE001
+        return {"regime_error": repr(e)[:200]}
 
 
 # ---------- strategies ----------
@@ -311,8 +342,10 @@ def run_one(sid: str, asof: date, bars_cache: dict, dry_run: bool, meta: dict | 
                                 int(spec.get("max_signals_per_day", 20)))
         rows += [{"strategy": sid, "signal_date": str(asof), "status": "pending", **s} for s in sigs]
         new = len(sigs)
-    status = score(rows, cluster_rule(spec["rule"], spec, meta)) | {"new_signals": new, "asof": str(asof),
-                                                                    "traded_today": traded_today}
+    rule = registry_bar(cluster_rule(spec["rule"], spec, meta), meta)
+    status = score(rows, rule) | {"new_signals": new, "asof": str(asof), "traded_today": traded_today,
+                                  "pass_t": rule.get("pass_t")}
+    status |= regime_status(sid, rows, rule)
     # The rule is re-checked daily, so a PASS can later slip back to CONTINUE. The FIRST pass is kept, with its
     # numbers, so the Director acts on it (and a probation deadline doesn't fail a test that already passed).
     prev = load_json(PAPER / f"{sid}_status.json", {})

@@ -17,6 +17,23 @@ cost is a rounding error. Day-trading on price/volume patterns failed at scale h
 holdout pass (EPRE, V4) holds ~1-2 days. The user's aim is money; no real money moves until a pre-registered test
 passes. A clear "this failed" is a good result.
 
+**The goal, restated by the user 2026-12-13 - the team finds the setups (not the user, not other traders):**
+build a **portfolio of real, explained edges**, each one surviving costs at the user's size and an untouched holdout,
+and each one with a **regime map** - where it worked, where it broke, and a live flag when today looks like the bad
+case. "Never thought of" is welcome but not required: the realistic target is an edge that is **overlooked** - too
+tedious for people to dig out (filing text, small-cap events) or too small for funds to bother with. How:
+1. **Mechanism first** - every idea names its counterparty: who loses money to it and why they keep accepting that
+   (`tools/ideas.py add --counterparty`, refused without one). No mechanism, no test - more ideas tested on the same
+   history means more lucky false passes, not more real edges; the luck bar already rises with every variant.
+2. **New or under-used data over re-mining price history** - 8-K text (funded, tools/lab), the option chains and
+   Webull quotes the team records itself, events in small caps. Price/volume patterns are the stop list.
+3. **Regime map on every result** - tools/regimes.py: VIX calm/normal/stressed and SPY above/below its 200-day
+   average, as known before each trade, plus calendar year. Written into every train/holdout result and every paper
+   status; a paper test in a regime its holdout lost money in shows a warning in the daily report. Descriptive
+   only: it never changes a pass/fail bar, and a warning alone is no reason to retire a test.
+4. **More forward tests in parallel** - waiting is the slow part, so up to 5 probation paper tests run at once (was
+   2), and each one's PASS bar is raised so that running more does not make a lucky PASS more likely.
+
 ## Where the search goes (user's decision 2026-11-23, from the deep strategy review - read first)
 ~400,000 variants across V2/V3/V4/team found ONE survivor (EPRE, a risk premium). Cost is the binding limit, not
 ideas. So:
@@ -83,7 +100,9 @@ via `tools/gate.py promote`) -> `passed` / `dead`. Every dead idea goes to regis
 **Probation (user decision 2026-12-09)** - a near miss gets a forward paper test instead of the graveyard:
 `python tools/gate.py probation <id> --reason ...` when the holdout ran once with t >= 2.0 but below the bar, mean
 > 0, >= 30 clusters, and no single calendar year carries it (drop any one year: still positive; >= 3 years). At most
-2 at once (they count toward the 5). Scored by WEEK when the hold is > 1 session; it must PASS its frozen rule
+5 at once (user 2026-12-13; they count toward max_active = 8). Each one's paper PASS needs t >= `gate.probation_pass_t`
+of its rule's pass_t (Bonferroni over 5: 2.0 -> 2.61), frozen into its registry entry at promotion - more candidates
+must not mean more lucky passes. vix-ts-regime-long (started under the 2-slot rule) keeps its t >= 2. Scored by WEEK when the hold is > 1 session; it must PASS its frozen rule
 within 182 days (`review_by`) or it FAILS. **The holdout bar is unchanged**: a probation idea has NOT passed its
 backtest, and a probation PASS goes to the user as "forward test passed after a holdout near miss" - weaker
 evidence than a full pass, with the numbers. `gate.py check <id>` prints the probation checks when promotion fails.
@@ -109,7 +128,7 @@ The Director may, without asking the user: queue/drop ideas, start a paper test 
 (`python tools/gate.py promote <id> --reason ...`), start a **probation** test the same way (`gate.py probation`,
 see the pipeline), retire a paper test whose rule says FAIL or that is broken.
 The gate enforces: plan committed before results, Skeptic PASS, holdout passed once at the trial-budget bar,
-a complete frozen rule, at most 5 active paper tests, no STOP file.
+a complete frozen rule, at most 8 active paper tests (max 5 of them probation), no STOP file.
 
 ## Hard limits (enforced by permission files and scripts, not by trust)
 1. **No orders, ever.** Webull order/revoke tools are denied for every role. Paper only.

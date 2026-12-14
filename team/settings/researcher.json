@@ -81,7 +81,8 @@
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/research/*/skeptic_*.json)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/research/*/review_*.md)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/research/*/test.lock)",
-   "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/research/*/holdout_by_year.json)"
+   "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/research/*/holdout_by_year.json)",
+   "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/research/*/holdout_regimes.json)"
   ]
  }
 }

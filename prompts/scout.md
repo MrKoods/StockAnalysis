@@ -27,6 +27,10 @@ Mondays until 5 ideas are waiting - quality over quantity: add at most 2 per run
    can't be backtested here (no free option history) - write them under "Needs data" as "forward record:
    paper/options (tools/option_chains.py, from 2026-11-23)" with the exact rule, so they can be paper traded once
    enough days are recorded.
+   **Goal (user 2026-12-13): the team finds the setups.** Aim for edges that are OVERLOOKED - too tedious for people
+   to dig out (8-K filing TEXT via rd.filing_text, small-cap events) or too small for funds to bother with - and
+   prefer new or under-used data (8-K text, the option chains and Webull quotes the team records itself) over
+   another pattern on price history (that is the stop list; ~400k variants found one survivor).
    Search for ideas with a **mechanism** - who is on the other side and why they pay you (forced flows,
    index rebalances, liquidity provision, behavioural over/under-reaction to events, information leakage,
    calendar/settlement effects, short-sale constraints). Sources: academic papers (SSRN, arXiv q-fin, journals),
@@ -67,7 +71,12 @@ Mondays until 5 ideas are waiting - quality over quantity: add at most 2 per run
    under 25% without spending the holdout), horizon, entry (day-0 `entry_session` close, or later and why),
    cost estimate, why it might NOT work, how it differs from graveyard entries), then add it:
    `python tools/ideas.py add --id <slug> --family <family> --horizon <e.g. 1d> --summary "..." --mechanism "..."
-   --data "..." --cost <bps> --gross <bps> --source "<link/citation>"`. Reuse an existing family name when it fits (the
+   --counterparty "<who loses money to this trade and why they keep accepting it>"
+   --data "..." --cost <bps> --gross <bps> --source "<link/citation>"`. **--counterparty is required** (refused
+   without a real answer, user 2026-12-13): "insurance buyers overpay for crash protection", "index funds must buy
+   at the close of the rebalance day", "most investors don't read 40-page 8-Ks" - not "the market underreacts".
+   On the card, also say which market regime the idea should do WORST in (high VIX? falling market?) - the
+   harness maps every result by regime and the Skeptic will check your guess. Reuse an existing family name when it fits (the
    trial budget is per family). **A new family name is only for new DATA or a new event type** - an idea on the
    same events as an existing family (e.g. earnings dates) IS that family, even with a new twist; renaming it would
    hand it a fresh holdout it doesn't have.

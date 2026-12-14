@@ -41,7 +41,10 @@ FIXED = """## Fixed by the user (the Strategist cannot change this section)
   per search priority; 1 idea in research at a time; Skeptic = 3 independent lenses, all must PASS) is the user's
   setting in tools/dispatch.py + team/roles.json (2026-12-09, Claude Max) - propose changes, don't assume them.
 - Holdout near misses (t 2.0 to the bar) may get a forward PROBATION paper test (tools/gate.py, 2026-12-09); the
-  holdout bar itself never moves.
+  holdout bar itself never moves. Up to 5 at once (2026-12-13), each with a raised paper PASS bar (2.0 -> 2.61).
+- GOAL (user 2026-12-13): a portfolio of explained edges, each with a regime map (tools/regimes.py). Every idea names
+  its counterparty (ideas.py refuses one without). Prefer new/under-used data (8-K text, recorded option chains and
+  quotes, small-cap events) over re-mining price history.
 - 8-K TEXT READING IS FUNDED (2026-12-09): the Engineer builds tested text classifiers in tools/lab/ (what a filing
   SAYS, from rd.filing_text) on the Director's build requests, each with a hand-checked precision sample. Ideas built
   on them still obey the stop list: a named mechanism and a 10-60 day hold (the revival test), not <= 5-day trades."""

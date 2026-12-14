@@ -17,7 +17,8 @@ def test_cost_hurdle_needs_three_times_cost_and_a_real_cost():
 def test_add_refuses_thin_ideas_and_records_gross(tmp_path, monkeypatch):
     monkeypatch.setattr(ideas, "IDEAS", tmp_path / "ideas.csv")
     base = ["add", "--id", "abc", "--family", "f", "--horizon", "5d", "--summary", "s", "--mechanism", "m",
-            "--data", "d", "--cost", "20"]
+            "--data", "d", "--cost", "20",
+            "--counterparty", "index funds must buy at the rebalance close whatever the price"]
     with pytest.raises(SystemExit, match="refused"):
         ideas.main(base + ["--gross", "40"])
     assert not (tmp_path / "ideas.csv").exists()

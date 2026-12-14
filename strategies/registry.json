@@ -1,5 +1,5 @@
 {
-  "max_active": 5,
+  "max_active": 8,
   "strategies": {
     "vix-ts-regime-long": {
       "status": "active",

@@ -70,6 +70,25 @@ def epre_ml() -> str:
         return ""
 
 
+def team_paper() -> list[str]:
+    """The team's own paper tests (strategies/registry.json) with the regime flag (tools/regimes.py, 2026-12-13)."""
+    out = []
+    for sid, m in load_json(TEAM / "strategies" / "registry.json", {"strategies": {}})["strategies"].items():
+        if m.get("status") != "active":
+            continue
+        s = load_json(TEAM / "paper" / f"{sid}_status.json", {})
+        if not s:
+            continue
+        unit = s.get("cluster", "day") + "s"
+        tier = " (probation)" if m.get("tier") == "probation" else ""
+        out.append(f"• **Team {sid}**{tier} - {s.get('verdict', '?')} · {s.get('trades', 0)} trades / "
+                   f"{s.get('days', 0)} {unit} · {s.get('mean_bps', 0):+.1f} bps · t {s.get('t', 0)} "
+                   f"(PASS needs t >= {s.get('pass_t', '?')})" + (f" · ends {m['review_by']}" if m.get("review_by") else ""))
+        if w := s.get("regime_warning"):
+            out.append(f"  ↳ ⚠️ {w}")
+    return out
+
+
 def live_tests(snapshot: str) -> list[str]:
     need = outlook.short(snapshot)
     out = []
@@ -89,6 +108,7 @@ def live_tests(snapshot: str) -> list[str]:
             out.append(f"  ↳ {extra}")
         if ml := epre_ml():
             out.append(f"• **V4 EPRE-ML** (S&P 500+400 only, from 11-24) - {ml}")
+    out += team_paper()
     g = _num(outlook.V2_RX, snapshot)
     if g:
         out.append(f"• **V2 rank** - {g[0]}/{g[1]} trades · {g[2]}R after costs (GO needs +0.15"

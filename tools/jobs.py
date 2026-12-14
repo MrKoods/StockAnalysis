@@ -195,9 +195,16 @@ def stats(trades, cost_bps: float, cluster: str, start: str, end: str) -> dict:
     # Per calendar year (trades, net mean bps): lets the probation gate check no single year carries the result
     # (tools/gate.py, user 2026-12-09). Descriptive only - never part of the pass/fail bar.
     by_year = {str(y): [int(len(g)), round(float(g.mean()), 2)] for y, g in df.groupby(df["date"].dt.year)["net"]}
+    # Regime map (user 2026-12-13): where it worked / broke, VIX level and SPY trend as known before each trade.
+    # Descriptive only - never part of the pass/fail bar; a failure here never fails the run.
+    try:
+        import regimes
+        reg = regimes.regime_map(df["date"], df["net"])
+    except Exception as e:  # noqa: BLE001
+        reg = {"error": repr(e)[:200]}
     return {"n_trades": int(len(df)), "n_periods": n, "mean_bps": round(mean, 2), "t": round(t, 2),
             "trade_mean_bps": round(float(df["net"].mean()), 2) if len(df) else 0.0,
-            "outside_window": outside, "by_year": by_year}
+            "outside_window": outside, "by_year": by_year, "regimes": reg}
 
 
 def luck_t(n_variants: int) -> float:
@@ -383,7 +390,7 @@ def do_holdout(iid: str, dry_run: bool) -> None:
     save_json(d / "holdout_result.json", {"runs": 1, "status": "done" if res else "crashed", "bar": round(bar, 2),
                                           "t": cs.get("t", 0), "mean_bps": cs.get("mean_bps", 0),
                                           "n_trades": cs.get("n_trades", 0), "n_periods": cs.get("n_periods", 0),
-                                          "by_year": cs.get("by_year", {}), "passed": passed, "chosen": (res or {}).get("chosen"),
+                                          "by_year": cs.get("by_year", {}), "regimes": cs.get("regimes", {}), "passed": passed, "chosen": (res or {}).get("chosen"),
                                           "error": err[-1500:] if err else ""})
     budget.append({"date": str(date.today()), "idea_id": iid, "family": plan["family"], "stage": "holdout",
                    "variants": 1, "data": f"{plan['holdout_start']}..{plan['holdout_end']}",

@@ -10,7 +10,8 @@ team's search priorities and stop list - rank and drop ideas by it), plus whatev
 ## Decisions you make
 - **Queue research**: you are woken any weekday the pipeline has room (fewer than 2 ideas queued/planned/under
   review) and ideas are waiting. Fill the room: pick the best `idea` rows -> `python tools/ideas.py set <id>
-  queued --note "<why>"`. Rank by: clear mechanism, data we have (the card names the loaders), enough events for
+  queued --note "<why>"`. Rank by: a named counterparty that makes sense (who loses money and why they keep paying - TEAM.md goal
+  2026-12-13), new or under-used data (8-K text, recorded option chains/quotes) over another price pattern, data we have (the card names the loaders), enough events for
   a holdout, survives costs, short horizon, paper-tradable, not a heavily-mined family. **Live data is a hard
   rule, not a ranking factor**: check the `live for paper?` column of `state/data_catalog.md` for every loader the
   card needs. If any input is "NO", the idea can only ever give a research verdict, never a paper test (it cost
@@ -35,6 +36,12 @@ team's search priorities and stop list - rank and drop ideas by it), plus whatev
   traded. Its strategy.py reads `edgar_live.filings_asof(asof)` (archive + today's filings captured at ~12:40 PT,
   only those accepted before 15:30 ET) and its spec.json says `"entry_at": "same_close"`; the paper runner places
   its buys before the close and the Quote Clerk prices them. Nothing to ask the user.
+- **Regime map** (user 2026-12-13): every train/holdout result has `regimes` (VIX calm/normal/stressed, SPY trend,
+  plus by_year), and every team paper status has `regime_now` and, if today is a regime its holdout lost money in,
+  `regime_warning` (shown in the daily report). Report the map with every pass and every paper verdict: where it
+  works, where it broke. A warning is information for the user, never a reason by itself to retire or to judge early.
+- **Probation slots**: up to 5 at once (was 2). The gate freezes a raised PASS bar into each new one (2.0 -> 2.61)
+  so that more candidates don't mean more lucky passes - quote that bar, not the spec's, when you report one.
 - **Holdout passes** (`holdout_done`): read research/<id>/ (holdout_result, review.md). If sound and paper-
   tradable, start it: `python tools/gate.py promote <id> --reason "<plain-English why>"`. If the gate refuses,
   report why; never work around it.

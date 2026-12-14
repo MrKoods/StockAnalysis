@@ -20,7 +20,9 @@ forward paper test instead of the graveyard. The holdout bar itself is NOT loose
 having passed its backtest, and a probation PASS is reported to the user as exactly that. Requirement 3 becomes:
   3p. holdout ran once, mean > 0, PROBATION_T <= t < bar, >= PROBATION_MIN_PERIODS clusters, and no single calendar
       year carries it (drop any one year: the remaining trades' mean is still > 0; >= 3 years with trades);
-plus at most PROBATION_MAX probation tests at once. The paper test is scored with WEEK clusters when it holds more
+plus at most PROBATION_MAX (5, user 2026-12-13) probation tests at once. Because several run at once, each one's
+paper PASS needs t >= probation_pass_t(rule pass_t) (Bonferroni over PROBATION_MAX; 2.0 -> 2.61), frozen into its
+registry entry at promotion. The paper test is scored with WEEK clusters when it holds more
 than one session (overlapping holds make day clusters overstate t) and FAILS if it has not PASSED by `review_by`
 (PROBATION_DAYS after the start) - tools/paper_runner.py applies both.
 """
@@ -40,8 +42,16 @@ RULE_KEYS = ("min_days", "max_days", "pass_mean_bps", "pass_t")
 RESULT_FILES = ("train_result.json", "skeptic.json", "holdout_result.json")
 PROBATION_T = 2.0            # holdout t from here up to (not including) the family bar
 PROBATION_MIN_PERIODS = 30   # holdout clusters (weeks/months/days, as the plan clustered)
-PROBATION_MAX = 2            # probation tests at once (they also count toward max_active)
+PROBATION_MAX = 5            # probation tests at once (they also count toward max_active); 2 -> 5 user 2026-12-13
 PROBATION_DAYS = 182         # calendar days to PASS, else FAIL
+
+
+def probation_pass_t(base_t: float, k: int = PROBATION_MAX) -> float:
+    """The paper-test t a probation strategy must reach when up to k run at once (user 2026-12-13): the one-sided
+    chance of a lucky pass is split k ways (Bonferroni), so running more candidates does not make a false PASS
+    more likely. Frozen into the registry at promotion. pass_t 2.0 with k = 5 -> 2.61."""
+    from scipy.stats import norm
+    return round(float(norm.ppf(1 - (1 - norm.cdf(base_t)) / k)), 2)
 
 
 def by_year(res) -> dict:
@@ -183,7 +193,8 @@ def promote(sid: str, reason: str, probation: bool = False) -> int:
     entry = {"status": "active", "family": spec.get("family"), "started": str(date.today()),
              "reason": reason, "fingerprint": paper_runner.fingerprint(sid)}
     if probation:
-        entry |= {"tier": "probation", "review_by": str(date.today() + timedelta(days=PROBATION_DAYS))}
+        entry |= {"tier": "probation", "review_by": str(date.today() + timedelta(days=PROBATION_DAYS)),
+                  "pass_t": probation_pass_t(float(spec["rule"]["pass_t"]))}
     reg["strategies"][sid] = entry
     if ideas.get(sid):
         ideas.set_stage(sid, "paper", "PROBATION paper test started via gate (holdout below bar)" if probation
@@ -193,7 +204,8 @@ def promote(sid: str, reason: str, probation: bool = False) -> int:
                    "variants": 1, "verdict": "probation" if probation else "started", "note": reason[:200]})
     log_decision("probation" if probation else "promote", sid, reason)
     head = (f"🟡 **Probation paper test started: {sid}** (holdout below the bar - a forward check, not a pass; "
-            f"must PASS by {entry.get('review_by')} or it FAILS)") if probation else f"🟢 **Paper test started: {sid}**"
+            f"must PASS - t >= {entry.get('pass_t')}, raised for up to {PROBATION_MAX} probation tests at once - "
+            f"by {entry.get('review_by')} or it FAILS)") if probation else f"🟢 **Paper test started: {sid}**"
     post("director", f"{head}\n{reason}\nRule: {spec.get('rule')}", "Team - Director")
     print("PROMOTED" + (" (probation)" if probation else ""))
     return 0

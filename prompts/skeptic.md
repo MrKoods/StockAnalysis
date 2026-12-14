@@ -19,6 +19,9 @@ Checklist - any clear failure = FAIL:
    or indexes don't match what test.py actually prices (e.g. plan says close, test.py uses Open), since the
    floor would then be wrong. Would the edge survive 1.5x the cost?
 4. **Sample**: enough independent periods (>= 40 days or >= 20 weeks)? Driven by one year or a few days?
+   Regimes (2026-12-13): train_result.json `regimes` splits the chosen config by VIX calm/normal/stressed and SPY
+   trend, with `by_year`. Driven by one regime only? Does it match the regime the card said it should do worst in?
+   A buy-the-dip edge that only made money in up-trends is a beta story - say so.
 5. **Baseline**: long-only results that are just market beta (plan metric should be hedged), sector tilt,
    or survivorship (today's constituents back-tested - say how much that could inflate it). An S&P 500-only
    test must use `rd.pit_filter`; for sp400/sp600 a long-only edge that vanishes in the last 5 years is suspect.
