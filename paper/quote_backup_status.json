@@ -1,11 +1,11 @@
 {
-  "pairs": 1773,
-  "days": 13,
-  "median_abs_mid_diff_bps": 86.16,
-  "median_abs_half_spread_diff_bps": 328.62,
+  "pairs": 1892,
+  "days": 14,
+  "median_abs_mid_diff_bps": 86.3,
+  "median_abs_half_spread_diff_bps": 339.41,
   "median_half_spread_bps": {
-    "webull": 10.96,
-    "yahoo": 362.19
+    "webull": 11.25,
+    "yahoo": 368.12
   },
   "backup_only_quotes": 9
 }

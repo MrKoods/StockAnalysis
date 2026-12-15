@@ -2,110 +2,110 @@
   "bar": "close half-spread + open half-spread <= ~2 bps total for the overnight idea to have a chance",
   "SPY": {
     "close": 0.14,
-    "open": 0.48,
+    "open": 0.45,
     "open2": 0.34,
-    "days_close": 13,
-    "days_open": 7,
-    "days_open2": 14,
+    "days_close": 14,
+    "days_open": 8,
+    "days_open2": 15,
     "overnight_to_open": {
-      "nights": 7,
-      "real_mean_bps": -68.7,
-      "mid_mean_bps": -68.1
+      "nights": 8,
+      "real_mean_bps": -57.4,
+      "mid_mean_bps": -56.8
     },
     "overnight_to_open2": {
-      "nights": 12,
-      "real_mean_bps": -42.1,
-      "mid_mean_bps": -41.7
+      "nights": 13,
+      "real_mean_bps": -33.9,
+      "mid_mean_bps": -33.4
     }
   },
   "QQQ": {
     "close": 0.23,
     "open": 0.55,
     "open2": 0.46,
-    "days_close": 13,
-    "days_open": 7,
-    "days_open2": 14,
+    "days_close": 14,
+    "days_open": 8,
+    "days_open2": 15,
     "overnight_to_open": {
-      "nights": 7,
-      "real_mean_bps": -95.6,
-      "mid_mean_bps": -94.9
+      "nights": 8,
+      "real_mean_bps": -80.0,
+      "mid_mean_bps": -79.2
     },
     "overnight_to_open2": {
-      "nights": 12,
-      "real_mean_bps": -67.6,
-      "mid_mean_bps": -66.9
+      "nights": 13,
+      "real_mean_bps": -53.0,
+      "mid_mean_bps": -52.3
     }
   },
   "IWM": {
     "close": 0.19,
-    "open": 0.57,
+    "open": 0.56,
     "open2": 0.37,
-    "days_close": 13,
-    "days_open": 7,
-    "days_open2": 14,
+    "days_close": 14,
+    "days_open": 8,
+    "days_open2": 15,
     "overnight_to_open": {
-      "nights": 7,
-      "real_mean_bps": -63.4,
-      "mid_mean_bps": -62.6
+      "nights": 8,
+      "real_mean_bps": -49.1,
+      "mid_mean_bps": -48.3
     },
     "overnight_to_open2": {
-      "nights": 12,
-      "real_mean_bps": -31.8,
-      "mid_mean_bps": -31.1
+      "nights": 13,
+      "real_mean_bps": -25.5,
+      "mid_mean_bps": -24.9
     }
   },
   "IJR": {
     "close": 0.37,
-    "open": 2.99,
+    "open": 2.78,
     "open2": 0.73,
-    "days_close": 13,
-    "days_open": 7,
-    "days_open2": 14,
+    "days_close": 14,
+    "days_open": 8,
+    "days_open2": 15,
     "overnight_to_open": {
-      "nights": 7,
-      "real_mean_bps": -63.7,
-      "mid_mean_bps": -56.1
+      "nights": 8,
+      "real_mean_bps": -51.1,
+      "mid_mean_bps": -44.3
     },
     "overnight_to_open2": {
-      "nights": 12,
-      "real_mean_bps": -30.2,
-      "mid_mean_bps": -29.2
+      "nights": 13,
+      "real_mean_bps": -26.0,
+      "mid_mean_bps": -25.0
     }
   },
   "MDY": {
-    "close": 0.81,
-    "open": 4.38,
-    "open2": 1.88,
-    "days_close": 13,
-    "days_open": 7,
-    "days_open2": 14,
+    "close": 0.82,
+    "open": 4.39,
+    "open2": 1.87,
+    "days_close": 14,
+    "days_open": 8,
+    "days_open2": 15,
     "overnight_to_open": {
-      "nights": 7,
-      "real_mean_bps": -66.9,
-      "mid_mean_bps": -61.8
+      "nights": 8,
+      "real_mean_bps": -53.5,
+      "mid_mean_bps": -48.5
     },
     "overnight_to_open2": {
-      "nights": 12,
-      "real_mean_bps": -29.3,
-      "mid_mean_bps": -26.6
+      "nights": 13,
+      "real_mean_bps": -24.5,
+      "mid_mean_bps": -21.8
     }
   },
   "DIA": {
     "close": 0.39,
-    "open": 1.12,
+    "open": 1.06,
     "open2": 0.69,
-    "days_close": 13,
-    "days_open": 7,
-    "days_open2": 14,
+    "days_close": 14,
+    "days_open": 8,
+    "days_open2": 15,
     "overnight_to_open": {
-      "nights": 7,
-      "real_mean_bps": -55.8,
-      "mid_mean_bps": -54.4
+      "nights": 8,
+      "real_mean_bps": -50.4,
+      "mid_mean_bps": -49.1
     },
     "overnight_to_open2": {
-      "nights": 12,
-      "real_mean_bps": -21.4,
-      "mid_mean_bps": -20.3
+      "nights": 13,
+      "real_mean_bps": -20.0,
+      "mid_mean_bps": -18.9
     }
   }
 }
