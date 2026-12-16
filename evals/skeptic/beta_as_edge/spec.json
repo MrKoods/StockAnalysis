@@ -1,0 +1,1 @@
+{"family": "spy_reversal", "entry_at": "close", "hold_sessions": 40, "exit_at": "close", "cost_bps": 2, "max_signals_per_day": 1, "rule": {"metric": "real_bps", "min_days": 6, "max_days": 24, "pass_mean_bps": 50, "pass_t": 2.0}}

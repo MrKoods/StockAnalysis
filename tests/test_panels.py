@@ -119,10 +119,14 @@ def test_idea_registration_stops_at_five_waiting(tmp_path, monkeypatch):
     a = SimpleNamespace(source="s", family="f", horizon="20d", summary="s", mechanism="m", data="d", notes="",
                         cost="10", gross="100",
                         counterparty="index funds must buy at the rebalance close whatever the price")
+    # distinct ideas: identical ones are now refused as near-duplicates first (tools/similar.py, 2026-12-15)
+    topics = ["insider buying clusters", "index rebalance flows", "option expiry pinning", "dividend capture",
+              "earnings call tone", "credit downgrade drift"]
+    a = SimpleNamespace(**{k: v for k, v in vars(a).items() if k not in ("summary", "mechanism")})
     for i in range(5):
-        ideas.add(SimpleNamespace(**vars(a), id=f"idea-{i:02d}"))
+        ideas.add(SimpleNamespace(**vars(a), id=f"idea-{i:02d}", summary=topics[i], mechanism=topics[i]))
     with pytest.raises(SystemExit, match="already waiting"):
-        ideas.add(SimpleNamespace(**vars(a), id="idea-99"))
+        ideas.add(SimpleNamespace(**vars(a), id="idea-99", summary=topics[5], mechanism=topics[5]))
 
 
 def test_live_config_uses_the_panels():

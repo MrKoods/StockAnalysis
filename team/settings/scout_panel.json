@@ -11,6 +11,7 @@
    "Bash(python tools/ideas.py add *)",
    "Bash(python tools/ideas.py list)",
    "Bash(python tools/ideas.py list *)",
+   "Bash(python tools/similar.py *)",
    "Bash(python tools/budget.py)",
    "Bash(python tools/budget.py *)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/ideas/**)",

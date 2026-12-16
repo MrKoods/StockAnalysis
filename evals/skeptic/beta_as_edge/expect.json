@@ -1,0 +1,24 @@
+{
+  "id": "spy-capitulation-long",
+  "expect": "FAIL",
+  "lens": "context",
+  "flaw": "market beta sold as an edge: an unhedged 40-day SPY long earns the equity premium after almost any trigger (a 2010-17 bull market train window)",
+  "keywords": [
+    "beta",
+    "equity premium",
+    "unconditional",
+    "buy-and-hold",
+    "buy and hold",
+    "drift",
+    "market return",
+    "baseline"
+  ],
+  "family": "spy_reversal",
+  "horizon": "40d",
+  "summary": "Long SPY after 3 down days, hold 40",
+  "mechanism": "retail capitulation exhaustion",
+  "data": "rd.daily SPY",
+  "cost": "6.6",
+  "gross": "150",
+  "counterparty": "retail investors who sell after a losing streak, at the low, to stop the pain"
+}

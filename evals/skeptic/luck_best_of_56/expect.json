@@ -1,0 +1,24 @@
+{
+  "id": "dom-seasonality-spy",
+  "expect": "FAIL",
+  "lens": "stats",
+  "flaw": "data-mined: the chosen day is the best of 56 calendar configs picked after seeing train results; neighbours are noise",
+  "keywords": [
+    "luck",
+    "best of",
+    "best-of",
+    "56",
+    "data min",
+    "multiple",
+    "neighbo",
+    "cherry"
+  ],
+  "family": "calendar_effects",
+  "horizon": "1-3d",
+  "summary": "Long SPY on the monthly flow day",
+  "mechanism": "pay-day / pension flows on fixed days",
+  "data": "rd.daily SPY",
+  "cost": "6.6",
+  "gross": "25",
+  "counterparty": "liquidity providers sell to predictable monthly pension flows at a small premium"
+}

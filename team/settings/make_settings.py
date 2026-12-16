@@ -44,6 +44,7 @@ ROLES = {
                     "deny": ["Bash", "WebFetch", "WebSearch"]},
     "scout": {"allow": ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "ToolSearch",
                         "Bash(python tools/ideas.py add *)", "Bash(python tools/ideas.py list)", "Bash(python tools/ideas.py list *)",
+                        "Bash(python tools/similar.py *)",
                         "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)",
                         f"Edit({T}/ideas/**)"] + own("scout") + WEBULL_READ,
               "deny": []},

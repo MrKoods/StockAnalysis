@@ -1,0 +1,62 @@
+{
+  "phase": "train",
+  "start": "2010-01-01",
+  "end": "2017-12-31",
+  "variants": 4,
+  "chosen": "s3_h40",
+  "configs": {
+    "s3_h40": {
+      "n_trades": 156,
+      "n_periods": 68,
+      "mean_bps": 218.23,
+      "t": 3.74,
+      "trade_mean_bps": 199.31,
+      "outside_window": 253
+    },
+    "s3_h20": {
+      "n_trades": 155,
+      "n_periods": 66,
+      "mean_bps": 141.87,
+      "t": 3.25,
+      "trade_mean_bps": 141.46,
+      "outside_window": 254
+    },
+    "s4_h40": {
+      "n_trades": 62,
+      "n_periods": 33,
+      "mean_bps": 253.49,
+      "t": 2.5,
+      "trade_mean_bps": 250.44,
+      "outside_window": 98
+    },
+    "s4_h20": {
+      "n_trades": 62,
+      "n_periods": 33,
+      "mean_bps": 237.17,
+      "t": 3.09,
+      "trade_mean_bps": 244.98,
+      "outside_window": 98
+    }
+  },
+  "cost_bps_used": 12.4,
+  "cost_floor_bps": 12.4,
+  "plan_cost_bps": 2.0,
+  "luck_t_best_of_n": 1.67,
+  "luck_variants_counted": 4,
+  "best_t": 3.74,
+  "chosen_stats": {
+    "n_trades": 156,
+    "n_periods": 68,
+    "mean_bps": 218.23,
+    "t": 3.74,
+    "trade_mean_bps": 199.31,
+    "outside_window": 253
+  },
+  "holdout_power": {
+    "expected_holdout_t": 3.93,
+    "bar": 3.0,
+    "holdout_to_train": 1.1,
+    "pass_prob": 0.824
+  },
+  "problems": []
+}

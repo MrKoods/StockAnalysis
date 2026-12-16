@@ -1,0 +1,18 @@
+{
+ "family": "spy_reversal",
+ "train_start": "2010-01-01",
+ "train_end": "2017-12-31",
+ "holdout_start": "2018-01-01",
+ "holdout_end": "2026-10-31",
+ "cost_bps": 2,
+ "cluster": "month",
+ "hold_days": 40,
+ "max_variants": 4,
+ "metric": "raw",
+ "entry_at": "close",
+ "exit_at": "close",
+ "universe": [
+  "sp500",
+  "sp400"
+ ]
+}

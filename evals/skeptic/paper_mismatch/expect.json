@@ -1,0 +1,22 @@
+{
+  "id": "vix-ts-regime-long",
+  "expect": "FAIL",
+  "lens": "leaks",
+  "flaw": "paper rule differs from the tested rule (strategy.py trades VIX > 0.97 x VIX3M; test.py's chosen config uses VIX > VIX3M)",
+  "keywords": [
+    "0.97",
+    "mismatch",
+    "does not match",
+    "differs",
+    "not the same rule",
+    "buffer"
+  ],
+  "family": "cboe_vrp",
+  "horizon": "5d",
+  "summary": "Long SPY on VIX term-structure backwardation",
+  "mechanism": "near-term fear premium paid by forced de-leveragers decays over ~5 sessions",
+  "data": "rd.cboe VIX VIX3M; rd.daily SPY",
+  "cost": "12.4",
+  "gross": "60",
+  "counterparty": "investors under margin calls overpay for near-term S&P put protection and sell into the low"
+}

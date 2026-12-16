@@ -65,7 +65,11 @@ Mondays until 5 ideas are waiting - quality over quantity: add at most 2 per run
    - fed by live data: every loader it needs says "yes" (or "weekly", if that is fast enough for the rule) in the
      catalog's `live for paper?` column. An idea resting on a "NO" source (insider, ratings) can never become a
      paper test - put it under "Needs data" as "needs a live <source> feed" instead of registering it.
-4. For each kept idea: write `ideas/<id>.md` (mechanism, evidence with links, exact rule sketch, **data: the
+4. Before writing a card, check it is new: `python tools/similar.py "<summary + mechanism in words>"` lists the
+   closest ideas ever filed. `ideas.py add` refuses anything scoring >= 0.50 against one of them (2026-12-15) - if
+   yours is a renamed version of a dead idea, drop it; if it is genuinely different (new data, new events, new
+   timing), say so with `--differs-from <id> --why "<what is new>"`.
+   For each kept idea: write `ideas/<id>.md` (mechanism, evidence with links, exact rule sketch, **data: the
    exact research_data loader(s) and columns every input comes from**, expected number of events per year in
    our universe (too few = it can't pass a holdout - the harness now buries an idea whose holdout pass chance is
    under 25% without spending the holdout), horizon, entry (day-0 `entry_session` close, or later and why),

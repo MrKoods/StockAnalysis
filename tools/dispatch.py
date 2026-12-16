@@ -859,7 +859,32 @@ def main(argv: list[str]) -> int:
             except Exception as e:  # noqa: BLE001
                 log(f"daily report failed: {e}", "dispatch")
                 post("ops", f"⚠️ Daily report could not be built: {str(e)[:300]}", "Team - Ops Monitor", a.dry_run)
+        _dashboard_and_evals(today, a.dry_run)
         _publish(a.dry_run)
+
+
+def _dashboard_and_evals(today: date, dry_run: bool) -> None:
+    """Rebuild docs/index.html (tools/dashboard.py) and, once a month on a Saturday, start the Skeptic panel's
+    agent test (tools/evals.py) in the background - it takes ~1 hour and runs in its own git worktree, so the
+    dispatch doesn't wait for it; its results are committed by the next dispatch. Never fatal (user 2026-12-15)."""
+    if dry_run:
+        return
+    try:
+        import dashboard
+        dashboard.write()
+        commit(f"team-runner: dashboard {today}")
+    except Exception as e:  # noqa: BLE001
+        log(f"dashboard failed: {e!r}", "dispatch")
+    try:
+        import evals
+        if evals.due(today) and not stopped() and not plan_limit.running():
+            flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            subprocess.Popen([PYTHON, str(TEAM / "tools" / "evals.py"), "run", "--why", "monthly"], cwd=TEAM,
+                             env=claude_env(), creationflags=flags, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
+            log("monthly Skeptic panel agent test started in the background", "dispatch")
+    except Exception as e:  # noqa: BLE001
+        log(f"agent test not started: {e!r}", "dispatch")
 
 
 def _publish(dry_run: bool) -> None:

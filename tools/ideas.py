@@ -5,6 +5,8 @@ stage moves are checked here.
     python tools/ideas.py add --id <slug> --family <f> --horizon <h> --summary "..." --mechanism "..."
                               --counterparty "who loses money to us and why they accept it"
                               --data "..." --cost <bps> --gross <bps> [--source "..."] [--notes "..."]  (Scout)
+                              [--differs-from <id> --why "..."]  (only if refused as a near-duplicate)
+    python tools/similar.py "<words>"     # the closest past ideas - check BEFORE writing a card
 
 Cost hurdle (user's decision 2026-11-23): an idea is refused unless its stated gross edge per trade (--gross, bps,
 from a paper/screen - say where on the card) is at least HURDLE x its round-trip cost (--cost), and --cost is not
@@ -111,6 +113,11 @@ def add(a) -> None:
     if len(cp) < MIN_COUNTERPARTY or cp.lower() in ("tbd", "unknown", "n/a", "none"):
         raise SystemExit(f"refused: --counterparty must say who loses money to this trade and why they accept it "
                          f"(>= {MIN_COUNTERPARTY} chars) - no mechanism, no test (user 2026-12-13)")
+    differs = (getattr(a, "differs_from", "") or "").strip()
+    differs_why = (getattr(a, "why", "") or "").strip()
+    if differs and len(differs_why) < MIN_COUNTERPARTY:
+        raise SystemExit(f"refused: --differs-from needs --why (>= {MIN_COUNTERPARTY} chars): what is NEW - other data, "
+                         f"other events, other timing - not a new name for the same trade")
     if why := cost_hurdle(a.gross, a.cost):
         raise SystemExit(f"refused: {why}")
     # Three Scouts run in parallel since 2026-12-09: the read-check-write of ideas.csv must not interleave, and the
@@ -119,12 +126,25 @@ def add(a) -> None:
         rows = load()
         if any(r["id"] == a.id for r in rows):
             raise SystemExit(f"id {a.id} already exists")
+        # Near-duplicate check (user 2026-12-15, tools/similar.py): a renamed old idea wastes a research slot, and a
+        # new family name would hand it a holdout it doesn't have. Allowed: a declared day-0 re-test
+        # (<old-id>-day0, TEAM.md) and an explicit --differs-from <id> --why "...", which the Director sees.
+        import similar
+        text = similar.idea_text({"id": a.id, "family": a.family, "summary": a.summary, "mechanism": a.mechanism,
+                                  "counterparty": cp})
+        dups = [(s, r) for s, r in similar.duplicates(text, rows)
+                if not (a.id.endswith("-day0") and a.id[:-5] == r["id"]) and r["id"] != differs]
+        if dups:
+            raise SystemExit("refused: too similar to an idea already filed - " + "; ".join(
+                f"{r['id']} ({r['stage']}, similarity {s:.2f})" for s, r in dups[:3])
+                + ". If it is genuinely different, re-run with --differs-from <id> --why \"<what is new>\".")
         waiting = sum(r["stage"] == "idea" for r in rows)
         if waiting >= MAX_WAITING:
             raise SystemExit(f"refused: {waiting} ideas already waiting (max {MAX_WAITING}) - add none this run")
         rows.append({"id": a.id, "date": str(date.today()), "source": a.source, "family": a.family,
                      "horizon": a.horizon, "stage": "idea", "summary": a.summary, "mechanism": a.mechanism,
-                     "data_needed": a.data, "est_cost_bps": a.cost, "notes": a.notes, "est_gross_bps": a.gross,
+                     "data_needed": a.data, "est_cost_bps": a.cost, "est_gross_bps": a.gross,
+                     "notes": (a.notes + (f" | differs from {differs}: {differs_why}" if differs else "")).strip(" |"),
                      "counterparty": cp})
         save(rows)
     print(f"added {a.id}")
@@ -141,6 +161,8 @@ def main(argv: list[str]) -> None:
     ad.add_argument("--source", default="")
     ad.add_argument("--notes", default="")
     ad.add_argument("--counterparty", default="")
+    ad.add_argument("--differs-from", dest="differs_from", default="")
+    ad.add_argument("--why", default="")
     st = sub.add_parser("set")
     st.add_argument("id")
     st.add_argument("stage", choices=STAGES)

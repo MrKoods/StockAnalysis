@@ -221,12 +221,22 @@ def team_today(today: date, pipeline: list[str]) -> list[str]:
     return out + ["  (full posts in #agent-director / #agent-research)"]
 
 
+def _phone(pid: str) -> str:
+    """One-tap links: open a pre-filled GitHub issue; the PC carries it out within ~10 min (tools/remote.py)."""
+    try:
+        import remote
+        ln = remote.links(pid)
+    except Exception:  # noqa: BLE001
+        ln = None
+    return f"\n  📱 from your phone: [approve]({ln[0]}) · [reject]({ln[1]})" if ln else ""
+
+
 def compose(today: date, f, pipeline: list[str]) -> str:
     head = (f"🛑 **Daily report {today:%a %m-%d}** - {len(f.alerts)} problem(s)" if f.alerts else
             f"✅ **Daily report {today:%a %m-%d}** - all {f.tasks_checked} scheduled jobs ran OK")
     parts = [head]
     waiting = [f"Engineer patch waiting for your yes: {t} - `python tools/patches.py apply {pid}` "
-               f"(or `show {pid}` / `reject {pid} <why>`)" for pid, t in patches.ready()]
+               f"(or `show {pid}` / `reject {pid} <why>`)" + _phone(pid) for pid, t in patches.ready()]
     if f.alerts or waiting:
         parts.append("**⚠️ Needs you**\n" + "\n".join(f"• {a}" for a in f.alerts + waiting))
     if lt := live_tests(f.snapshot):

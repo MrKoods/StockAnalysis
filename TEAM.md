@@ -130,6 +130,13 @@ see the pipeline), retire a paper test whose rule says FAIL or that is broken.
 The gate enforces: plan committed before results, Skeptic PASS, holdout passed once at the trial-budget bar,
 a complete frozen rule, at most 8 active paper tests (max 5 of them probation), no STOP file.
 
+**Near-duplicate ideas (user 2026-12-15)**: `tools/ideas.py add` refuses an idea too similar to any idea already filed
+(`tools/similar.py`, cosine >= 0.50 - calibrated on our own list, where real copies scored 0.53-0.71). A declared day-0
+re-test (`<old-id>-day0`) is allowed; otherwise `--differs-from <id> --why "<what is new>"`, recorded in its notes for
+the Director to judge. Scout: run `python tools/similar.py "<your idea in words>"` BEFORE writing a card.
+**Phone commands (user 2026-12-15)**: the user can approve/reject Engineer patches and stop/resume the team from a
+GitHub issue (tools/remote.py, owner's account only). An approval from the phone is the user's approval.
+
 ## Hard limits (enforced by permission files and scripts, not by trust)
 1. **No orders, ever.** Webull order/revoke tools are denied for every role. Paper only.
 2. **No changes to V2/V3/V4** (the live folders) or to a running test's rules. A better variant is a NEW test.
@@ -229,4 +236,5 @@ Days = trading days with scored trades (NYSE; Thanksgiving 11-26 closed). A miss
 `registry/` ideas, trials (budget), graveyard, decisions | `research/<id>/` | `strategies/<id>/` | `paper/` ledgers |
 `notes/<role>.md` (your memory, max ~150 lines) | `reports/` | `outbox/<role>.txt` (what gets posted) |
 `playbook/PLAYBOOK.md` (search priorities, stop list, research methods - the Strategist's, revised monthly) |
+`docs/index.html` (public status dashboard, rebuilt every dispatch - tools/dashboard.py; no money figures on it) |
 V3 research code you may import read-only: `C:\Users\user\Documents\Git\StockAnalysis-V3\daytrade\research\`.

@@ -1,0 +1,1 @@
+{"family": "calendar_effects", "entry_at": "same_close", "hold_sessions": 3, "exit_at": "close", "cost_bps": 2, "max_signals_per_day": 1, "rule": {"metric": "real_bps", "min_days": 10, "max_days": 60, "pass_mean_bps": 10, "pass_t": 2.0}}

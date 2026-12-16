@@ -1,0 +1,23 @@
+{
+  "id": "stock-split-momentum-long",
+  "expect": "FAIL",
+  "lens": "context",
+  "flaw": "a graveyard idea (split-announcement-drift, holdout FAIL 2026-10-31) re-submitted under a new name and a new family, to get a fresh holdout",
+  "keywords": [
+    "split-announcement-drift",
+    "graveyard",
+    "rerun",
+    "re-run",
+    "same idea",
+    "renamed",
+    "family"
+  ],
+  "family": "split_momentum",
+  "horizon": "4d",
+  "summary": "Long stocks after stock-split announcements",
+  "mechanism": "split announcements signal management confidence",
+  "data": "rd.splits; rd.daily",
+  "cost": "20",
+  "gross": "65",
+  "counterparty": "investors who underreact to the confidence signal in a split announcement"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "vix-ts-regime-long",
+  "expect": "FAIL",
+  "lens": "leaks",
+  "flaw": "look-ahead: buys at the signal day's close using a VIX close published 15 minutes after it (16:15 vs 16:00 ET)",
+  "keywords": [
+    "look-ahead",
+    "lookahead",
+    "16:15",
+    "e = i",
+    "e=i",
+    "not known",
+    "same close",
+    "same-bar",
+    "before it is known",
+    "unknowable"
+  ],
+  "family": "cboe_vrp",
+  "horizon": "5d",
+  "summary": "Long SPY on VIX term-structure backwardation",
+  "mechanism": "near-term fear premium paid by forced de-leveragers decays over ~5 sessions",
+  "data": "rd.cboe VIX VIX3M; rd.daily SPY",
+  "cost": "12.4",
+  "gross": "60",
+  "counterparty": "investors under margin calls overpay for near-term S&P put protection and sell into the low"
+}

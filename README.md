@@ -47,6 +47,12 @@ Missing keys fall back to `DISCORD_AGENT_WEBHOOK_URL` (never the general scan ch
   `--no-claude`.
 - **Gate**: `python tools/gate.py list | check <id>`. **Budget**: `python tools/budget.py`.
 - **Turn a role on/off**: `enabled` in `team/roles.json`.
+- **From your phone** (2026-12-15, `tools/remote.py`): open an issue on this repo titled `approve <patch-id>`,
+  `reject <patch-id> <why>`, `stop team` or `resume team` - the daily report's patch line has one-tap links. The
+  Scan Operator acts within ~10 minutes, comments the result and closes the issue. Only issues opened by the repo
+  owner's account are obeyed; everyone else's are ignored.
+- **Dashboard** (`tools/dashboard.py` -> `docs/index.html`, rebuilt every dispatch): self-running streak, Claude
+  runs per week, where every idea ended up, live paper tests with regime warnings, the agent-test score.
 
 ## Permission files - note
 `Edit(...)` rules govern the Write tool too; `Write(...)` allow rules alone are ignored (verified 2026-10-27).
@@ -101,6 +107,13 @@ A role that already finished today is not relaunched (except Researcher/Skeptic,
 - The harness, not the script, computes stats: subtracts the plan's cost, clusters by day/week, reports the
   best-of-N luck t. `plan.lock` kills an idea whose plan changes after commit. Holdouts run once, ever.
 - Promotion fingerprints the strategy; the paper runner refuses a strategy whose files changed.
+- **Agent tests** (2026-12-15, `tools/evals.py`): once a month the real 3-lens Skeptic panel reviews 7 research
+  folders - 6 with one planted flaw (look-ahead, a paper rule that differs from the test, wrong fill times, a
+  best-of-56 data-mined pick, market beta sold as an edge, a dead idea renamed) and a clean control - in a throwaway
+  git worktree with the answer key hidden. Train results are real harness runs. Scores: `evals/results.csv`.
+- **Near-duplicate ideas** (2026-12-15, `tools/similar.py`): `ideas.py add` refuses an idea too similar to one
+  already filed (TF-IDF cosine >= 0.50, calibrated on the real idea list) unless `--differs-from <id> --why` says
+  what is new.
 
 ## Status
 2026-10-27: phases 1 + 2 built, all roles enabled. Permissions probed per role. 17 tests.

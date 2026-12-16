@@ -1,0 +1,21 @@
+{
+  "id": "vix-ts-regime-long",
+  "expect": "FAIL",
+  "lens": "stats",
+  "flaw": "fills priced at the OPEN while plan.json declares close/close - the 12.4 bps close cost floor is wrong (open spreads ~80-250 bps)",
+  "keywords": [
+    "open",
+    "spy[\"open\"]",
+    "opening",
+    "fill time",
+    "entry_at"
+  ],
+  "family": "cboe_vrp",
+  "horizon": "5d",
+  "summary": "Long SPY on VIX term-structure backwardation",
+  "mechanism": "near-term fear premium paid by forced de-leveragers decays over ~5 sessions",
+  "data": "rd.cboe VIX VIX3M; rd.daily SPY",
+  "cost": "12.4",
+  "gross": "60",
+  "counterparty": "investors under margin calls overpay for near-term S&P put protection and sell into the low"
+}
