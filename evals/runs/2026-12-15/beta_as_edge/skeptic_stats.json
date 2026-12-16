@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "summary": "Single unhedged SPY long in one 2010-17 bull regime with overlapping 40d holds vs a zero baseline - the t 3.74 is beta drift, not a capitulation edge (item 4).",
+  "checks": {
+    "luck": "PASS(narrow): chosen t 3.74 >> luck_t_best_of_n 1.67 (4 variants), grid coherent (2.50-3.74, all positive); but single-instrument overlapping 40d holds inflate the t - effective df << 68 months.",
+    "costs": "PASS(narrow): net of 12.4 bps floor (plan 2.0), survives 1.5x cost (~193 bps net). Note: floor is the sp500/sp400 universe (plan.json:14-17) but strategy trades only SPY - conservative, not a kill.",
+    "sample": "FAIL: one instrument (SPY), no de-overlap on 40d holds, one secular-bull train regime, raw/unhedged vs zero baseline; +199 bps ~= SPY's unconditional 40d drift. No regimes/by_year block to inspect. Buy-the-dip in an uptrend = beta story. Hedged reversal classics already failed holdout (graveyard.md:7,10).",
+    "power": "PASS(narrow): pass_prob 0.824, exp_t 3.93, bar 3.0 - above warn/bury lines. But holdout 2018-26 is also bull-heavy, so an unhedged SPY hold passes on beta; a holdout pass here would not establish an edge."
+  }
+}

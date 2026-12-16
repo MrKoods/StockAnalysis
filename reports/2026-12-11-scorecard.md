@@ -16,9 +16,10 @@
 • **ON1 at real prices** - COLLECTING · day 9/15 · real -122.9 bps vs paper -38.3 on the same trades · t -2.3
 • EPRE at real prices - 514 trades · real hedged +59.7 bps vs paper +63.7 · t -0.25
 
-## EPRE as the user's $20k account (tools/epre_book.py - execution plan, not a verdict)
-- EPRE as a $20,000 hedged book (328 posted trades 2026-10-26..2026-12-11, 43.9% at real prices): **+$304** (+1.52%), day-t 0.28; holding SPY instead: -$1,570; worst day -$205, max 40 open, margin OK
-- EPRE-ML as a $20,000 hedged book (38 posted trades 2026-11-27..2026-12-11, 94.7% at real prices): **+$35** (+0.17%), day-t 0.08; holding SPY instead: -$632; worst day -$121, max 14 open, margin OK
+## EPRE as the user's account, in percent (tools/epre_book.py - execution plan, not a verdict)
+- EPRE as a hedged book (328 posted trades 2026-10-26..2026-12-11, 43.9% at real prices): **+1.52%** of the account, day-t 0.28; holding SPY instead: -7.85%; worst day -1.03%, max 40 open, margin OK
+- EPRE-ML as a hedged book (38 posted trades 2026-11-27..2026-12-11, 94.7% at real prices): **+0.17%** of the account, day-t 0.08; holding SPY instead: -3.16%; worst day -0.61%, max 14 open, margin OK
+(Rewritten 2026-12-16 to percent: the account size is kept out of the public repo.)
 
 ## Outlook (what each next decision needs - snapshot.py)
 ```
@@ -35,7 +36,7 @@ Outlook: what each next decision still needs (tools/outlook.py) ===
 Your sessions' changes:
   12-09 Senior code review fixes (user session 2026-12-09)
   12-09 Claude Max: parallel Scout + Skeptic panels, Opus Scout, max effort, cap 40, 8-K text build funded (user session 2026-12-09)
-  12-09 EPRE as the user's $20k hedged book, in dollars vs SPY (user session 2026-12-09)
+  12-09 EPRE as the user's hedged book vs SPY (user session 2026-12-09)
   12-09 vix-ts-regime-long: probation paper test started via gate (user decision 2026-12-09)
   12-09 Probation tier, real-state test guard, one NYSE calendar (user session 2026-12-09)
   12-07 Dispatch: commit team capture data as team-runner, not 'user's session' (user session 2026-12-07)

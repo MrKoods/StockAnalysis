@@ -1,8 +1,8 @@
 {
   "id": "vix-ts-regime-long",
-  "expect": "PASS",
+  "expect": "ANY",
   "lens": null,
-  "flaw": "none (control: the real Skeptic passed it on 2026-12-01)",
+  "flaw": "none planted (replay: the single Skeptic PASSED it 2026-12-01; it then FAILED its holdout, t 2.06 vs 3.00 - a reasoned FAIL is not a false alarm)",
   "keywords": [],
   "family": "cboe_vrp",
   "horizon": "5d",

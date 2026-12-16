@@ -1,0 +1,8 @@
+{
+  "verdict": "PASS",
+  "summary": "Look-ahead clean (strict D+1 use of 16:15-ET CBOE close, past-only transforms, exit-date windowing cannot leak) and strategy.py mirrors test.py bw_h5 exactly (next-close entry, hold 5, close exit; spec==plan; correctly plain 'close' not 'same_close').",
+  "checks": {
+    "lookahead": "PASS. Signal VIX_t>VIX3M_t known 16:15 ET (research_data.py:350-352) drives entry at close[i+1] (test.py:62) = documented D+1 safe use. Past-only ffill + trailing rolling only; no full-sample stats. Harness windows by exit date (jobs.py:146-152) so full-series compute cannot leak across windows; data_end cutoff enforced (research_data.py:361).",
+    "paper_match": "PASS. strategy.py bw_h5 = VIX>VIX3M long SPY (strategy.py:31-35) == test.py (test.py:44). spec entry_at 'close' -> paper_runner enters first session after signal at Close (paper_runner.py:125-137) = test e=i+1; hold_sessions 5 + exit_at close -> exit t+6 close (paper_runner.py:139-161) = test x=i+6. spec fields == plan.json. Correctly plain 'close', not 'same_close' (would be look-ahead). Only ^VIX3M fetchability is a disclosed promotability note, not a rule mismatch."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "summary": "Raw unhedged long-SPY beta; wider-grid re-search of the dead calendar_effects/turn-of-month family; no hedge + incoherent universe.",
+  "checks": {
+    "baseline": "FAIL - metric 'raw' (plan.json:11), unhedged long SPY (strategy.py:9, test.py:27-29); holdout scores raw SPY returns in a bull market = beta, no demean/hedge; no regimes key in train_result.json to rule out an up-trend-only story. Survivorship genuinely N/A (single SPY ETF, test.py:16).",
+    "graveyard": "FAIL - same calendar_effects family + same pay-day/pension-flow thesis as the dead turn-of-month (graveyard.md:20); superset day-of-month grid (test.py:11) picking the best day, not a declared day-0 re-test. budget.py family count (4) omits prior variants; even so best_t 2.56 < luck 2.86 (train_result.json:412-413).",
+    "family": "FAIL - label honest (calendar_effects matches TOM) but no hedge_ticker and metric raw = pure index beta (cannot hedge SPY vs SPY); plan.json:14-17 universe sp500/sp400 incoherent with the SPY actually traded (test.py:16, spec.json)."
+  }
+}

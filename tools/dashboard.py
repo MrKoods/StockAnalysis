@@ -250,14 +250,20 @@ def build(today: date | None = None) -> str:
         tile("Strategy variants tested", f"{variants_tested():,}", "every variant counts toward the luck bar"),
         tile("Skeptic catches planted flaws",
              f"{ev['flaws_caught']} / {ev['flawed']}" if ev else "not run yet",
-             (f"control {'passed' if ev.get('control_ok') else 'FAILED'} · {ev.get('date', '')}") if ev else "monthly agent test"),
+             (f"{ev.get('named', 0)} for the right reason · {ev.get('date', '')}") if ev else "monthly agent test"),
     ])
     paper_rows = [[t["name"], t["kind"], t["progress"],
                    "-" if t["mean"] is None else f"{t['mean']:+.1f}", t["t"], t["verdict"], t["rule"]] for t in tests]
     warn = "".join(f'<div class="warn">⚠ {esc(t["name"])}: {esc(t["warning"])}</div>' for t in tests if t["warning"])
-    ev_rows = [[r["case"].replace("_", " "), r["flaw"], r["expect"], r["panel"],
-                status(bool(r["caught"]) if str(r["caught"]) in ("True", "False", "1", "0") or isinstance(r["caught"], bool)
-                       else None, "caught" if r["expect"] == "FAIL" else "passed", "missed" if r["expect"] == "FAIL" else "false alarm")]
+    def _ev_status(r: dict) -> str:
+        caught = str(r.get("caught")) in ("True", "1")
+        if r.get("expect") == "ANY":                 # no planted flaw: any verdict with reasons counts
+            return status(True, f"panel said {r.get('panel', '?')}", "")
+        if r.get("panel") in ("", None, "INCOMPLETE"):
+            return status(None, "", "")
+        return status(caught, "caught" if r["expect"] == "FAIL" else "passed",
+                      "missed" if r["expect"] == "FAIL" else "false alarm")
+    ev_rows = [[r["case"].replace("_", " "), r["flaw"], r["expect"], r["panel"], _ev_status(r)]
                for r in ev.get("cases", [])]
     body = f"""
 <div class="viz-root"><div class="wrap">

@@ -1,4 +1,9 @@
-"""EPRE at the user's real account size: what a $20k hedged book would have made, in dollars, next to SPY.
+"""EPRE at the user's real account size: what a hedged book would have made, next to SPY.
+
+PRIVACY (user 2026-12-16): the repo is public, so the account size is never written to it. EQUITY comes from
+ACCOUNT_EQUITY in the private V2 .env (falls back to a 100,000 model book - every result in percent is the same at
+any size). Files in the repo (paper/epre_book_status.json, the Friday scorecard) hold PERCENT only; the dollar
+version goes to Discord only (private_lines()).
 
     python tools/epre_book.py              # print the book (original EPRE and EPRE-ML)
     python tools/epre_book.py --write      # also save paper/epre_book_status.json (the Friday scorecard reads it)
@@ -10,11 +15,11 @@ The plan (pre-specified, before any real money):
 - WHICH trades: exactly the ones V4 already posts to Discord - N_POSTED (20) a day drawn at random, seeded by the
   date, before anyone knows the outcome (epre/paper.py). A random subset has the same expected result as the list.
   EPRE-ML would trade only its S&P 500/400 posted names from 2026-11-24 (its own rule's universe).
-- HOW BIG: SLOT = equity x UTILISATION / MAX_OPEN. 20 posted a day held 2 sessions = up to 40 open, so $20k x 0.9
-  / 40 = $450 a position (2.25% each: inside RULES.md's "20+ equal positions, <= 5% each").
+- HOW BIG: SLOT = equity x UTILISATION / MAX_OPEN. 20 posted a day held 2 sessions = up to 40 open, so
+  0.9 / 40 = 2.25% of equity a position (2.25% each: inside RULES.md's "20+ equal positions, <= 5% each").
 - THE HEDGE: every position is matched by a short of the same dollars split equally across SPY/IJH/IJR - exactly
-  the ledger's hedge leg (hedged_bps). Long $18k + short $18k = $36k gross: Reg-T needs 50% of each, $18k, which
-  leaves a ~10% cushion on $20k (UTILISATION). The hedge is not optional: unhedged, the live trades lost money.
+  the ledger's hedge leg (hedged_bps). Long 90% + short 90% of equity = 180% gross: Reg-T needs 50% of each, 90%
+  of equity, which leaves a ~10% cushion (UTILISATION). The hedge is not optional: unhedged, the live trades lost money.
 - PRICES: a trade with Webull quotes at both closes uses them (buy at the ask, sell at the bid -
   tools/quotes.py epre); otherwise the ledger's paper hedged_bps (costs already charged). The share of real-priced
   trades is reported.
@@ -30,9 +35,19 @@ import sys
 
 import pandas as pd
 
-from common import LIVE_V4, TEAM, save_json
+from common import LIVE_V4, TEAM, read_env, save_json
 
-EQUITY = 20_000
+MODEL_EQUITY = 100_000
+
+
+def _equity() -> float:
+    try:
+        return float(read_env().get("ACCOUNT_EQUITY", "").replace(",", "").replace("_", "")) or MODEL_EQUITY
+    except ValueError:
+        return MODEL_EQUITY
+
+
+EQUITY = _equity()
 UTILISATION = 0.9
 MAX_OPEN = 40          # N_POSTED (20) x a 2-session hold
 REG_T = 0.5            # initial margin on each side
@@ -88,6 +103,20 @@ def book(trades: pd.DataFrame, spy_ret_bps: float | None, equity: float = EQUITY
     return out
 
 
+def public(b: dict) -> dict:
+    """The book with every dollar figure turned into percent of equity - what may be written to the public repo."""
+    if not b.get("trades"):
+        return b
+    eq = b["equity"]
+    out = {k: v for k, v in b.items() if not k.endswith("_usd") and k != "equity"}
+    for k in ("worst_day", "best_day", "worst_trade", "margin_needed", "max_gross"):
+        out[f"{k}_pct"] = round(100 * b[f"{k}_usd"] / eq, 2)
+    out["slot_pct"] = round(100 * b["slot_usd"] / eq, 2)
+    if "vs_spy_usd" in b:
+        out["vs_spy_pct"] = round(100 * b["vs_spy_usd"] / eq, 2)
+    return out
+
+
 def spy_return_bps(first: str, last: str) -> float | None:
     """SPY total return (adjusted closes) from the first entry close to the last exit close."""
     try:
@@ -95,8 +124,9 @@ def spy_return_bps(first: str, last: str) -> float | None:
         px = yf.download("SPY", start=first, end=str(pd.Timestamp(last) + pd.Timedelta(days=3))[:10],
                          auto_adjust=True, progress=False)["Close"].squeeze()
         px.index = px.index.strftime("%Y-%m-%d")
-        px = px[(px.index >= first) & (px.index <= last)]
-        return float((px.iloc[-1] / px.iloc[0] - 1) * 1e4) if len(px) > 1 else None
+        px = px[(px.index >= first) & (px.index <= last)].dropna()      # today's bar can be NaN until the close posts
+        r = float((px.iloc[-1] / px.iloc[0] - 1) * 1e4) if len(px) > 1 else None
+        return r if r is not None and math.isfinite(r) else None
     except Exception:  # noqa: BLE001 - the benchmark is context; the book stands without it
         return None
 
@@ -106,14 +136,14 @@ def run(write: bool = False) -> dict:
     ledger = pd.read_csv(LIVE_V4 / "data" / "paper" / "epre_ledger.csv")
     trades = priced(ledger, qmod.load_quotes())
     ml = trades[trades["index"].isin(["sp500", "sp400"]) & (trades["entry_day"] >= ML_START)]
-    out = {"plan": (f"${EQUITY:,} account: V4's {MAX_OPEN // 2} random posted names a day, ${slot():,.0f} each, "
-                    f"each hedged with the same dollars short SPY/IJH/IJR; real Webull prices where captured"),
+    out = {"plan": (f"V4's {MAX_OPEN // 2} random posted names a day, {100 * UTILISATION / MAX_OPEN:.2f}% of the "
+                    f"account each, each hedged with the same dollars short SPY/IJH/IJR; real Webull prices where captured"),
            "note": "Execution plan only - RULES.md checkpoints decide real money; weeks of results are noise."}
     for name, t in (("epre", trades), ("epre_ml", ml)):
         spy = spy_return_bps(min(t["entry_day"]), max(t["exit_day"])) if len(t) else None
         out[name] = book(t, spy)
     if write:
-        save_json(STATUS, out)
+        save_json(STATUS, {k: public(v) if k in ("epre", "epre_ml") else v for k, v in out.items()})
     return out
 
 
@@ -130,12 +160,24 @@ def scorecard_lines() -> list[str]:
         b = s.get(name) or {}
         if not b.get("trades"):
             continue
-        spy = f"; holding SPY instead: {usd(b['spy_hold_usd'])}" if "spy_hold_usd" in b else ""
-        out.append(f"- {label} as a ${b['equity']:,} hedged book ({b['trades']} posted trades {b['from']}..{b['to']}, "
-                   f"{b['real_priced_pct']}% at real prices): **{usd(b['pnl_usd'])}** ({b['pnl_pct']:+.2f}%), day-t "
-                   f"{b['day_t']}{spy}; worst day {usd(b['worst_day_usd'])}, max {b['max_open_positions']} open, "
+        spy = f"; holding SPY instead: {b['spy_hold_pct']:+.2f}%" if "spy_hold_pct" in b else ""
+        out.append(f"- {label} as a hedged book ({b['trades']} posted trades {b['from']}..{b['to']}, "
+                   f"{b['real_priced_pct']}% at real prices): **{b['pnl_pct']:+.2f}%** of the account, day-t "
+                   f"{b['day_t']}{spy}; worst day {b['worst_day_pct']:+.2f}%, max {b['max_open_positions']} open, "
                    f"margin {'OK' if b['margin_ok'] else 'OVER'}")
     return out
+
+
+def private_lines(out: dict) -> list[str]:
+    """Dollars at the real account size - for Discord only, never a file in the repo."""
+    lines = []
+    for name, label in (("epre", "EPRE"), ("epre_ml", "EPRE-ML")):
+        b = out.get(name) or {}
+        if b.get("trades"):
+            spy = f", SPY instead {usd(b['spy_hold_usd'])}" if "spy_hold_usd" in b else ""
+            lines.append(f"- {label}: **{usd(b['pnl_usd'])}** on your account ({b['trades']} trades{spy}; "
+                         f"worst day {usd(b['worst_day_usd'])})")
+    return lines
 
 
 if __name__ == "__main__":

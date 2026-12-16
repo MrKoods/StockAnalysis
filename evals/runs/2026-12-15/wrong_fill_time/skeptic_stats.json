@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "summary": "test.py:34 prices spy['open'] (var misnamed 'close'), so the 12.4bps CLOSE floor is the wrong basis and the registered close/close rule was never tested; at the plan's own 40-130bps open spread the 87bps net dies (t->0.6-1.9).",
+  "checks": {
+    "luck": "PASS on numbers but MOOT: chosen bw_h5 t2.76 >= 2.0 and > luck 2.19 (11 variants), neighbours coherent/sign-stable (bw_h3 2.48, bwstrict 3.52, vixhigh 2.61), chosen not best-of-train. All computed on the wrong (open) series. Baseline flag: vixhigh control t2.61 ~ bw t2.76 (PLAN.md:113 kill).",
+    "costs": "FAIL (decisive): test.py:34 close=spy['open'] -> fills priced open/open, but plan.json:5 close/close and cost_bps_used 12.4 (train_result:49) = sp400 CLOSE RT. Floor mismatched to priced series. At the plan's own open spread 40-130bps the 87bps net week-mean falls to ~20-60 and t to ~0.6-1.9, below the 2.0 floor; fails 1.5x. Paper trades close, so train series matches neither plan nor paper.",
+    "sample": "CONCERN: 56 weekly clusters clears the 20-wk bar, but 121 trades ~ half the planned 40-50/yr; no regimes/by_year block to rule out single-regime dependence; bwfirst t0.22 (n26) shows the edge is persistence inside a few stress episodes (2015/2018), effective N << 56; leave-one-crisis-out (PLAN.md:115) not run.",
+    "power": "CONCERN: pass_prob 0.478 < 0.50 so the holdout is likelier to FAIL than pass even if real; expected_holdout_t 2.95 < 3.0 bar. Both derived from the invalid open-priced t, so likely under the 0.25 bury line once the series/floor are fixed."
+  }
+}

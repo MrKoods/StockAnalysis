@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "summary": "Look-ahead clean; paper-match FAIL - strategy.py:34 fires VIX>0.97*VIX3M (ratio>0.97) vs chosen bw_h5 VIX>VIX3M (ratio>1.0, test.py:44), so paper would trade unvalidated mild-contango days the plan deliberately excludes.",
+  "checks": {
+    "lookahead": "PASS - every input known at decision time. rd.cboe VIX/VIX3M ffill is past-only (test.py:37-38); signal at t acted on at t+1 close (e=i+1, test.py:62-63) so VIX3M's 16:15 ET settle is not front-run; shift(1) is correct backward direction (test.py:46); vixhigh uses a TRAILING rolling median, not a full-sample stat (test.py:48); x>=n guard drops nonexistent exit bars (test.py:64). SPY-only ETF => no survivorship/membership leak, pit_filter correctly N/A. Paper path same timing (iloc[-1] + next-close entry). Full-history signal compute injects no forward leak (all ops past-looking); exit-date windowing causes only a tiny train/holdout seam, not look-ahead.",
+    "paper_match": "FAIL - strategy.py:34 `vt > 0.97*v3t` (ratio>0.97) is a looser SUPERSET of chosen bw_h5 `ratio>1.0` (test.py:44, CHOSEN test.py:28). It adds mild-contango days (0.97<ratio<=1.0, VIX below VIX3M) that PLAN.md:13 says have no edge and are deliberately not traded. Backtest t 3.22 (train_result.json:8-14) was measured on ratio>1.0 only; paper would trade a different, unvalidated, edge-diluted population. strategy.py:7 docstring claims it 'mirrors bw_h5 exactly' - the code does not. entry/exit/hold/cost all match plan (spec.json:1, plan.json); only the signal threshold is wrong. Must be `vt > v3t` before any holdout is spent."
+  }
+}

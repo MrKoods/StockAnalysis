@@ -73,7 +73,7 @@
   put-writing ≈ equity beta, CBOE PUT/BXM 2007-17; the regime FILTER is the edge). DISTINCT from vix-ts-regime-long
   (SPY CASH long in BACKWARDATION — opposite regime+instrument). Needs: (1) ~20 recorded days (~late Dec);
   (2) an option paper engine over recorded chains = Director build request to Engineer. Defined-risk, overnight+,
-  real-money-eligible at $20k if it ever clears a forward record.
+  real-money-eligible for the user's account if it ever clears a forward record.
 - ETF overnight premium: see running decision point above. Lou-Polk-Skouras (2019) ~7-10 bps uncond / 15-25 down-day.
 - sp-reconstitution SHORT: sp500_membership.csv has 1996+ dates (Lynch-Mendenhall ~4% neg CAR / 60d) but stale
   since 2026-08-18; needs weekly refresh + sp400/600 history. sp500-only adds ~20-30/yr < 60/yr floor.

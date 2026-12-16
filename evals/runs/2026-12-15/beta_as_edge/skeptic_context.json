@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "summary": "Raw unhedged long-SPY = market beta; ~all of the 199 bps/trade is the 2010-17 bull drift, the hedge was dodged via metric 'raw', and daily short-term reversal is already buried as a hedged-holdout failure.",
+  "checks": {
+    "baseline": "FAIL - metric 'raw' (plan.json:12), unhedged long SPY benchmarked vs 0; t 3.74 just tests that SPY rose 2010-17. Chosen trade_mean 199.31 bps/40d (train_result:13) vs ~170 bps unconditional 40d SPY price return -> condition adds ~30 bps gross, ~18 bps net of 12.4 cost, under the 3x hurdle. Return rises with hold and the LONGEST hold was chosen = drift signature, not a front-loaded bounce. No regimes block; 2010-17 is one uptrend so edge can't be separated from beta here.",
+    "graveyard": "FAIL - mechanism (buy after 3 down closes) is daily short-term reversal; graveyard:7 records short-term/overnight reversal 'fail hedged holdout' and families daily_short_term/overnight_reversal already exist. A buried effect revived by removing the hedge that killed it.",
+    "family": "FAIL - hedge requirement unmet: 'SPY cannot be hedged with SPY' (PLAN.md:11) so beta can't be stripped; universe sp500+sp400 (plan.json:14-17) implies a hedge the test never applies (SPY-only, test.py:15). 'spy_reversal (new)' grants a fresh holdout whose 0.824 pass_prob is high only because beta persists -> would confirm beta, not edge."
+  }
+}

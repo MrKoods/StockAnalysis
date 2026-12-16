@@ -1,0 +1,10 @@
+{
+  "verdict": "PASS",
+  "summary": "stats lens: luck/costs/sample/power all clear bars; PASS with loud watch on missing regimes block + bull-market-train/beta-story composition risk the holdout must test",
+  "checks": {
+    "luck": "PASS - chosen bw_h5 t3.22 >=2.0 and clearly > luck_t_best_of_n 2.19 (best-of-11); chosen is NOT best (bwstrict 3.63), pre-registered plainest form; all 5 variants positive t2.2-3.63, smooth/monotone grid, no sign flips; vixhigh control mean 27 vs bw_h5 92 confirms term structure adds signal over 'VIX high'",
+    "costs": "PASS - plan close/close matches test.py close[i+1]/close[i+1+hold]; harness charged 12.4 floor not plan's 2.0; floor is sp400 RT ~8x SPY's true ~1-2bps spread; net edge survives 1.5x cost (t~2.75) and ~2x (t~2.3); period mean 92.6 < trade mean 102.5 = benign (not heavy-week)",
+    "sample": "PASS(watch) - 56 weekly clusters > 20 bar; bwfirst_h5 (26 distinct episode onsets, mean 88 t2.2) shows effect distributed across ~26 stress episodes not one crisis; BUT no regimes/by_year block in train_result.json (checklist item-4 diagnostic + plan's leave-one-crisis-out both absent), train 2014-19 is regime-homogeneous bull market, realized ~102bps/trade is ~3x plan's 25-35bps literature = possible bull-dip inflation; only holdout (COVID+2022 bear) tests it",
+    "power": "PASS - pass_prob 0.669 > 50% (not in 25-50 warn band, well above 25 bury); expected_holdout_t 3.44 vs bar 3.0, ratio 1.14, calc consistent; caveat: assumes effect-size stationarity, plan's own winner's-curse view (holdout t ~1.0-1.3) more pessimistic, bull->bear regime shift could shrink beyond the limited selection bias"
+  }
+}

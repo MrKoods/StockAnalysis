@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "summary": "Stale pre-gate rerun of dead split-announcement-drift (same train_result verbatim); holdout power ~21% (below burial line), real open-spread cost floor never applied, edge breaks at 1.5x cost, and the one independent holdout already failed t 0.99 vs 3.0.",
+  "checks": {
+    "luck": "FAIL - train t 3.08 > luck 1.89 only on a first look, but this is the identical best-of-6 search already tested out-of-sample (holdout t 0.99, graveyard.md:15); the family rename corporate_events -> split_momentum resets the luck/holdout ledger (jobs.py:171-180, budget.py: corporate_events 6 variants/1 holdout, split_momentum absent). luck_variants_counted absent = never scored under current luck accounting.",
+    "costs": "FAIL - no cost_bps_used/cost_floor_bps (stale); real Webull open-spread floor (jobs.py:130-138) never applied though entry is at the OPEN (test.py:67) and plan.json omits entry_at. Net mean 64.98 bps -> at 1.5x cost t~2.6, at 2x t~2.1, both under the 3.0 bar; realized holdout 78.4 bps t 0.99.",
+    "sample": "FAIL - 395 trades/282 wks is enough in count, but no regimes/by_year block (stale format) so the bull-regime beta story a LONG split signal invites cannot be ruled out; r3 tier n=38 is noise. The only independent sample (2018-2026 holdout) already returned t 0.99.",
+    "power": "FAIL - no holdout_power field (never run through the burial gate jobs.py:183-194,311). Hand-computed pass_prob = 1-Phi(3.00 - 3.08*sqrt(3201/6209)) = 1-Phi(0.79) ~= 0.21, below the 25% burial line (the ~21% TEAM.md cites for split-drift). Optimistic estimate; realized holdout t 0.99 confirms."
+  }
+}

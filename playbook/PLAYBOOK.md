@@ -4,7 +4,7 @@
 ## Fixed by the user (the Strategist cannot change this section)
 - Goal: make money trading, reached through this team running and improving itself (2026-11-14).
 - No real money until a pre-registered test passes its frozen rule. Agents never place orders.
-- Account $20k (< $25k pattern-day-trader line): real money only for rules that hold overnight or longer.
+- Real money only for rules that hold overnight or longer (the user's account rule; never write the account size - the repo is public).
 - Options are allowed (defined-risk), forward-recorded only (paper/options) - no free option history.
 - Costs are real Webull spreads (team/fill_costs.json); an idea needs gross edge >= 3x its round-trip cost
   (code-enforced in tools/ideas.py). Holdouts are used once; luck bars count every variant ever tried.

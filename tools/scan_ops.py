@@ -153,7 +153,7 @@ def run(dry_run: bool = False) -> list[str]:
     except LockBusy as e:
         log(f"scan_ops: skipped this tick - another tick is still running ({e})", "scan_ops")
         return []
-    # Commands sent from the user's phone as GitHub issues (tools/remote.py, user 2026-12-15). Outside the
+    # Commands sent from the user's phone as Discord messages or GitHub issues (tools/remote.py, user 2026-12-15). Outside the
     # scan_ops lock (an approved patch runs a test suite); its own lock stops two ticks handling one issue twice.
     try:
         import remote

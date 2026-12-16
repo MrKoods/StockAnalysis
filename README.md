@@ -2,10 +2,11 @@
 
 An automated research team that monitors the live paper tests, looks for new short-horizon strategies, tests
 them under pre-registered rules, and runs promising ones as paper tests. **It never places orders.**
-Charter, roles and hard limits: [TEAM.md](TEAM.md).
+Charter, roles and hard limits: [TEAM.md](TEAM.md). **Overview for visitors: [CASE_STUDY.md](CASE_STUDY.md)**
+(what it does, architecture diagram, live metrics).
 
 ## How it runs
-One scheduled task, `StockAnalysis_Team_Dispatch` (Mon-Sat 14:50 PT), runs `python tools/dispatch.py`:
+One scheduled task, `StockAnalysis_Team_Dispatch` (Mon-Sat, shortly after the US close), runs `python tools/dispatch.py`:
 
 1. **Paper runner** (script): trades the team's active strategies on paper, scores them.
 2. **Ops Monitor** (script): every StockAnalysis_* task ran? data fresh? ledgers intact (tools/integrity.py)?
@@ -17,9 +18,9 @@ One scheduled task, `StockAnalysis_Team_Dispatch` (Mon-Sat 14:50 PT), runs `pyth
 6. **Daily report** (script, Mon-Fri, last): the user's end-of-day report in #agent-ops (tools/daily_report.py).
 
 **What the user reads - #agent-ops, Mon-Fri:**
-- ~2:51 PM PT **Daily report** (later on a busy research day): ✅/🛑 jobs, ⚠️ needs you, 📈 live tests, 💵 real
+- After the close: **Daily report** (later on a busy research day): ✅/🛑 jobs, ⚠️ needs you, 📈 live tests, 💵 real
   prices, 🔁 V2 trades, 🤖 team today, ℹ️ notes. Replaced the old review agent (retired 2026-11-01).
-- ~6:00 PM PT **Evening check** (tools/evening_check.py, run by the 18:00 Scan Operator tick): jobs since the report
+- Evening: **Evening check** (tools/evening_check.py, run by an evening Scan Operator tick): jobs since the report
   + the EPRE calendar is fresh and sane. 🌙 = ready for tomorrow.
 - 🛑 any time: a problem found (Ops Monitor, Scan Operator, Quote Clerk).
 - No daily report by ~4 PM PT on a weekday = the computer was off or the dispatcher failed.
@@ -47,7 +48,9 @@ Missing keys fall back to `DISCORD_AGENT_WEBHOOK_URL` (never the general scan ch
   `--no-claude`.
 - **Gate**: `python tools/gate.py list | check <id>`. **Budget**: `python tools/budget.py`.
 - **Turn a role on/off**: `enabled` in `team/roles.json`.
-- **From your phone** (2026-12-15, `tools/remote.py`): open an issue on this repo titled `approve <patch-id>`,
+- **From your phone** (2026-12-15, `tools/remote.py`): type `approve <patch-id>`, `reject <patch-id> <why>`,
+  `stop team` or `resume team` in the Discord command channel (a bot reads it; only the owner's Discord account is
+  obeyed and it replies under the message), or open an issue on this repo titled `approve <patch-id>`,
   `reject <patch-id> <why>`, `stop team` or `resume team` - the daily report's patch line has one-tap links. The
   Scan Operator acts within ~10 minutes, comments the result and closes the issue. Only issues opened by the repo
   owner's account are obeyed; everyone else's are ignored.
@@ -80,7 +83,7 @@ A role that already finished today is not relaunched (except Researcher/Skeptic,
 - `python tools/scan_ops.py status` shows the whole schedule and today's state.
 
 ## Real prices (Quote Clerk)
-- `tools/quotes.py capture open|close` (tasks `StockAnalysis_Team_QuoteOpen` 06:31 / `_QuoteClose` 12:56 PT):
+- `tools/quotes.py capture open|close` (tasks `StockAnalysis_Team_QuoteOpen` just after the open / `_QuoteClose` just before the close):
   Claude Haiku whose only tool is Webull's read-only snapshot fetches bid/ask for every paper trade filling at
   that moment (team strategies, V3 ON1, V4 EPRE). A script parses the tool results; `paper/quotes.csv`.
 - Webull's connector takes LIMIT orders only (no market-on-open/close), so real fills pay the spread. Team paper

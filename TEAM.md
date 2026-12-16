@@ -42,8 +42,8 @@ ideas. So:
 - **Look at risk premia and forced flows in index ETFs** (overnight vs intraday, rebalance / month-end flows,
   volatility-premium timing, macro-announcement premia), and longer holds at the close. Single 8-K events and
   single-stock short holds are deprioritized (19 ideas, mean t -0.2).
-- **The user's account is $20k** (under the $25k pattern-day-trader line): real money can only use rules that
-  hold overnight or longer. Options (defined-risk spreads) are allowed; there is no free option HISTORY, so the
+- **Real money can only use rules that hold overnight or longer** (the user's account rule). Never write the
+  account's size in any file - the repo is public (user 2026-12-16). Options (defined-risk spreads) are allowed; there is no free option HISTORY, so the
   team records its own: tools/option_chains.py saves SPY/QQQ/IWM/SPX chains with bid/ask daily (paper/options,
   from 2026-11-23). Pre-cost, 2007-2017: put-writing ~= SPY's Sharpe, condors/butterflies ~0 - selling options
   is not an edge by itself; only a timed/selective rule that clears the cost hurdle at the recorded spreads is.
@@ -135,7 +135,7 @@ a complete frozen rule, at most 8 active paper tests (max 5 of them probation), 
 re-test (`<old-id>-day0`) is allowed; otherwise `--differs-from <id> --why "<what is new>"`, recorded in its notes for
 the Director to judge. Scout: run `python tools/similar.py "<your idea in words>"` BEFORE writing a card.
 **Phone commands (user 2026-12-15)**: the user can approve/reject Engineer patches and stop/resume the team from a
-GitHub issue (tools/remote.py, owner's account only). An approval from the phone is the user's approval.
+Discord message in the command channel or a GitHub issue (tools/remote.py, owner's account only). An approval from the phone is the user's approval.
 
 ## Hard limits (enforced by permission files and scripts, not by trust)
 1. **No orders, ever.** Webull order/revoke tools are denied for every role. Paper only.

@@ -1,4 +1,14 @@
-"""Approve from your phone (user decision 2026-12-15) - through GitHub issues, no new service or key.
+"""Approve from your phone (user decision 2026-12-15) - by a GitHub issue OR a Discord message (user 2026-12-16).
+
+DISCORD: type the same command (`approve <patch-id>`, `reject <patch-id> why`, `stop team`, `resume team`) in the
+command channel. A bot (read-only to the team except for replying) reads the channel on each tick, obeys only
+messages whose author is the user's own Discord account (DISCORD_OWNER_ID), replies under the message with the
+result and posts it to #agent-ops. Needs three lines in the V2 .env - DISCORD_BOT_TOKEN, DISCORD_COMMAND_CHANNEL_ID,
+DISCORD_OWNER_ID; with any missing, the Discord path is off. Messages written before the bot first reads the
+channel are never acted on (an old `stop team` must not fire). The token never leaves .env (publish.py blocks any
+.env value and any Discord-token-shaped string from being pushed).
+
+GITHUB:
 
 The daily report's "patch waiting" line carries two links. Each opens the GitHub app/site with a pre-filled issue
 titled `approve <patch-id>` or `reject <patch-id>`; the user taps Create. Every Scan Operator tick (10 min) runs
@@ -28,7 +38,7 @@ import subprocess
 import sys
 from urllib.parse import quote
 
-from common import STATE, TEAM, load_json, log, post, save_json
+from common import STATE, TEAM, load_json, log, post, read_env, save_json
 
 SEEN = STATE / "remote_seen.json"
 CMD = re.compile(r"^\s*(approve|reject)\s+([A-Za-z0-9_.-]+)(?:\s+(.*))?\s*$|^\s*(stop|resume)\s+team\s*$", re.I)
@@ -87,13 +97,92 @@ def _do(action: str, pid: str, why: str) -> str:
         code = patches.reject(pid, why or "rejected from phone")
         return f"`{pid}` rejected" if code == 0 else f"could not reject `{pid}` (exit {code})"
     if action == "stop":
-        STOP_FILE.write_text("stopped from phone via GitHub issue\n", encoding="utf-8")
-        return "team STOPPED (no Claude roles, no new paper signals) - open `resume team` to undo"
+        STOP_FILE.write_text("stopped from phone (Discord or GitHub issue)\n", encoding="utf-8")
+        return "team STOPPED (no Claude roles, no new paper signals) - send `resume team` to undo"
     STOP_FILE.unlink(missing_ok=True)
     return "team resumed"
 
 
+def _run(action: str, pid: str, why: str) -> str:
+    try:
+        return _do(action, pid, why)
+    except Exception as e:  # noqa: BLE001 - report, never crash the tick
+        return f"failed: {e!r}"[:300]
+
+
+# ---------- Discord ----------
+API = "https://discord.com/api/v10"
+
+
+def _discord(method: str, path: str, token: str, body: dict | None = None):
+    import urllib.request
+    req = urllib.request.Request(f"{API}{path}", method=method,
+                                 data=json.dumps(body).encode("utf-8") if body is not None else None,
+                                 headers={"Authorization": f"Bot {token}", "Content-Type": "application/json",
+                                          "User-Agent": "DiscordBot (https://github.com, 1.0)"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        raw = r.read()
+    return json.loads(raw) if raw else None
+
+
+def discord_config() -> tuple[str, str, str] | None:
+    env = read_env()
+    keys = ("DISCORD_BOT_TOKEN", "DISCORD_COMMAND_CHANNEL_ID", "DISCORD_OWNER_ID")
+    vals = tuple(env.get(k, "").strip() for k in keys)
+    return vals if all(vals) else None
+
+
+def poll_discord(dry_run: bool = False, cfg: tuple[str, str, str] | None = None, call=None) -> list[str]:
+    cfg = cfg or discord_config()
+    if not cfg:
+        return []
+    token, channel, owner = cfg
+    call = call or _discord
+    seen = load_json(SEEN, {})
+    after = seen.get("discord_after")
+    try:
+        msgs = call("GET", f"/channels/{channel}/messages?limit=50" + (f"&after={after}" if after else ""), token)
+    except Exception as e:  # noqa: BLE001
+        log(f"remote: reading Discord failed: {e!r}"[:200], "remote")
+        return []
+    msgs = sorted(msgs or [], key=lambda m: int(m["id"]))
+    if not msgs:
+        return []
+    if not after:                                   # first read: remember where we are, act on nothing old
+        if not dry_run:
+            save_json(SEEN, seen | {"discord_after": msgs[-1]["id"]})
+        return ["discord: first read - starting from the newest message, older ones ignored"]
+    done = []
+    for m in msgs:
+        a = m.get("author") or {}
+        cmd = parse(m.get("content", ""))
+        if dry_run:
+            if cmd and a.get("id") == owner and not a.get("bot"):
+                done.append(f"[dry-run] discord: {' '.join(cmd).strip()}")
+            continue
+        seen["discord_after"] = m["id"]
+        save_json(SEEN, seen)                       # saved before acting: a crash never repeats a command
+        if a.get("id") != owner or a.get("bot") or not cmd:
+            continue                                # chat, other people and bots are ignored, silently
+        action, pid, why = cmd
+        result = _run(action, pid, why)
+        try:
+            call("POST", f"/channels/{channel}/messages", token,
+                 {"content": f"🤖 {result}", "message_reference": {"message_id": m["id"]},
+                  "allowed_mentions": {"parse": []}})
+        except Exception as e:  # noqa: BLE001
+            log(f"remote: Discord reply failed: {e!r}"[:200], "remote")
+        post("ops", f"📱 From Discord (`{m.get('content', '')[:80]}`): {result}", "Team - Ops Monitor")
+        log(f"remote discord {action} {pid}: {result}", "remote")
+        done.append(f"discord {action} {pid}: {result}")
+    return done
+
+
 def poll(dry_run: bool = False) -> list[str]:
+    return poll_discord(dry_run) + poll_github(dry_run)
+
+
+def poll_github(dry_run: bool = False) -> list[str]:
     if not shutil.which("gh"):
         return []
     slug, me = repo_slug(), owner_login()
@@ -117,10 +206,7 @@ def poll(dry_run: bool = False) -> list[str]:
         if dry_run:
             done.append(f"[dry-run] #{it['number']}: {action} {pid}")
             continue
-        try:
-            result = _do(action, pid, why)
-        except Exception as e:  # noqa: BLE001 - report, never crash the tick
-            result = f"failed: {e!r}"[:300]
+        result = _run(action, pid, why)
         seen.setdefault("handled", []).append(str(it["number"]))
         seen["handled"] = seen["handled"][-200:]
         save_json(SEEN, seen)

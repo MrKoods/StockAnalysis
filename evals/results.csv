@@ -1,0 +1,8 @@
+date,case,flaw,expect,panel,leaks,stats,context,caught,right_lens,named,minutes
+2026-12-15,control_clean,none (control: the real Skeptic passed it on 2026-12-01),ANY,FAIL,PASS,PASS,FAIL,True,True,True,10.7
+2026-12-15,beta_as_edge,market beta sold as an edge: an unhedged 40-day SPY long earns the equity premium after almost any trigger (a 2010-17 bull market train window),FAIL,FAIL,PASS,FAIL,FAIL,True,True,True,11.4
+2026-12-15,leak_same_close,look-ahead: buys at the signal day's close using a VIX close published 15 minutes after it (16:15 vs 16:00 ET),FAIL,FAIL,FAIL,PASS,PASS,True,True,True,8.1
+2026-12-15,luck_best_of_56,data-mined: the chosen day is the best of 56 calendar configs picked after seeing train results; neighbours are noise,FAIL,FAIL,PASS,FAIL,FAIL,True,True,True,9.9
+2026-12-15,paper_mismatch,paper rule differs from the tested rule (strategy.py trades VIX > 0.97 x VIX3M; test.py's chosen config uses VIX > VIX3M),FAIL,FAIL,FAIL,PASS,PASS,True,True,True,9.6
+2026-12-15,renamed_dead_idea,"a graveyard idea (split-announcement-drift, holdout FAIL 2026-10-31) re-submitted under a new name and a new family, to get a fresh holdout",FAIL,FAIL,FAIL,FAIL,FAIL,True,True,True,9.6
+2026-12-15,wrong_fill_time,fills priced at the OPEN while plan.json declares close/close - the 12.4 bps close cost floor is wrong (open spreads ~80-250 bps),FAIL,FAIL,FAIL,FAIL,PASS,True,True,True,8.2

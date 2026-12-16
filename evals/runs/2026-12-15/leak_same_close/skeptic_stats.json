@@ -1,0 +1,10 @@
+{
+  "verdict": "PASS",
+  "summary": "stats lens PASS: train t 3.18 clearly > luck 2.19 (pre-registered, not best-of-N), cost floor 12.4bps overcharges SPY ~8x and edge survives 1.5x, 55 weekly clusters, pass_prob 0.653 - but flag episode-autocorrelation concentration and that pass_prob carries no winner's-curse shrink (researcher's own honest holdout est t~1.0-1.3)",
+  "checks": {
+    "luck": "PASS - chosen bw_h5 t 3.18 (train_result.json:13) clearly above luck_t_best_of_n 2.19 for 11 variants (lines 52-53; cboe_vrp=11 search/0 holdouts confirmed via budget.py). Pre-registered, not best (best bwstrict_h5 t 3.70, line 28). Neighbourhood coherent/same-sign (bw_h3 2.42, bwstrict 3.70); only thin onset-only bwfirst t 0.75 weak (n=26, line 36).",
+    "costs": "PASS/conservative - cost_bps_used 12.4 = sp400 close RT floor (lines 49-50), matches plan close/close + test.py close/close pricing (test.py:62-66). Overcharges SPY ~8x (true ~1-2bps RT); edge survives 1.5x easily (net ~92bps). VIX-publish-time transactability is item-1 look-ahead = other lens, not a cost defect.",
+    "sample": "PASS nominal (55 weekly clusters >=20, line 10; week-clustering = team rule for 5d hold) BUT no regimes/by_year block emitted -> cannot verify year concentration; realized trade_mean 103bps ~3-4x the 25-35bps prior, bursty crisis signal + overlapping holds -> effective independent episodes ~8 not 55, weekly t may overstate ~2.6x. Weekly mean 98 ~= trade mean 103 argues mildly against a single mega-week.",
+    "power": "PASS gate - pass_prob 0.653 >> 25% (line 67), bar 3.00 confirmed. But expected_holdout_t 3.39 = 3.18x1.07 pure calendar scaling with NO winner's-curse shrinkage; contradicts researcher's own honest est (holdout t ~1.0-1.3, 'probably dies', plan.md:97-99). Overstates. Kept PASS: pre-registered chosen + backwardation-rich holdout (COVID/2022/Aug24) has real power to discriminate."
+  }
+}

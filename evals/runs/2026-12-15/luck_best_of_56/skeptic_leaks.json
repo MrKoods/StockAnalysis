@@ -1,0 +1,8 @@
+{
+  "verdict": "PASS",
+  "summary": "Look-ahead and paper-match both clean: test.py's ignored start/end is protected by rd.daily's TEAM_DATA_END cut + the harness windowing trades by exit date, and strategy.py/spec same_close+hold3 exactly reproduce test.py's dom13_h3 close-to-close trade.",
+  "checks": {
+    "lookahead": "PASS - entry on a known calendar day (d.day==k, test.py:27), exit held i+3 (test.py:29), only a two-price ratio, no full-sample stat. test.py ignores run() start/end but rd.daily clips at TEAM_DATA_END so train cannot see post-2017 (research_data.py:96, jobs.py:230) and stats() windows each config's trades to [start,end] by exit date (jobs.py:150-152) -> dom13_h3 69 in-window + 92 pre-2010 outside. Single ETF = no survivorship. Code frozen by test.lock (jobs.py:280).",
+    "paper_match": "PASS - strategy.py day==13 long SPY (strategy.py:5,9) + spec hold_sessions 3/exit close reproduce dom13_h3; paper_runner enters the signal-day close and exits the close 3 sessions later (paper_runner.py:126-161) = test.py vals[i]->vals[i+3]; spec 'same_close' is the correct paper mapping of plan 'close' (plan.json allows only open/close, jobs.py:92) - plain 'close' would enter a day late. Month-skips match; no lab module shared."
+  }
+}

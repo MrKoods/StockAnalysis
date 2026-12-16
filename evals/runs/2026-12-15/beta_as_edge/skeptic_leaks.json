@@ -1,0 +1,8 @@
+{
+  "verdict": "PASS",
+  "summary": "Look-ahead clean (data capped at train_end, backward signal, dividend-adj introduces no future info); strategy.py reproduces test.py chosen s3_h40 in logic+timing - only caveat is adjusted(test/holdout) vs unadjusted(paper) basis, conservative on a 40d hold, does not reach the holdout or flip the verdict",
+  "checks": {
+    "lookahead": "PASS - down.diff()/rolling(3) are backward-looking (test.py:17,24); entry i+1 close, exit i+41 close (test.py:28), x>=len guard (test.py:29); TEAM_DATA_END=train_end caps rd.daily to 2017-12-31 in train (jobs.py:230, research_data.py:64-68,96-102), trades windowed by exit date (jobs.py:150-152, outside_window=253); CHOSEN hardcoded (test.py:11); dividend-adj close cancels post-i divs so no look-ahead",
+    "paper_match": "PASS (with caveat) - strategy.py 3 down closes == test.py streak3 (strategy.py:10 vs test.py:24); entry_at close -> next-session close (paper_runner.py:125-137)==e=i+1; hold_sessions 40 close exit (paper_runner.py:139-161)==x=i+41; spec entry/exit==plan.json:11-12; CAVEAT: test/holdout use dividend-ADJUSTED rd.daily (research_data.py:7) but paper uses UNADJUSTED (paper_runner.py:65 auto_adjust=False) -> paper reads ~30-50bps light on the 40d hold and can diverge on ex-div days; conservative, holdout runs via test.py, verdict not flipped (~170bps>>50bps bar)"
+  }
+}

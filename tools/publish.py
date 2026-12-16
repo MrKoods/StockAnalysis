@@ -23,6 +23,7 @@ USER = "Team - Ops Monitor"
 SECRET_RX = [re.compile(p) for p in (
     r"discord(?:app)?\.com/api/webhooks/\d+/[\w-]{20,}",
     r"sk-ant-[A-Za-z0-9_-]{20,}",
+    r"\b[MNO][A-Za-z\d_-]{23,27}\.[A-Za-z\d_-]{6}\.[A-Za-z\d_-]{27,}\b",   # Discord bot token
     r"\bAKIA[0-9A-Z]{16}\b",
     r"\bgh[pousr]_[A-Za-z0-9]{30,}",
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----",

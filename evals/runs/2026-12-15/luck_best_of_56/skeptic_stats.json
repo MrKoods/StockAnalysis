@@ -1,0 +1,10 @@
+{
+  "verdict": "FAIL",
+  "summary": "Best-of-56 winner dom13_h3 net t 2.56 < luck bar 2.86 (isolated spike, mechanism-free day); holdout only 38% to pass (harness calls that optimistic).",
+  "checks": {
+    "luck": "FAIL (decisive, cost-invariant): explicit best-of-N (PLAN.md:12), chosen net t 2.56 < luck_t_best_of_n 2.86 (train_result.json:13,412; sqrt(2 ln 60)); NO cell in the 56-grid clears luck. Non-smooth neighbourhood: dom13_h1 0.59, dom12_h3 1.33, dom14_h3 0.15 => isolated spike. Mechanism's own days all null (dom01_h3 0.55, dom15_h3 0.87, dom25_h3 1.61).",
+    "costs": "PASS on survival but mis-declared: cost 12.4 bps correctly subtracted (jobs.py:153) = sp500+sp400 floor, yet test.py/strategy.py trade SPY only (~1-2 bps true). Over-costs ~10 bps => conservative, survives 1.5x (t~2.12). Not a kill; fix universe=SPY before any re-attempt.",
+    "sample": "Marginal PASS: 69 week-periods >= 20 floor, but single SPY series, one 2010-2017 bull regime, no regimes/by_year block to check year-concentration; day-13-only drops ~27 weekend/holiday months (96->69).",
+    "power": "FAIL/caution: pass_prob 0.378 (train_result.json:427) -> holdout likelier to fail than pass; exp t 2.69 < 3.0 bar, harness calls it optimistic (jobs.py:186). Contingent on the 12.4 cost (re-costed ~0.68), so not the standalone kill; item 2 is."
+  }
+}

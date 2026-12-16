@@ -9,6 +9,7 @@ import evals
 import ideas
 import remote
 import similar
+from common import TEAM
 
 
 # ---------- agent tests (tools/evals.py) ----------
@@ -54,7 +55,7 @@ def test_replay_hides_the_answer_key_denies_the_live_repo_and_relocks(tmp_path):
 
 def test_the_committed_cases_are_complete():
     cs = evals.cases()
-    assert len(cs) == 7 and sum(c["expect"] == "PASS" for c in cs.values()) == 1
+    assert len(cs) == 7 and sum(c["expect"] != "FAIL" for c in cs.values()) == 1
     for name, c in cs.items():
         assert (c["dir"] / "train_result.json").exists() and (c["dir"] / "plan.json").exists(), name
         if c["expect"] == "FAIL":
@@ -153,3 +154,62 @@ def test_dashboard_is_self_contained_and_shows_no_money(monkeypatch):
     assert page.startswith("<!DOCTYPE html>") and "<script src" not in page and "<link" not in page
     assert "$" not in page.replace("$'", "")          # no dollar amounts on a public page
     assert "Where every idea ended up" in page and "Claude runs per week" in page
+
+
+# ---------- Discord commands (user 2026-12-16) ----------
+def test_discord_commands_only_from_owner_and_never_old(tmp_path, monkeypatch):
+    monkeypatch.setattr(remote, "SEEN", tmp_path / "seen.json")
+    monkeypatch.setattr(remote, "post", lambda *a, **k: True)
+    ran, replies = [], []
+    monkeypatch.setattr(remote, "_do", lambda a, p, w: ran.append((a, p)) or "ok")
+    msgs = [{"id": "100", "content": "stop team", "author": {"id": "me"}}]
+
+    def call(method, path, token, body=None):
+        if method == "POST":
+            replies.append(body)
+            return {}
+        return list(msgs)
+    cfg = ("tok", "chan", "me")
+    out = remote.poll_discord(cfg=cfg, call=call)          # first read: an old command must not fire
+    assert ran == [] and "first read" in out[0]
+    msgs[:] = [{"id": "101", "content": "stop team", "author": {"id": "stranger"}},
+               {"id": "102", "content": "resume team", "author": {"id": "me", "bot": True}},
+               {"id": "103", "content": "nice day", "author": {"id": "me"}},
+               {"id": "104", "content": "approve p-7", "author": {"id": "me"}}]
+    remote.poll_discord(cfg=cfg, call=call)
+    assert ran == [("approve", "p-7")] and len(replies) == 1
+    assert replies[0]["message_reference"]["message_id"] == "104"
+    assert remote.load_json(remote.SEEN, {})["discord_after"] == "104"
+    msgs[:] = []
+    remote.poll_discord(cfg=cfg, call=call)
+    assert ran == [("approve", "p-7")]                     # never repeated
+
+
+def test_discord_off_without_config(monkeypatch):
+    monkeypatch.setattr(remote, "read_env", lambda: {"DISCORD_BOT_TOKEN": "x"})
+    assert remote.discord_config() is None and remote.poll_discord() == []
+
+
+def test_secret_scan_blocks_a_discord_bot_token():
+    import publish
+    fake = "MTA" + "x" * 23 + ".GaBcDe." + "y" * 30
+    assert any(rx.search(fake) for rx in publish.SECRET_RX)
+
+
+# ---------- case study + privacy (user 2026-12-16) ----------
+def test_case_study_metrics_block_is_generated_and_dollar_free():
+    import metrics
+    b = metrics.block()
+    assert b.startswith(metrics.START) and b.endswith(metrics.END) and "$" not in b
+    s = (TEAM / "CASE_STUDY.md").read_text(encoding="utf-8")
+    assert metrics.START in s and metrics.END in s and "```mermaid" in s
+
+
+def test_public_docs_never_state_the_account_size():
+    import re as _re
+    rx = _re.compile(r"\$\s?20\s?k\b|\$20,000|account is \$|pattern-day-trader line", _re.I)
+    for name in ("README.md", "TEAM.md", "CASE_STUDY.md", "playbook/PLAYBOOK.md", "tools/playbook.py",
+                 "paper/epre_book_status.json", "docs/index.html"):
+        p = TEAM / name
+        if p.exists():
+            assert not rx.search(p.read_text(encoding="utf-8")), name

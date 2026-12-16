@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "summary": "bw_h5 is pre-team MAC ts1.00 (graveyard 'VIX timing' fail); same signal t0.24 de-drifted over 2000-17, edge is a 2014-19 bull-regime artifact; not a declared re-test.",
+  "checks": {
+    "baseline": "FAIL on beta/regime (survivorship CLEAN: SPY-only ETF, pit_filter N/A, PLAN.md:103). Long-only raw SPY edge +92.6bps t3.22 on 2014-19 (train_result.json:12) is bull-regime buy-the-dip: identical MAC ts1.00/h5 de-drifts to +10.87bps t0.24 over 2000-17 (events_search.csv:4157). No regimes/by_year split in train_result to rule beta out.",
+    "graveyard": "FAIL - bw_h5 == pre-team MAC ts1.00/h5: VIX>VIX3M long SPY hold5 close/close (events.py:398,406,416,460). In graveyard as 'VIX timing' FAIL (graveyard.md:10). Only diff = vix-ts enters t+1 (leak-free) vs MAC signal-day close c[d] (events.py:409); 4/5 days overlap. Not a declared day-0 re-test; card (ideas:80-86) never mentions MAC.",
+    "family": "PASS (narrow): cboe_vrp label honest within team (same CBOE-VRP-on-SPY as vrp-spy-long, not escaping to a fresh holdout); raw/no-hedge correct for SPY, rd.hedge_ticker N/A, spec real_bps matches. CAVEAT: luck bar counts 11 variants (luck_t 2.19) but ignores ~32 pre-team MAC VIX-timing configs (events.py:460) searching the same space - effective family far more searched."
+  }
+}

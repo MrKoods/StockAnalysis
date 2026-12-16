@@ -636,10 +636,16 @@ def retire_on1(status: dict, dry_run: bool = False) -> bool:
 
 
 def _epre_book() -> dict:
-    """EPRE as the user's $20k hedged book (tools/epre_book.py, user 2026-12-09) - saved for the Friday scorecard."""
+    """EPRE as the user's hedged book (tools/epre_book.py, user 2026-12-09) - saved for the Friday scorecard.
+    Percent only: the account size never goes in the public repo (user 2026-12-16); dollars go to Discord on Fridays."""
     import epre_book
     out = epre_book.run(write=True)
-    return {k: {x: (out[k] or {}).get(x) for x in ("trades", "pnl_usd", "day_t", "spy_hold_usd", "margin_ok")}
+    if now_pt().weekday() == 4:
+        lines = epre_book.private_lines(out)
+        if lines:
+            post("ops", "💵 **EPRE in dollars at your account size** (Discord only, never in the repo)\n"
+                 + "\n".join(lines), "Team - Ops Monitor")
+    return {k: {x: (out[k] or {}).get(x) for x in ("trades", "pnl_pct", "day_t", "spy_hold_pct", "margin_ok")}
             for k in ("epre", "epre_ml")}
 
 
@@ -649,7 +655,7 @@ def write_scorecard(today: date, f: ops_monitor.Findings) -> None:
     lines = [f"# Scorecard {today} - written by the dispatcher (script, no Claude)", "",
              "## Live tests (snapshot.py)"] + (daily_report.live_tests(f.snapshot) or ["- no snapshot"]) + [
              "", "## Real Webull prices"] + (daily_report.real_prices(today) or ["- none"]) + [
-             "", "## EPRE as the user's $20k account (tools/epre_book.py - execution plan, not a verdict)"] + (
+             "", "## EPRE as the user's account, in percent (tools/epre_book.py - execution plan, not a verdict)"] + (
              _book_lines() or ["- not computed yet"])
     outlook = f.snapshot.split("Outlook", 1)
     if len(outlook) == 2:
@@ -763,7 +769,7 @@ def main(argv: list[str]) -> int:
     # 1a. ON1 re-priced at the Quote Clerk's real bid/ask (tools/quotes.py) - read by the Scorekeeper/Director.
     if not a.dry_run:
         for name, job in (("on1 real-price", quotes.on1), ("epre real-price", quotes.epre),
-                          ("epre $20k book", _epre_book), ("scan operator", scan_ops.run)):
+                          ("epre book", _epre_book), ("scan operator", scan_ops.run)):
             try:
                 out = job()
                 log(f"{name}: {out}", "dispatch")
@@ -871,7 +877,9 @@ def _dashboard_and_evals(today: date, dry_run: bool) -> None:
         return
     try:
         import dashboard
+        import metrics
         dashboard.write()
+        metrics.write(today)                         # CASE_STUDY.md's generated numbers (user 2026-12-16)
         commit(f"team-runner: dashboard {today}")
     except Exception as e:  # noqa: BLE001
         log(f"dashboard failed: {e!r}", "dispatch")

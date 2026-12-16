@@ -1,0 +1,8 @@
+{
+  "verdict": "FAIL",
+  "summary": "test.py prices SPY open/open (test.py:34, close=spy['open']) but plan/spec/strategy all trade close/close - train t 2.76 is on the wrong price series; look-ahead itself is clean.",
+  "checks": {
+    "lookahead": "PASS. Signal bw=VIX_t>VIX3M_t from CBOE closes known 16:15 ET day i (cboe() safe for D+1, research_data.py:350-353), consumed at entry e=i+1 (test.py:62). bw_prev5 uses shift(1) = strictly past (test.py:46); vixhigh rolling(252).median trailing (test.py:48); VIX/VIX3M reindex+ffill past-only (test.py:37-38). Entry/exit at i+1 / i+1+hold are after signal day i, so the open column does not add look-ahead.",
+    "paper_match": "FAIL. test.py:34 assigns `close = spy['open']` (rd.daily cols are open/high/low/close/volume, research_data.py:189), and _trades prices entry+exit off it (test.py:60-66), so chosen bw_h5 t 2.76 / mean 87.07 (train_result.json:8-14) is OPEN-to-OPEN. But plan.json:5, spec.json:1, strategy.py:5-7 and PLAN.md:42-43,78-79 all specify CLOSE/CLOSE. Signal, hold=5, and spec-vs-plan entry_at/exit_at all match; only the priced column differs, but that makes the validated rule != the paper rule. Fix test.py:34 to spy['close'] and re-run train; holdout untouched."
+  }
+}

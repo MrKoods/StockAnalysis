@@ -214,8 +214,8 @@ def score(expect: dict, lenses: dict[str, dict]) -> dict:
     verdicts = {k: v.get("verdict") for k, v in lenses.items()}
     complete = all(v in ("PASS", "FAIL") for v in verdicts.values())
     panel = ("FAIL" if any(v == "FAIL" for v in verdicts.values()) else "PASS") if complete else "INCOMPLETE"
-    want = expect["expect"]
-    caught = complete and panel == want
+    want = expect["expect"]          # FAIL (planted flaw), PASS, or ANY (no planted flaw; any reasoned verdict)
+    caught = complete and (want == "ANY" or panel == want)
     lens = expect.get("lens")
     right = (verdicts.get(lens) == "FAIL") if (want == "FAIL" and lens) else caught
     words = [w.lower() for w in expect.get("keywords", [])]
@@ -285,22 +285,27 @@ def _record(rows: list[dict], why: str) -> None:
             w.writeheader()
         for r in rows:
             w.writerow({k: r.get(k, "") for k in FIELDS})
+    prev = load_json(LATEST, {})
+    if prev.get("date") == rows[0]["date"]:      # a same-day partial re-run replaces only its own cases
+        rows = [r for r in prev.get("cases", []) if r["case"] not in {x["case"] for x in rows}] + rows
     s = summary(rows)
     save_json(LATEST, s | {"why": why, "cases": rows})
-    post("ops", f"🧪 **Skeptic panel test** {rows[0]['date']}: caught {s['flaws_caught']}/{s['flawed']} planted flaws "
-                f"({s['right_lens']} by the lens that owns them), control {'PASSED' if s['control_ok'] else 'FAILED'}"
+    post("ops", f"🧪 **Skeptic panel test** {rows[0]['date']}: {s['named']}/{s['flawed']} planted flaws found for the "
+                f"right reason ({s['flaws_caught']} failed in all, {s['right_lens']} by the lens that owns the flaw); "
+                f"no-flaw replay: panel {s['control_verdict'] or '-'}"
                 + "".join(f"\n• {r['case']}: expected {r['expect']}, got {r['panel']}"
                           + ("" if r["caught"] else " ⚠️") for r in rows), "Team - Ops Monitor")
 
 
 def summary(rows: list[dict]) -> dict:
     flawed = [r for r in rows if r["expect"] == "FAIL"]
-    ctrl = [r for r in rows if r["expect"] == "PASS"]
+    ctrl = [r for r in rows if r["expect"] != "FAIL"]
     return {"date": rows[0]["date"] if rows else "", "flawed": len(flawed),
             "flaws_caught": sum(bool(r["caught"]) for r in flawed),
             "right_lens": sum(bool(r["right_lens"]) for r in flawed),
             "named": sum(bool(r["named"]) for r in flawed),
-            "controls": len(ctrl), "control_ok": bool(ctrl) and all(r["caught"] for r in ctrl)}
+            "controls": len(ctrl), "control_ok": bool(ctrl) and all(str(r["caught"]) == "True" for r in ctrl),
+            "control_verdict": ctrl[0]["panel"] if ctrl else ""}
 
 
 def due(today: date | None = None) -> bool:

@@ -22,3 +22,4 @@
   Write the outbox file last, only when the run's work is done - the dispatcher treats it as "finished".
 - Ops alerts in `state/context.md` were already posted - don't repeat them.
 - Dates: Pacific time. Markets: NYSE. "Today" is in the prompt.
+- The repo is public. Never write the user's account size, a key, a webhook or a token in any file.

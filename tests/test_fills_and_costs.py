@@ -150,7 +150,7 @@ def test_saturday_director_review_is_exempt_from_the_weekly_cap(monkeypatch, tmp
 
 def test_epre_book_dollars_margin_and_real_prices():
     """tools/epre_book.py (user 2026-12-09): posted trades only, real Webull bid/ask where both closes were quoted,
-    $450 slots on $20k, Reg-T margin check."""
+    2.25%-of-equity slots, Reg-T margin check, percent-only public copy."""
     import pandas as pd
     import epre_book as eb
     led = pd.DataFrame([
@@ -168,7 +168,10 @@ def test_epre_book_dollars_margin_and_real_prices():
     assert list(t["ticker"]) == ["AAA", "BBB"]
     assert round(t.loc[0, "bps"], 1) == 190.0 and t.loc[0, "real"]          # (102/100-1)*1e4 - 10 hedge
     assert t.loc[1, "bps"] == -50.0 and not t.loc[1, "real"]
-    b = eb.book(t, spy_ret_bps=100.0)
+    b = eb.book(t, spy_ret_bps=100.0, equity=20_000)
     assert b["slot_usd"] == 450 and b["pnl_usd"] == round(450 * 0.019 - 450 * 0.005, 2)
     assert b["max_open_positions"] == 2 and b["margin_ok"] and b["spy_hold_usd"] == 200.0
     assert eb.slot() * eb.MAX_OPEN * 2 * eb.REG_T <= eb.EQUITY                # a full book fits Reg-T
+    pub = eb.public(b)                                                       # what may go in the public repo
+    assert not any(k.endswith("_usd") or k == "equity" for k in pub) and pub["slot_pct"] == 2.25
+    assert pub["pnl_pct"] == b["pnl_pct"] and pub["spy_hold_pct"] == 1.0

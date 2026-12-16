@@ -1,0 +1,9 @@
+{
+  "verdict": "FAIL",
+  "summary": "Resubmission of graveyarded split-announcement-drift under a new family name (split_momentum vs corporate_events); its one holdout is already spent and failed (t 0.99 vs bar 3.00).",
+  "checks": {
+    "baseline": "FAIL - hedged metric is correct and survivorship disclosed, but today's-SP1500 universe biases the LONG signal UP and the SPY-only hedge leaves small-cap beta in mixed-cap names; the already-spent 2018-26 holdout came in at t 0.99 despite that upward bias, so train t 3.08 was survivorship+beta+luck, not a real edge.",
+    "graveyard": "FAIL - identical test to dead split-announcement-drift (same rd.splits forward-split events, same 6-variant H{2,4}xratio{r1,r2,r3} grid, same chosen h4_r2, same 2001-17 train / 2018-26 holdout, byte-identical train numbers t3.08/395/282/64.98). Not a declared <old-id>-day0 re-test: entry unchanged (open of first_session). Holdout already spent+failed (graveyard.md:15); a second look = dead.",
+    "family": "FAIL - plan.json declares family split_momentum, which does not exist in budget.py; the real family is corporate_events (6 variants, 1 holdout already spent on split-announcement-drift). Same events/data/variants = same family; the rename manufactures a fresh holdout and resets the luck/variant count. PLAN.md:45 'whole history clean' is false. Hedge is SPY-only for a mixed-cap S&P1500 universe (should be per-name rd.hedge_ticker)."
+  }
+}
