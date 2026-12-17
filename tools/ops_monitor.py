@@ -206,10 +206,26 @@ def check_calendar(f: Findings, today=None) -> None:
         f.notes.append(msg)
 
 
+def last_ok_claude_run(runs: dict) -> str:
+    """Latest date any Claude run finished OK - a role (role_runs.json) or the daily quote clerk / evals
+    (usage.csv). A logged-out role that is not re-run for days must not keep alarming once login works again
+    (2026-12-12 Director logged_out alarmed 12-14..12-17 although Scouts and quote clerks ran fine)."""
+    dates = [str(r.get("date", "")) for r in runs.values() if r.get("status") == "ok"]
+    usage = STATE / "usage.csv"
+    if usage.exists():
+        dates += [line.split(",", 1)[0] for line in usage.read_text(encoding="utf-8").splitlines()[1:]
+                  if line.endswith(",ok")]
+    return max(dates, default="")
+
+
 def check_team(f: Findings) -> None:
     runs = load_json(STATE / "role_runs.json", {})
+    last_ok = last_ok_claude_run(runs)
     for role, r in runs.items():
-        if r.get("status") == "logged_out":
+        if r.get("status") == "logged_out" and last_ok > str(r.get("date", "")):
+            f.notes.append(f"{role} was logged out on {r.get('date')}; Claude runs OK since ({last_ok}) - "
+                           f"login restored, {role} runs again when it next has work")
+        elif r.get("status") == "logged_out":
             f.alerts.append(f"Claude is LOGGED OUT ({role} run {r.get('date')}). Open Claude Code and log in.")
         elif r.get("status") == "failed" and r.get("date") == f"{now_pt():%Y-%m-%d}":
             f.alerts.append(f"team role {role} failed today: {r.get('note', '')[:150]}")
