@@ -1,5 +1,20 @@
 # Scout notes (max ~150 lines)
 
+## Last run: 2026-12-17 (PANEL lane: etf / priority #1)
+- 0 waiting, target 5. Added 0 — ETF testable-now space stays closed. Re-checked fresh catalog + dropped_ideas
+  + graveyard: nothing new touches this lane (acquirer drops are 8-K).
+- Weighed + rejected leveraged-ETF daily-rebalance reversal: can't trade the levered ETF (not in daily(); only
+  SPY/QQQ/IWM/IJR/IJH/MDY/DIA/TLT/GLD), and the close-to-close SPY residual is a short-term price-history reversal
+  (stop list) with no defensible 3x-cost gross. Not worth a slot.
+- Live ETF lever unchanged = ETF overnight premium, forward-collecting (~20d), the Director's call
+  (paper/etf_fill_status.json), not a registrable card (7.2 bps stock cost floor + missing ETF cost row).
+
+## Last run: 2026-12-17 (PANEL lane: vol / priority #3)
+- 0 waiting, target 5. Added 0 — correct. No state change vs 12-14: cboe_vrp all periods exhausted,
+  vix-ts-regime-long on probation, option rules forward-record only. dropped_ideas has nothing new for vol.
+- Forward option rule (pre-registered 12-10, see Needs data) nears its ~20-chain-day mark (~late Dec) — still
+  the Director's build-request lever (option paper engine), not a registrable Scout card.
+
 ## Last run: 2026-12-14 (PANEL lane: vol / priority #3)
 - Scouting (0 ideas waiting, target 5). Added 0 — correct for this lane.
 - cboe_vrp confirmed EXHAUSTED in catalog: search 2000-13, search 2014-19, holdout 2020-26 FAIL. No clean window
@@ -15,6 +30,13 @@
 - Scouting (0 waiting, target 5). Added 0 — etf testable-now space stays closed (see 12-10 summary + decision point
   below). Checked dropped_ideas: nothing new touches this lane. One live lever = ETF overnight premium,
   forward-collecting (~20d now), the Director's ~20d decision, not a registrable card (7.2 bps floor + ETF cost row).
+
+## Last run: 2026-12-17 (PANEL lane: longhold / priority #2)
+- Scouting (0 waiting, target 5). Added 0 — no change since 12-14. dropped_ideas unchanged; no new catalog
+  window. 4th longhold 0-run: #2 on free data stays tapped (price-history stop-list, sub-3x premia, or
+  ~1-cluster/yr rebalance factors that can't power a holdout / paper test). Ways forward are NOT cards: paid
+  data (delisted prices for merger-arb; index membership) or a funded 8-K-text classifier with gross measured
+  on-screen BEFORE registering (Director build request). Already flagged structurally to Director/Strategist 12-14.
 
 ## Last run: 2026-12-14 (PANEL lane: longhold / priority #2)
 - Scouting (0 waiting, target 5). Added 0 — no #2 card clears the 3x gross hurdle honestly on free data.
