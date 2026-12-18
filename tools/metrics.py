@@ -46,7 +46,6 @@ def tests_count() -> int:
 
 
 def block(today: date | None = None) -> str:
-    import autonomy
     import dashboard as d
     today = today or now_pt().date()
     first = _git("log", "--reverse", "--format=%ad", "--date=short", "HEAD", "--").splitlines()[:1]
@@ -54,11 +53,9 @@ def block(today: date | None = None) -> str:
     commits = _git("rev-list", "--count", "HEAD", "--") or "?"
     stages = dict(d.ideas_by_stage())
     filed = sum(stages.values())
-    try:
-        cur, best = autonomy.streak(today)
-    except Exception:  # noqa: BLE001
-        cur, best = 0, 0
-    ev = load_json(TEAM / "evals" / "latest.json", {})
+    h = d.run_health(today)
+    alert_days, _sessions = d.step_ins(today)
+    ev =load_json(TEAM / "evals" / "latest.json", {})
     roles = [r for r in load_json(TEAM / "team" / "roles.json", {}).get("roles", {}) if r != "scorekeeper"]
     rows = [
         ("Running since", f"{start} ({(today - start).days} days, {commits} commits)"),
@@ -68,7 +65,9 @@ def block(today: date | None = None) -> str:
                                      f"{stages.get('Dropped before testing', 0)} dropped before testing, "
                                      f"{stages.get('Paper test', 0)} in paper test, {stages.get('Passed', 0)} passed"),
         ("Strategy variants tested", f"{d.variants_tested():,} (all counted toward the luck bar)"),
-        ("Days in a row with no human fix", f"{cur} now, best {best}"),
+        (f"Agent runs finished OK (last {d.HEALTH_DAYS} days)",
+         "-" if h["pct"] is None else f"{h['pct']:.0f}% ({h['ok']} of {h['judged']})"),
+        (f"Days it raised a 'needs you' alert (last {d.HEALTH_DAYS} days)", str(alert_days)),
         ("Agent test (planted flaws)", (f"{ev.get('named', 0)} of {ev.get('flawed', 0)} found for the right reason, "
                                         f"{ev.get('flaws_caught', 0)} failed in all ({ev.get('date', '')})")
          if ev.get("flawed") else "not run yet"),

@@ -3,7 +3,7 @@
 An automated research team that monitors the live paper tests, looks for new short-horizon strategies, tests
 them under pre-registered rules, and runs promising ones as paper tests. **It never places orders.**
 Charter, roles and hard limits: [TEAM.md](TEAM.md). **Overview for visitors: [CASE_STUDY.md](CASE_STUDY.md)**
-(what it does, architecture diagram, live metrics).
+(what it does, architecture diagram, live metrics) and the **[live dashboard](https://mrkoods.github.io/StockAnalysis/)**.
 
 ## How it runs
 One scheduled task, `StockAnalysis_Team_Dispatch` (Mon-Sat, shortly after the US close), runs `python tools/dispatch.py`:
@@ -27,8 +27,9 @@ One scheduled task, `StockAnalysis_Team_Dispatch` (Mon-Sat, shortly after the US
 
 
 ## Usage controls
-- Roles launch only on triggers (Scorekeeper: failure to diagnose / checkpoint / Friday scorecard).
-- `weekly_claude_run_cap` in `team/roles.json` (25 since 2026-11-03, about $35-45/week API-equivalent) - past it, roles are skipped and #agent-ops is told.
+- Roles launch only on triggers (see "When each role runs" below).
+- `weekly_claude_run_cap` in `team/roles.json` (40 since 2026-12-09) - past it, roles are skipped and #agent-ops
+  is told. The Auditor and the Saturday reviews are exempt so a busy week can't crowd them out.
 - Cheap models for routine roles; Opus only for Researcher/Skeptic/Director/Auditor. Backtests run as plain Python.
 - `state/usage.csv`: every Claude run - turns, minutes, API-equivalent cost.
 
@@ -44,7 +45,7 @@ Missing keys fall back to `DISCORD_AGENT_WEBHOOK_URL` (never the general scan ch
 ## Controls
 - **Pause everything**: create an empty file `STOP` in this folder (paper exits still evaluate; no new signals,
   no Claude roles). Delete it to resume.
-- **Run by hand**: `python tools/dispatch.py --dry-run` (prints, sends nothing) | `--force scorekeeper` |
+- **Run by hand**: `python tools/dispatch.py --dry-run` (prints, sends nothing) | `--force <role>` |
   `--no-claude`.
 - **Gate**: `python tools/gate.py list | check <id>`. **Budget**: `python tools/budget.py`.
 - **Turn a role on/off**: `enabled` in `team/roles.json`.
@@ -54,8 +55,10 @@ Missing keys fall back to `DISCORD_AGENT_WEBHOOK_URL` (never the general scan ch
   `reject <patch-id> <why>`, `stop team` or `resume team` - the daily report's patch line has one-tap links. The
   Scan Operator acts within ~10 minutes, comments the result and closes the issue. Only issues opened by the repo
   owner's account are obeyed; everyone else's are ignored.
-- **Dashboard** (`tools/dashboard.py` -> `docs/index.html`, rebuilt every dispatch): self-running streak, Claude
-  runs per week, where every idea ended up, live paper tests with regime warnings, the agent-test score.
+- **Dashboard** (`tools/dashboard.py` -> `docs/index.html`, rebuilt and pushed every dispatch, served by GitHub
+  Pages at https://mrkoods.github.io/StockAnalysis/): run success rate, cost, architecture, incident log
+  (`registry/incidents.csv` - add a line when a new class of failure is fixed), self-repairs, agent-test scores,
+  where every idea ended up, live paper tests.
 
 ## Permission files - note
 `Edit(...)` rules govern the Write tool too; `Write(...)` allow rules alone are ignored (verified 2026-10-27).
@@ -64,8 +67,8 @@ Every role denies all Webull order/revoke/post tools; unlisted tools are refused
 ## When each role runs
 | Role | Trigger |
 |---|---|
-| Scorekeeper | a task failure to diagnose, a frozen checkpoint reached, Friday scorecard |
-| Scout | Mon-Fri, until 10 ideas are waiting |
+| Scorekeeper | retired 2026-11-13 (`enabled: false`); scripts and the daily report took over its checks |
+| Scout | Mon and Thu, until 10 ideas are waiting |
 | Director | Saturday review; any weekday the pipeline has room (< 2 ideas in research) and ideas wait; any paper verdict or holdout pass |
 | Researcher | an idea was queued (or its script needs fixing) - same dispatch as the Director, up to 2 ideas a day |
 | Skeptic | a train result is waiting for review - same dispatch, up to 2 a day |

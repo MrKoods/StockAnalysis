@@ -150,10 +150,35 @@ def test_approve_refuses_a_patch_that_is_not_waiting(monkeypatch):
 
 # ---------- dashboard ----------
 def test_dashboard_is_self_contained_and_shows_no_money(monkeypatch):
+    import re as _re
     page = dashboard.build()
     assert page.startswith("<!DOCTYPE html>") and "<script src" not in page and "<link" not in page
-    assert "$" not in page.replace("$'", "")          # no dollar amounts on a public page
-    assert "Where every idea ended up" in page and "Claude runs per week" in page
+    # The only money on the public page is the Claude API-equivalent cost, inside <!--cost--> markers (2026-12-17);
+    # no account, P&L or position dollars anywhere else.
+    blocks = _re.findall(r"<!--cost-->(.*?)<!--/cost-->", page, _re.S)
+    assert blocks and all("API-equivalent" in b or "Claude" in b or "per idea" in b for b in blocks)
+    assert "$" not in _re.sub(r"<!--cost-->.*?<!--/cost-->", "", page, flags=_re.S)
+    for heading in ("Where every idea ended up", "Claude runs per week", "How it is built", "Incident log",
+                    "Guardrails", "Glossary", "CASE_STUDY.md"):
+        assert heading in page, heading
+
+
+def test_dashboard_numbers_come_from_the_records(tmp_path, monkeypatch):
+    from datetime import date
+    monkeypatch.setattr(dashboard, "STATE", tmp_path)
+    (tmp_path / "usage.csv").write_text(
+        "date,role,model,turns,minutes,cost_equiv_usd,status\n"
+        "2026-12-14,scout-vol,opus,13,2.0,1.50,ok\n"
+        "2026-12-14,scout,panel,,2.0,,ok\n"                     # panel summary: not a run of its own
+        "2026-12-15,quote_clerk,haiku,3,0.2,0.10,market_closed\n"     # did its job on a holiday
+        "2026-12-15,director,opus,1,0.0,0,logged_out\n"
+        "2026-12-16,researcher,opus,40,10,4.00,limited\n", encoding="utf-8")
+    h = dashboard.run_health(date(2026, 12, 17))
+    assert h["runs"] == 4 and h["ok"] == 2 and h["judged"] == 3          # a plan-limit hold isn't a failure
+    assert round(h["cost"], 2) == 5.60
+    wk = dashboard.runs_per_week(date(2026, 12, 17))[-1]
+    assert wk[1] == 2 and round(wk[3], 2) == 5.50                         # no quote clerk, no refused-at-once run
+    assert dashboard.incidents() and all(r["what_broke"] and r["now"] for r in dashboard.incidents())
 
 
 # ---------- Discord commands (user 2026-12-16) ----------
