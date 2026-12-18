@@ -1,27 +1,38 @@
 {
   "metric": "real_bps",
-  "trades": 0,
-  "days": 0,
-  "mean_bps": 0.0,
+  "trades": 1,
+  "days": 1,
+  "mean_bps": 291.99,
   "t": 0.0,
-  "open": 1,
+  "open": 0,
   "void": 0,
   "verdict": "COLLECTING",
+  "real_legs_pct": 100.0,
   "cluster": "week",
-  "periods": 0,
+  "periods": 1,
   "new_signals": 0,
-  "asof": "2026-12-17",
+  "asof": "2026-12-18",
   "traded_today": true,
   "pass_t": 2.0,
   "regime_now": {
-    "vol": "stressed",
+    "vol": "normal",
     "trend": NaN,
-    "asof": "2026-12-15"
+    "asof": "2026-12-16"
   },
   "regimes": {
-    "vol": {},
-    "trend": {},
-    "weak": []
+    "weak": [],
+    "vol": {
+      "stressed": [
+        1,
+        291.99
+      ]
+    },
+    "trend": {
+      "down": [
+        1,
+        291.99
+      ]
+    }
   },
   "tier": "probation",
   "review_by": "2027-06-09"

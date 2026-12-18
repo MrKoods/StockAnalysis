@@ -1,2 +1,2 @@
 strategy,signal_date,ticker,side,status,entry_date,entry_px,exit_date,exit_px,exit_reason,gross_bps,net_bps,spy_bps,hedged_bps,real_entry_px,real_exit_px,real_legs,real_bps,real_hedged_bps
-vix-ts-regime-long,2026-12-10,SPY,long,open,2026-12-11,705.29,,,,,,,,,,,,
+vix-ts-regime-long,2026-12-10,SPY,long,closed,2026-12-11,705.29,2026-12-18,727.39,time,313.35,311.35,313.35,-2.0,705.84,726.45,2,291.99,-21.36
