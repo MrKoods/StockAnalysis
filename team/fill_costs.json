@@ -1,14 +1,14 @@
 {
   "_doc": "Mean HALF-spread (bps) paid per fill at Webull, by fill time and index (tools/fill_costs.py). A round trip costs entry half + exit half. Cells with < 30 quotes use the 2026-11-04 defaults.",
-  "updated": "2026-12-17 14:50",
-  "quote_days": 27,
+  "updated": "2026-12-18 14:50",
+  "quote_days": 28,
   "first_day": "2026-11-02",
-  "last_day": "2026-12-17",
+  "last_day": "2026-12-18",
   "half_spread_bps": {
     "open": {
-      "sp500": 34.4,
-      "sp400": 80.3,
-      "sp600": 135.7
+      "sp500": 34.0,
+      "sp400": 79.3,
+      "sp600": 136.0
     },
     "close": {
       "sp500": 3.5,
@@ -18,14 +18,14 @@
   },
   "quotes": {
     "open": {
-      "sp500": 496,
-      "sp400": 373,
-      "sp600": 574
+      "sp500": 521,
+      "sp400": 391,
+      "sp600": 603
     },
     "close": {
-      "sp500": 746,
+      "sp500": 751,
       "sp400": 627,
-      "sp600": 1046
+      "sp600": 1049
     }
   }
 }
