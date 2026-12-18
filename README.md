@@ -1,28 +1,34 @@
 # StockAnalysis
 
-Research and **paper-testing** of stock-trading models. Nothing here places orders. No real money goes in
-until a model passes a pass/fail test that was written down before its data came in.
+**A self-running team of Claude agents that researches stock-trading strategies - and is built to say "no".**
 
-**This `main` branch is only the map.** The code lives on the branches below. Each branch is a separate
-project with its own README, and each is checked out in its own folder (a git worktree) on the machine
-that runs it.
+Plain Python runs the day on a schedule and wakes headless Claude agents only when there is work. The agents
+propose ideas, write locked research plans, review each other's work for leaks and luck, and paper-trade the
+few survivors against real broker bid/ask quotes. A human approves patches and is the only one who could ever
+decide on real money. Nothing here places orders.
 
-| Branch | Local folder | What it is | Status (2026-11-01) |
-|---|---|---|---|
-| [`Version-1`](../../tree/Version-1) | `StockAnalysis` | **V2 swing model.** Multi-sector (48 stocks, 4 sectors) 1-15-day swing signals scored on technicals, sentiment, news, fundamentals, positioning. Branch name is historical; the model is V2 (v2.2.x). | Paper. Rank track go/no-go at 100 closed trades (~Dec 2026). |
-| [`Version-3`](../../tree/Version-3) | `StockAnalysis-V3` | **Research lab** + day-trading paper tests: G2 gap fade, ON1 overnight. | Paper. Verdicts ~Nov-Dec 2026. |
-| [`Version-4`](../../tree/Version-4) | `StockAnalysis-V4` | **EPRE earnings-announcement premium**, the only idea so far to pass a pre-registered out-of-sample test. Also holds `MODULES.md`, the status and pass/fail rule of every running test. | Paper since 2026-10-26. First checkpoint (1,000 trades) ~mid-Nov 2026; earnings season is dense. |
-| [`team`](../../tree/team) | `StockAnalysis-Team` | **Automated agent team**: runs and checks every scan, posts the daily health check + numbers, captures real Webull quotes, and researches new strategies (Scout, Researcher, Skeptic, Director, Auditor). | Running. |
-| [`agent`](../../tree/agent) | `StockAnalysis-agent` | **Old review agent's reports** (2026-10-13 to 10-31). Replaced by the agent team. | Retired 2026-11-01, frozen. |
+| Start here | |
+|---|---|
+| **[Live dashboard](https://mrkoods.github.io/StockAnalysis/)** | Reliability, cost, architecture, incident log, agent-test results, research status - regenerated after every daily run |
+| **[Case study](../../blob/team/CASE_STUDY.md)** | The problem, how it works, the rules that keep it honest, what it found |
+| **[Agent team code](../../tree/team)** | `tools/dispatch.py` (the daily loop), `team/` (roles and permission files), `tools/evals.py` (agent tests) |
 
-There is no V2 branch: the V2 model lives on `Version-1`.
+**Status:** paper trading only - no real money until a test written in advance is passed. No profit is claimed.
 
-## Where to start
+---
 
-1. Read the `Version-1` README. It holds the shared `.env` and the most code.
-2. Read `MODULES.md` on `Version-4` for what is being tested and how each test is judged.
-3. The daily health check and numbers are posted by the team's Ops Monitor; the team's reports (scorecards,
-   Director and Auditor reviews) are on the `team` branch in `reports/`.
+## Branches
+
+**This `main` branch is only the map.** Each branch below is a separate project with its own README, checked out
+in its own folder (a git worktree) on the machine that runs it.
+
+| Branch | What it is | Status (2026-12-17) |
+|---|---|---|
+| [`team`](../../tree/team) | **The agent team**: Scout, Director, Researcher, a 3-lens Skeptic panel, Auditor, Engineer, Strategist and Quote Clerk, run by `tools/dispatch.py`. Also runs and checks every other scan below. | Running every market day. |
+| [`Version-4`](../../tree/Version-4) | **EPRE, the earnings-announcement premium** - the only idea so far to pass a pre-registered out-of-sample test. Also holds `MODULES.md`, the pass/fail rule of every running test. | Live paper test; passed checkpoint A (1,000 trades), next checkpoint at 3,000. |
+| [`Version-3`](../../tree/Version-3) | **Research lab** and day-trading paper tests (G2 gap fade, ON1 overnight). | Both tests retired by their own rules (ON1 lost money at real bid/ask quotes). Lab data still collected. |
+| [`Version-1`](../../tree/Version-1) | **V2 swing model** (the branch name is historical): multi-sector 1-15-day swing signals scored on technicals, sentiment, news, fundamentals. | Retired 2026-11-24 when its pre-registered go/no-go said NO-GO. |
+| [`agent`](../../tree/agent) | The old single review agent's reports (2026-10-13 to 10-31). | Replaced by the team; frozen. |
 
 ## Archived
 
