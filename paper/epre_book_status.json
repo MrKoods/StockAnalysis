@@ -12,14 +12,14 @@
     "day_t": 0.21,
     "max_open_positions": 40,
     "margin_ok": true,
-    "spy_hold_pct": -4.96,
+    "spy_hold_pct": -4.65,
     "worst_day_pct": -1.03,
     "best_day_pct": 4.13,
     "worst_trade_pct": -0.7,
     "margin_needed_pct": 90.0,
     "max_gross_pct": 180.0,
     "slot_pct": 2.25,
-    "vs_spy_pct": 6.12
+    "vs_spy_pct": 5.81
   },
   "epre_ml": {
     "trades": 51,
@@ -32,13 +32,13 @@
     "day_t": 0.15,
     "max_open_positions": 14,
     "margin_ok": true,
-    "spy_hold_pct": -0.13,
+    "spy_hold_pct": 0.2,
     "worst_day_pct": -0.61,
     "best_day_pct": 1.88,
     "worst_trade_pct": -0.61,
     "margin_needed_pct": 31.5,
     "max_gross_pct": 63.0,
     "slot_pct": 2.25,
-    "vs_spy_pct": 0.48
+    "vs_spy_pct": 0.15
   }
 }
