@@ -23,6 +23,18 @@
 - 11-10 QuoteClose x5 stale `issues` in scan_ops.json are real power-loss give-up records (not OWN_TASK), pruned
   by one-week age -> gone 11-17. Leave them; auditor called them settled.
 
+## Weekly review 2026-12-19 (built the first 3 lab classifiers)
+- No "Must fix" tickets; the "3 failure tickets" wake reason = the 3 Director build requests. Baseline check
+  was clean (243 pass). Auditor 2026-12-19: no red flags, no machinery CONCERN for the Engineer.
+- BUILT tools/lab's first modules (dir was empty): guidance.py (guidance_change), restatement.py
+  (restatement_nonreliance), distress.py (distress_language) + 3 tests. 260 pass, guard OK, 6 files.
+  Pure re-only keyword rules; precedence documented in each docstring; no research results read.
+  GOTCHA fixed mid-run: `re.compile(` is forbidden in lab (matches FORBIDDEN_PY `\bcompile\(`) — use re.search
+  with string patterns. Also irregular past tenses need broad stems (`withdr\w*` not `withdraw\w*`).
+  These are v1 keyword rules, NO negation handling (documented limit). If a researcher needs tighter rules it's
+  a NEW module `<name>_v2.py` — these FREEZE once a locked plan/strategy imports them. Don't edit in place.
+- "Refused for auditor" ticket = role-side git log, not machinery (settled 2026-11-14). Not re-diagnosed.
+
 ## Weekly review 2026-12-05 (clean)
 - No failure tickets, no build requests. `engineer.py check` = guard OK, 185 tests pass, 0 files changed.
   state/patches empty.
