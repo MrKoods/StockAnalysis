@@ -41,6 +41,9 @@ release for 8.01; `has_text` False = not downloaded). Research tools built on re
      ~9:31 spread: round trip open->open ~80 (sp500) / ~185 (sp400) / ~250 (sp600) bps, close->close ~7 / ~12 /
      ~22 bps. **Prefer close fills** (signal on day t, buy at a later close) unless the edge needs the open and is
      large enough to pay for it. Left out = open/open on sp600, the most expensive case.
+   - ETF-only ideas (notes say "ETF-only"): `universe` ["etf"] plus `tickers` (only SPY, QQQ, IWM, DIA). The floor is
+     then 2 bps round trip, or the measured spread if higher (user 2026-12-20). Every trade `test.py` returns must
+     carry its `ticker`, and `strategy.py`'s universe() may list only those tickers - both are enforced.
    - `cost_bps` your own estimate on top (the floor already covers the spread; add impact for big/illiquid sizes).
    - `cluster`: "day" for trades exiting each day, "week" for multi-day holds.
 3. `research/<id>/test.py` - `run(start, end, phase, chosen)` per jobs.py. Load data ONLY via

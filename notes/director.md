@@ -69,7 +69,8 @@ every weekday. Every drop note states the reason (the Scout reads state/dropped_
 - **ETF overnight premium**: spreads now CLEAR the bar (SPY close+open 0.53 bps << ~2; measured 18-19 days). The idea is
   backtestable on free daily close->next-open history and is the remaining free lead. Blocker raised to the user 12-19:
   add an ETF close-to-close cost row (~1-2 bps/side) to team/fill_costs.json so the 3x hurdle evaluates it at its true
-  cost, not the 7.2 bps stock floor (COSTS file = user decision, hard limit 7). Confirm Monday's Scout files the idea.
+  cost, not the 7.2 bps stock floor (COSTS file = user decision, hard limit 7). RESOLVED 2026-12-20: user approved 2 bps
+  round trip for SPY/QQQ/IWM/DIA only (`ideas.py add --etf`, plan universe ["etf"]). Don't ask again. Confirm Monday's Scout files the idea.
 - **VRP option rule**: DECIDED 2026-12-19 = not yet (reasons in the report). The timed term-structure signal is already
   forward-testing as vix-ts (equity form); options can't be backtested (no history) so they'd bypass the backtest+holdout
   gate. Chains keep recording (free). Revisit once vix-ts gives a verdict. Don't let it silently drift - it's decided, not deferred.

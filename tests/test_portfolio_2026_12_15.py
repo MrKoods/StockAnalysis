@@ -181,6 +181,31 @@ def test_dashboard_numbers_come_from_the_records(tmp_path, monkeypatch):
     assert dashboard.incidents() and all(r["what_broke"] and r["now"] for r in dashboard.incidents())
 
 
+def test_dashboard_conclusions_follow_the_records(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(dashboard, "TEAM", tmp_path)
+    monkeypatch.setattr(dashboard, "STATE", tmp_path)
+    (tmp_path / "registry").mkdir()
+    (tmp_path / "strategies").mkdir()
+    (tmp_path / "registry" / "ideas.csv").write_text("id,stage\na,dead\nb,passed\nc,paper\n", encoding="utf-8")
+    trials = tmp_path / "registry" / "trials.csv"
+    trials.write_text("idea_id,stage,verdict\nz,holdout,fail\n", encoding="utf-8")
+    assert "Nothing has passed" in str(dashboard.conclusions([]))         # no records: no claims, no crash
+    trials.write_text("idea_id,stage,verdict\nv4-EPRE,holdout,pass\nb,holdout,pass\nc,holdout,fail\n", encoding="utf-8")
+    (tmp_path / "strategies" / "registry.json").write_text(json.dumps({"strategies": {
+        "b": {"status": "retired", "retired": "2027-01-05", "final": {"verdict": "PASS"}},
+        "c": {"status": "active", "tier": "probation"}}}), encoding="utf-8")
+
+    def text(epre):
+        return " ".join(f"{h} {d}" for h, d in dashboard.conclusions(
+            [{"id": "v4-EPRE", "verdict": epre}, {"id": "c", "verdict": "COLLECTING"}]))
+    now = text("checkpoint A passed")
+    assert "1 of 3 ideas failed" in now and "2 strategies have passed a holdout" in now
+    assert "latest verdict: checkpoint A passed" in now and "b: passed its paper test; retired 2027-01-05" in now
+    assert "1 holdout near miss on probation" in now and "c: in a live paper test, no verdict yet" in now
+    assert "failed its paper test at checkpoint B" in text("FAIL at checkpoint B")      # a new verdict changes the text
+
+
 # ---------- Discord commands (user 2026-12-16) ----------
 def test_discord_commands_only_from_owner_and_never_old(tmp_path, monkeypatch):
     monkeypatch.setattr(remote, "SEEN", tmp_path / "seen.json")

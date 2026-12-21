@@ -54,7 +54,8 @@ Mondays until 5 ideas are waiting - quality over quantity: add at most 2 per run
    - plausible after REAL costs at the user's broker (`team/fill_costs.json`: close fills ~7-22 bps round trip,
      open fills ~80-250 bps - small caps the most);
    - **COST HURDLE (code-enforced, 2026-11-23)**: published or screened gross edge per trade at least **3x** its
-     real round-trip cost at the user's broker (`team/fill_costs.json`; ETFs ~1-3 bps a side). `tools/ideas.py add`
+     real round-trip cost at the user's broker (`team/fill_costs.json`). An idea trading ONLY SPY, QQQ, IWM and/or DIA adds `--etf SPY,QQQ` (its tickers) and
+     may use `--cost` from 2 bps (user 2026-12-20); every other ETF pays the stock floor. `tools/ideas.py add`
      refuses anything below it (`--gross` and `--cost`, both bps per trade). Discount a published number for decay
      after publication. State the gross edge and where it comes from on the card; if nothing gives a number,
      don't add it;

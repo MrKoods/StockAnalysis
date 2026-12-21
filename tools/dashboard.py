@@ -4,8 +4,9 @@
 
 Written for a visitor (user 2026-12-17: a hiring engineer looking at an AI-automation portfolio): what the system
 is, how it is built, how reliable and how cheap it is, what broke and what now prevents it, and whether its agents
-are tested - then the research results. Everything is read from files the team already keeps; nothing is typed by
-hand except registry/incidents.csv (one line per failure class fixed). No account details or keys - the page is
+are tested - then the research results. Every number, verdict and research conclusion is read from files the team
+already keeps. Written by hand: the descriptions, the architecture diagram, the guardrails, the glossary, PAST_OUTCOMES
+and registry/incidents.csv (one line per failure class fixed). No account details or keys - the page is
 public. The only money shown is the Claude API-equivalent cost, inside <!--cost--> markers (the privacy test
 allows "$" there and nowhere else). Plain HTML + inline SVG + a few lines of JS for hover; no external files.
 """
@@ -118,7 +119,7 @@ def paper_tests() -> list[dict]:
             continue
         s = load_json(TEAM / "paper" / f"{sid}_status.json", {})
         unit = s.get("cluster", "day") + "s"
-        out.append({"name": sid, "kind": "Probation (holdout near miss)" if m.get("tier") == "probation" else "Team",
+        out.append({"id": sid, "name": sid, "kind": "Probation (holdout near miss)" if m.get("tier") == "probation" else "Team",
                     "progress": f"{s.get('trades', 0)} trades · {s.get('days', 0)} {unit}",
                     "mean": s.get("mean_bps"), "t": s.get("t"), "verdict": s.get("verdict", "?"),
                     "rule": f"PASS needs t ≥ {s.get('pass_t', '?')}" + (f", by {m['review_by']}" if m.get("review_by") else ""),
@@ -131,13 +132,75 @@ def paper_tests() -> list[dict]:
         led = pd.read_csv(LIVE_V4 / "data" / "paper" / "epre_ledger.csv")
         x = led.dropna(subset=["hedged_bps"])
         verdict = v4.judge(x, v4.CHECKPOINTS)
-        out.insert(0, {"name": "EPRE (earnings premium, V4)", "kind": "Passed its holdout - live paper",
+        out.insert(0, {"id": "v4-EPRE", "name": "EPRE (earnings premium, V4)", "kind": "Passed its holdout - live paper",
                        "progress": f"{len(x):,} of 3,000 trades to checkpoint B",
                        "mean": round(float(x['hedged_bps'].mean()), 1), "t": round(v4._day_t(x), 2),
                        "verdict": verdict.split(";")[0].split(" (")[0], "rule": "checkpoints at 1,000 / 3,000 / 6,000",
                        "warning": ""})
     except Exception:  # noqa: BLE001 - a missing V4 never breaks the page
         pass
+    return out
+
+
+# Holdout passes from before the team's registry whose paper test is over for good (TEAM.md records them).
+PAST_OUTCOMES = {"v3-G2-midcap": "failed its paper test (-26 bps per trade at the day-20 check) and was retired 2026-11-08"}
+NAMES = {"v4-EPRE": "EPRE, the earnings-announcement premium", "v3-G2-midcap": "G2, a mid-cap gap fade"}
+
+
+def _outcome(verdict: str) -> str:
+    """A paper test's verdict (the team's PASS / FAIL / COLLECTING or V4's checkpoint text) as plain words."""
+    v = str(verdict or "")
+    if v.startswith("PASS"):
+        return "passed its paper test"
+    if v.startswith("FAIL"):
+        return "failed its paper test" + v[4:]
+    if v.startswith("ERROR"):
+        return "paper test stopped on an error, no verdict"
+    if v.lower().startswith("collecting"):
+        return "in a live paper test, no verdict yet"
+    return f"in a live paper test, latest verdict: {v}" if v and v != "?" else "paper test status not available"
+
+
+def conclusions(tests: list[dict]) -> list[tuple[str, str]]:
+    """(headline, detail) for 'What the research concluded so far', from the records on every rebuild, so the text
+    can't disagree with the tables beside it (user 2026-12-20)."""
+    out = []
+    stages = dict(ideas_by_stage())
+    filed, dead = sum(stages.values()), stages["Dead (failed a test)"]
+    out.append((f"{dead} of {filed} ideas failed a test",
+                f"and {stages['Dropped before testing']} more were dropped before testing. A separate audit on 2026-11-13 "
+                "re-checked 14 ideas from an earlier, looser round: none survived."))
+
+    reg = load_json(TEAM / "strategies" / "registry.json", {"strategies": {}})["strategies"]
+    live = {t["id"]: t for t in tests}
+
+    def outcome(sid: str) -> str:
+        if sid in live:
+            return _outcome(live[sid]["verdict"])
+        if sid in PAST_OUTCOMES:
+            return PAST_OUTCOMES[sid]
+        m = reg.get(sid)
+        if m:                                       # retired: gate.retire keeps the final status
+            final = m.get("final") or {}
+            passed = final.get("verdict") == "PASS" or final.get("first_pass")
+            return _outcome("PASS" if passed else final.get("verdict")) + f"; retired {m.get('retired', '')}".rstrip()
+        return "no paper test on record"
+
+    won = list(dict.fromkeys(r["idea_id"] for r in _csv(TEAM / "registry" / "trials.csv")
+                             if r.get("stage") == "holdout" and r.get("verdict") == "pass"))
+    out.append((f"{len(won)} {'strategy has' if len(won) == 1 else 'strategies have'} passed a holdout" if won
+                else "Nothing has passed a holdout yet",
+                "- " + "; ".join(f"{NAMES.get(i, i)}: {outcome(i)}" for i in won) + "." if won else ""))
+    near = [i for i, m in reg.items() if m.get("tier") == "probation" and i not in won]
+    if near:
+        out.append((f"{len(near)} holdout near miss{'es' if len(near) != 1 else ''} on probation",
+                    "(not a holdout pass) - " + "; ".join(f"{i}: {outcome(i)}" for i in near) + "."))
+    on1 = load_json(STATE / "on1_retired.json", {}).get("status", {})
+    if on1.get("real_mean_bps") is not None and on1.get("paper_mean_bps_same_trades") is not None:
+        out.append(("Trading costs can sink a strategy",
+                    f"- ON1, an overnight reversal, averaged {on1['paper_mean_bps_same_trades']:+.1f} bps per trade at "
+                    f"modelled prices but {on1['real_mean_bps']:+.1f} bps on the same {on1.get('trades', 0):,} trades at "
+                    "real bid/ask quotes, and was retired by its own rule."))
     return out
 
 
@@ -456,6 +519,8 @@ def build(today: date | None = None) -> str:
                    "-" if t["mean"] is None else f"{t['mean']:+.1f} bps", t["t"], t["verdict"], t["rule"]] for t in tests]
     warn = "".join(f'<div class="warn">⚠ {esc(t["name"])}: {esc(t["warning"])}</div>' for t in tests if t["warning"])
 
+    concl = "\n".join(f"<li><b>{esc(h)}</b> {esc(d)}</li>" for h, d in conclusions(tests))
+
     def _ev_status(r: dict) -> str:
         caught = str(r.get("caught")) in ("True", "1")
         if r.get("expect") == "ANY":                 # no planted flaw: any verdict with reasons counts
@@ -530,14 +595,9 @@ Skeptic panel, in an isolated git worktree frozen at the date of a real review, 
 <div class="kpis">{kpis_research}</div>
 <div class="grid2">
 {hbars(stages, "Where every idea ended up", "Each idea is tested, killed or dropped; most die - that is the filter working.")}
-<section class="card"><h2>What the research concluded so far</h2><p class="cap">The honest read, not a sales pitch.</p>
+<section class="card"><h2>What the research concluded so far</h2><p class="cap">Generated from the idea registry and each test's own verdict.</p>
 <ul class="g">
-<li><b>Most ideas die</b> once fills, timing and survivorship are done properly - including all 14 ideas from an
-earlier, looser round, re-checked in an audit.</li>
-<li><b>One edge has passed its holdout:</b> the earnings-announcement premium (EPRE). It is in a live paper test
-judged at fixed checkpoints, and has passed the first; whether it beats luck live is still undecided.</li>
-<li><b>Trading costs, not a lack of ideas, are the main limit</b> - a strategy that looked good on paper lost money
-at real bid/ask quotes and was retired by its own rule. New research starts from the cost.</li>
+{concl}
 </ul></section>
 </div>
 <section class="card"><h2>Live paper tests</h2><p class="cap">Average result per trade (hedged where the rule says so)
@@ -550,8 +610,8 @@ and t, how far it is from luck. Verdicts come from each test's frozen rule.</p>
 </dl></section>
 
 <div class="foot">Generated by <a href="{src}/tools/dashboard.py">tools/dashboard.py</a> at the end of every daily run from
-the repo's own records (usage log, idea registry, ledgers, agent-test results) - nothing here is typed by hand except the
-incident log.</div>
+the repo's own records: every number, verdict and research conclusion comes from the usage log, idea registry, ledgers and
+agent-test results. The descriptions, architecture diagram, guardrails, glossary and incident log are written by hand.</div>
 </div></div><div id="tip" role="tooltip"></div>"""
     return (f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
             f"content='width=device-width,initial-scale=1'><title>StockAnalysis agent team - status</title>"

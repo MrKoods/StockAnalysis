@@ -20,7 +20,8 @@ research/<id>/plan.json:
   {"family", "train_start", "train_end", "holdout_start", "holdout_end", "cost_bps",
    "cluster": "day"|"week"|"month" (month required when hold_days > 10), "hold_days": <longest hold, sessions>,
    "max_variants", "metric": "raw"|"hedged",
-   "entry_at": "open"|"close", "exit_at": "open"|"close", "universe": ["sp500"|"sp400"|"sp600", ...]}
+   "entry_at": "open"|"close", "exit_at": "open"|"close", "universe": ["sp500"|"sp400"|"sp600", ...]
+   or ["etf"] with "tickers": [SPY, QQQ, IWM, DIA - only these]; then every trade must also carry its "ticker"}
   entry_at/exit_at/universe set the real-cost floor; left out = open/open on the most expensive index.
 research/<id>/test.py:
   def run(start: str, end: str, phase: "train"|"holdout", chosen: str|None) -> dict
@@ -92,8 +93,13 @@ def plan_problems(iid: str) -> list[str]:
         if k in p and p[k] not in ("open", "close"):
             probs.append(f"{k} must be open or close")
     if "universe" in p and not (isinstance(p["universe"], list)
-                                and set(p["universe"]) <= set(fill_costs.INDEXES) and p["universe"]):
-        probs.append(f"universe must be a non-empty list of {fill_costs.INDEXES}")
+                                and set(p["universe"]) <= set(fill_costs.INDEXES) and p["universe"]) \
+            and p["universe"] != [fill_costs.ETF]:
+        probs.append(f"universe must be a non-empty list of {fill_costs.INDEXES}, or exactly ['{fill_costs.ETF}']")
+    if p.get("universe") == [fill_costs.ETF]:
+        tk = p.get("tickers")
+        if not (isinstance(tk, list) and tk and set(tk) <= set(fill_costs.ETF_TICKERS)):
+            probs.append(f"universe ['etf'] needs tickers: a non-empty list from {fill_costs.ETF_TICKERS}")
     idea = ideas.get(iid)
     if idea and idea["family"] and p["family"] != idea["family"]:
         probs.append(f"plan family {p['family']} != idea family {idea['family']}")
@@ -170,6 +176,16 @@ def cost_used(plan: dict, iid: str, phase: str) -> tuple[float, float]:
     floor = fill_costs.floor_bps(plan.get("entry_at", "open"), plan.get("exit_at", "open"),
                                  plan.get("universe", list(fill_costs.INDEXES)))
     return max(float(plan["cost_bps"]), floor), floor
+
+
+def etf_trade_problems(plan: dict, trades) -> str | None:
+    """An ["etf"] plan is charged the cheap ETF cost, so every trade must name one of the plan's ETFs - otherwise a
+    stock trade could be scored at 2 bps (user 2026-12-20)."""
+    if plan.get("universe") != [fill_costs.ETF]:
+        return None
+    names = {str(r.get("ticker")) for r in trades}
+    bad = sorted(names - (set(plan.get("tickers") or []) & set(fill_costs.ETF_TICKERS)))
+    return f"universe is ['etf'] but trades have ticker {bad[:5]} - each needs one of plan tickers" if bad else None
 
 
 def stats(trades, cost_bps: float, cluster: str, start: str, end: str) -> dict:
@@ -260,6 +276,8 @@ def child(iid: str, phase: str) -> None:
     for name, tr in trades.items():
         if hasattr(tr, "to_dict"):
             tr = tr.to_dict("records")
+        if why := etf_trade_problems(plan, tr):
+            raise SystemExit(why)
         res["configs"][str(name)] = stats(tr, cost, plan["cluster"], start, end)
     print("@@RESULT@@" + json.dumps(res, default=str))
 

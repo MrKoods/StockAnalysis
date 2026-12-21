@@ -134,6 +134,8 @@ def checks(sid: str, smoke: bool = True, probation: bool = False) -> list[tuple[
     out.append(("strategy + frozen rule", ok_spec, f"rule keys {sorted(rule)}"))
     out.append(("judged at real prices", rule.get("metric") in ("real_bps", "real_hedged_bps"),
                 f"rule metric {rule.get('metric')!r} - must be real_bps or real_hedged_bps (Webull bid/ask fills)"))
+    if load_json(res / "plan.json", {}).get("universe") == ["etf"] and ok_spec:
+        out.append(etf_only(sid))
     if smoke and ok_spec:
         out.append(smoke_test(sid))
 
@@ -150,6 +152,17 @@ def checks(sid: str, smoke: bool = True, probation: bool = False) -> list[tuple[
         out.append(("probation slot free", on_prob < PROBATION_MAX, f"{on_prob}/{PROBATION_MAX} on probation"))
     out.append(("team not stopped", not stopped(), "STOP file present" if stopped() else "ok"))
     return out
+
+
+def etf_only(sid: str) -> tuple[str, bool, str]:
+    """A plan researched at the ETF cost may only paper-trade its own ETFs (user 2026-12-20)."""
+    import paper_runner as pr
+    try:
+        uni = set(pr.load_strategy(sid)[0].universe())
+        extra = sorted(uni - set(load_json(TEAM / "research" / sid / "plan.json", {}).get("tickers") or []))
+        return ("trades only the plan's ETFs", not extra, f"outside the plan: {extra[:5]}" if extra else "ok")
+    except Exception as e:  # noqa: BLE001
+        return ("trades only the plan's ETFs", False, repr(e)[:300])
 
 
 def smoke_test(sid: str) -> tuple[str, bool, str]:

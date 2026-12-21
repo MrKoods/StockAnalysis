@@ -70,7 +70,8 @@
 ## ETF overnight premium — running decision point
 - Collecting ETF spreads since 2026-11-23; decide at ~20 trading days (~mid/late Dec) whether SPY open spread
   <= ~1 bp/side so ~7-10 bps overnight clears 3x. Director's lever (paper/etf_fill_status.json), not a Scout card.
-- Blocker: ideas.py min cost 7.2 bps (stock floor). An ETF cost row in fill_costs.json is needed before any ETF
+- UNBLOCKED 2026-12-20 (user): `ideas.py add --etf SPY,QQQ,IWM,DIA` accepts cost from 2 bps round trip. Old blocker:
+  ideas.py min cost 7.2 bps (stock floor). An ETF cost row in fill_costs.json is needed before any ETF
   idea can register at its real ~1-2 bps/side cost — Director build request when the overnight call is made.
 
 ## Resolved — don't repeat

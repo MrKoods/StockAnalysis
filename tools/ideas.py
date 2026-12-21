@@ -5,6 +5,7 @@ stage moves are checked here.
     python tools/ideas.py add --id <slug> --family <f> --horizon <h> --summary "..." --mechanism "..."
                               --counterparty "who loses money to us and why they accept it"
                               --data "..." --cost <bps> --gross <bps> [--source "..."] [--notes "..."]  (Scout)
+                              [--etf SPY,QQQ]  (trades ONLY these ETFs: SPY QQQ IWM DIA - minimum cost 2 bps, not the stock floor)
                               [--differs-from <id> --why "..."]  (only if refused as a near-duplicate)
     python tools/similar.py "<words>"     # the closest past ideas - check BEFORE writing a card
 
@@ -80,20 +81,29 @@ def _set_stage(iid: str, stage: str, note: str, by_script: bool) -> None:
     raise SystemExit(f"no idea with id {iid}")
 
 
-def cost_hurdle(gross, cost) -> str | None:
-    """None if the idea clears the hurdle, else why not."""
+def etf_list(text: str) -> list[str]:
+    """--etf value -> tickers; refuses any that don't have the ETF cost (user 2026-12-20)."""
+    import fill_costs
+    out = [t.strip().upper() for t in (text or "").split(",") if t.strip()]
+    if bad := [t for t in out if t not in fill_costs.ETF_TICKERS]:
+        raise SystemExit(f"refused: --etf only covers {', '.join(fill_costs.ETF_TICKERS)}, not {', '.join(bad)}")
+    return out
+
+
+def cost_hurdle(gross, cost, etf: bool = False) -> str | None:
+    """None if the idea clears the hurdle, else why not. etf = trades only fill_costs.ETF_TICKERS."""
     try:
         g, c = float(gross), float(cost)
     except (TypeError, ValueError):
         return "--gross and --cost must be numbers (bps per trade)"
     try:
         import fill_costs
-        floor = fill_costs.floor_bps("close", "close", ["sp500"])
+        floor = fill_costs.floor_bps("close", "close", [fill_costs.ETF if etf else "sp500"])
     except Exception:  # noqa: BLE001
-        floor = 6.6
+        floor = 2.0 if etf else 6.6
     if c < floor:
         return (f"--cost {c:g} bps is below the cheapest real round trip at the user's broker ({floor:g} bps, "
-                f"S&P 500 close->close, team/fill_costs.json) - use the real cost for this idea's fills")
+                f"{'liquid ETFs' if etf else 'S&P 500'} close->close, team/fill_costs.json) - use the real cost for this idea's fills")
     if g < HURDLE * c:
         return (f"gross edge {g:g} bps < {HURDLE:g} x round-trip cost {c:g} bps = {HURDLE * c:g} - too thin to "
                 f"survive the winner's curse and real spreads (cost hurdle, 2026-11-23)")
@@ -118,7 +128,8 @@ def add(a) -> None:
     if differs and len(differs_why) < MIN_COUNTERPARTY:
         raise SystemExit(f"refused: --differs-from needs --why (>= {MIN_COUNTERPARTY} chars): what is NEW - other data, "
                          f"other events, other timing - not a new name for the same trade")
-    if why := cost_hurdle(a.gross, a.cost):
+    etfs = etf_list(getattr(a, "etf", ""))
+    if why := cost_hurdle(a.gross, a.cost, bool(etfs)):
         raise SystemExit(f"refused: {why}")
     # Three Scouts run in parallel since 2026-12-09: the read-check-write of ideas.csv must not interleave, and the
     # "5 waiting" target is enforced here, not only in the prompt.
@@ -144,7 +155,7 @@ def add(a) -> None:
         rows.append({"id": a.id, "date": str(date.today()), "source": a.source, "family": a.family,
                      "horizon": a.horizon, "stage": "idea", "summary": a.summary, "mechanism": a.mechanism,
                      "data_needed": a.data, "est_cost_bps": a.cost, "est_gross_bps": a.gross,
-                     "notes": (a.notes + (f" | differs from {differs}: {differs_why}" if differs else "")).strip(" |"),
+                     "notes": ((f"ETF-only: {','.join(etfs)} | " if etfs else "") + a.notes + (f" | differs from {differs}: {differs_why}" if differs else "")).strip(" |"),
                      "counterparty": cp})
         save(rows)
     print(f"added {a.id}")
@@ -161,6 +172,7 @@ def main(argv: list[str]) -> None:
     ad.add_argument("--source", default="")
     ad.add_argument("--notes", default="")
     ad.add_argument("--counterparty", default="")
+    ad.add_argument("--etf", default="")
     ad.add_argument("--differs-from", dest="differs_from", default="")
     ad.add_argument("--why", default="")
     st = sub.add_parser("set")
