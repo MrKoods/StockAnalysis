@@ -1,5 +1,19 @@
 # Scout notes (max ~150 lines)
 
+## Last run: 2026-12-21 (PANEL lane: vol / priority #3)
+- 0 waiting, target 5. Added 0 — correct. No state change vs 12-17: cboe_vrp all periods exhausted,
+  vix-ts-regime-long on probation (now COLLECTING, 1 trade +292 bps t 0.0 — early, sparse backwardation),
+  option rules forward-record only. dropped_ideas has nothing new for vol.
+- NOTE: Webull connector signed out again (12-21 open+close quote FAILs, ops-alerted) — not a Scout issue.
+- Pre-registered forward option rule (put credit spread, VIX3M/VIX contango) still Director's build-request
+  lever (option paper engine + ~20 chain-days), not a registrable card.
+
+## Last run: 2026-12-21 (PANEL lane: etf / priority #1)
+- 0 waiting, target 5. Added 0 — ETF testable-now space still closed. Fresh 12-21 catalog unchanged for this lane
+  (daily ETFs + cboe same; Not-available still lists index add/remove dates). dropped_ideas + graveyard: nothing new.
+- Levers unchanged: cboe_vrp exhausted; ETF overnight premium forward-collecting (Director's call, needs ETF cost
+  row to register); month-end/reconstitution = paid membership dates or dead calendar_effects; FOMC 8/yr < 60 floor.
+
 ## Last run: 2026-12-17 (PANEL lane: etf / priority #1)
 - 0 waiting, target 5. Added 0 — ETF testable-now space stays closed. Re-checked fresh catalog + dropped_ideas
   + graveyard: nothing new touches this lane (acquirer drops are 8-K).
@@ -30,6 +44,12 @@
 - Scouting (0 waiting, target 5). Added 0 — etf testable-now space stays closed (see 12-10 summary + decision point
   below). Checked dropped_ideas: nothing new touches this lane. One live lever = ETF overnight premium,
   forward-collecting (~20d now), the Director's ~20d decision, not a registrable card (7.2 bps floor + ETF cost row).
+
+## Last run: 2026-12-21 (PANEL lane: longhold / priority #2)
+- Scouting (0 waiting, target 5). Added 0 — no change since 12-17. dropped_ideas unchanged; no new catalog
+  window; no pipeline moves (dispatcher context). 5th longhold 0-run: #2 on free data stays tapped (see below).
+  Ways forward are NOT cards and already flagged to Director/Strategist: paid data (delisted prices for merger-arb;
+  index membership) or a funded 8-K-text classifier with gross measured on-screen BEFORE registering.
 
 ## Last run: 2026-12-17 (PANEL lane: longhold / priority #2)
 - Scouting (0 waiting, target 5). Added 0 — no change since 12-14. dropped_ideas unchanged; no new catalog
