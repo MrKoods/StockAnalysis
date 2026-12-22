@@ -93,5 +93,12 @@ def _isolate_swing(monkeypatch, tmp_path_factory):
     monkeypatch.setattr(swing, "SW", d)
     monkeypatch.setattr(swing, "ANSWER", d / "ANSWER.md")
     monkeypatch.setattr(swing, "refresh", lambda: "swing prices: test stub")
+    import swing_tracks                                   # the three tracks (swing/TRACKS.md, 2026-12-22)
+    t = d / "tracks"
+    monkeypatch.setattr(swing_tracks, "TR", t)
+    monkeypatch.setattr(swing_tracks, "LEDGER", d / "tracks_ledger.csv")
+    monkeypatch.setattr(swing_tracks, "STATUS", t / "status.json")
+    monkeypatch.setattr(swing_tracks, "COMBINED_HO", t / "combined_holdout.json")
+    monkeypatch.setattr(swing_tracks, "refresh_irx", lambda: "T-bill rate: test stub")
     import common as _c
     monkeypatch.setattr(_c, "post", lambda *a, **k: True)

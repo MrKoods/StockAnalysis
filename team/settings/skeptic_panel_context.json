@@ -10,6 +10,8 @@
    "Bash(python tools/budget.py *)",
    "Bash(python tools/jobs.py check *)",
    "Bash(python tools/swing.py check *)",
+   "Bash(python tools/swing_tracks.py check *)",
+   "Bash(python tools/swing_tracks.py status)",
    "Bash(python tools/ideas.py list)",
    "Bash(python tools/ideas.py list *)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/notes/skeptic.md)",

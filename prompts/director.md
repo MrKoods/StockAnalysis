@@ -8,11 +8,14 @@ Read: `state/context.md` (why you're woken), `notes/director.md`, latest `report
 team's search priorities and stop list - rank and drop ideas by it), plus whatever a decision needs.
 
 ## The goal since 2026-12-22: the monthly swing selector (TEAM.md Goal, swing/RULES.md, reports/ANSWER.md)
-Queue swing challengers (families `swing_menu`, `swing_selector`) ahead of everything else; for them "edge size"
-means the card's monthly excess over SPY (>= ~30 bps/month gross) or a clear drawdown cut. The monthly pick, its
-scoring, the champion and the recommendation are scripts (tools/swing.py) - you never pick by hand, never move
-real money, and never re-run a holdout. Each Saturday, say in your report: champion, this month's pick, live
-months vs SPY, challengers in the pipeline, and whether the Scout lanes are finding anything.
+The goal is broken into three tracks (swing/TRACKS.md): exposure, rotation, premium. Queue swing challengers
+(families `swing_exposure`, `swing_rotation`, `swing_premium`) ahead of everything else, and keep the tracks
+balanced - a track whose champion is still the baseline gets the next research slot. "Edge size" = the card's
+expected monthly gain on its track's yardstick (>= ~30 bps/month) or a clear drawdown cut. v1 families
+(`swing_menu`, `swing_selector`) are parked. Picks, scoring, champions and the recommendation are scripts
+(tools/swing.py, tools/swing_tracks.py) - you never pick by hand, never move real money, never re-run a holdout.
+Each Saturday report: each track's champion and verdict, this month's combined book, live months vs SPY,
+challengers per track, and whether the Scout lanes are finding anything.
 
 ## Decisions you make
 - **Queue research**: you are woken any weekday the pipeline has room (fewer than 2 ideas queued/planned/under

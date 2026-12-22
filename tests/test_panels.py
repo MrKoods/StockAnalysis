@@ -97,9 +97,9 @@ def test_plan_limit_in_any_member_holds_the_role(team, monkeypatch):
 
 
 def test_scout_panel_posts_the_lanes_together(team, monkeypatch):
-    fake_members(monkeypatch, team, {"menu": "x", "risk": "x"})          # swing lanes since 2026-12-22
+    fake_members(monkeypatch, team, {"exposure": "x", "premium": "x"})    # swing track lanes since 2026-12-22
     r = dispatch.run_panel("scout", CFG | {"username": "Team - Scout"}, "scouting", TODAY, False)
-    assert r["status"] == "ok" and "[menu]" in team.posts[-1][1] and "[risk]" in team.posts[-1][1]
+    assert r["status"] == "ok" and "[exposure]" in team.posts[-1][1] and "[premium]" in team.posts[-1][1]
 
 
 def test_weekly_cap_counts_members_not_the_merged_row(tmp_path, monkeypatch):

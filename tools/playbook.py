@@ -33,8 +33,9 @@ START, END = "<!-- FIXED BY THE USER - START (tools/playbook.py rewrites this; e
 FIXED = """## Fixed by the user (the Strategist cannot change this section)
 - GOAL SINCE 2026-12-22: the MONTHLY SWING SELECTOR (TEAM.md, swing/RULES.md, reports/ANSWER.md) - each month pick
   the strategy most likely to beat holding SPY over the next month, from a tested ETF menu; challengers come
-  through families swing_menu / swing_selector. Every search priority below must serve this goal; older priorities
-  are lessons, not the plan. The v1 selectors did not beat SPY on 2006-2014: champion = hold SPY, holdout unused.
+  through the three tracks of swing/TRACKS.md (families swing_exposure / swing_rotation / swing_premium; v1
+  swing_menu / swing_selector parked). Every search priority below must serve this goal; older priorities are
+  lessons, not the plan. Track status: python tools/swing_tracks.py status and reports/ANSWER.md.
 - Goal behind it: make money trading, reached through this team running and improving itself (2026-11-14), and a
   project worth showing (reliable, honest, cheap, public).
 - No real money until a pre-registered test passes its frozen rule. Agents never place orders.

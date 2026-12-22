@@ -579,7 +579,16 @@ LIVE_MAX_SHORTFALL_PCT = -3.0
 
 
 def recommendation() -> tuple[str, str]:
-    """(code, plain words). The rule is fixed in swing/RULES.md; real money stays the user's decision."""
+    """(code, plain words). The rule is fixed in swing/RULES.md; real money stays the user's decision.
+    Since 2026-12-22 the goal is broken into three tracks (swing/TRACKS.md): once a track changes the combined
+    book, the answer is about that book."""
+    try:
+        import swing_tracks
+        r = swing_tracks.recommendation()
+        if r:
+            return r
+    except Exception as e:  # noqa: BLE001 - the v1 rule still answers
+        log(f"swing: tracks recommendation failed: {e!r}"[:300], "dispatch")
     c = load_json(CHAMPION, {})
     ho = load_json(HOLDOUT_OUT, {})
     live = live_stats()
@@ -611,9 +620,15 @@ def write_answer(today: date) -> str:
     rows = _ledger()
     cur = [r for r in rows if r["champion"] == "yes"]
     pick = cur[-1] if cur else None
-    L = [f"# The answer - {today}", "", "_Written by tools/swing.py after every daily run. Rules: swing/RULES.md "
-         "(fixed before any result). No AI in this file - every number comes from the records._", "",
+    L = [f"# The answer - {today}", "", "_Written by tools/swing.py after every daily run. Rules: swing/RULES.md and "
+         "swing/TRACKS.md (fixed before any result). No AI in this file - every number comes from the records._", "",
          f"**Recommendation: {code}** - {words}", ""]
+    try:
+        import swing_tracks
+        L += swing_tracks.answer_lines()
+    except Exception as e:  # noqa: BLE001
+        L += [f"_(tracks section could not be written: {str(e)[:120]})_", ""]
+    L += ["## v1: switching between stocks, bonds, gold and cash (swing/RULES.md)", ""]
     if pick:
         p = f"{float(pick['p_beat']):.0%} chance to beat SPY" if pick["p_beat"] else "the default when nothing beats SPY"
         up = f"; chance the position itself is up: {float(pick['p_up']):.0%}" if pick["p_up"] else ""
@@ -667,6 +682,11 @@ def summary_lines() -> list[str]:
         out.append(f"Live: {live['months']} month(s), beat SPY {live['beat_spy_pct']}% of them, "
                    f"{live['cum_excess_pct']:+.2f}% vs SPY in total")
     try:
+        import swing_tracks
+        out += swing_tracks.summary_lines()
+    except Exception as e:  # noqa: BLE001
+        out.append(f"tracks could not be read: {str(e)[:100]}")
+    try:
         import ideas
         pipe = [r["id"] for r in ideas.load() if str(r.get("family", "")).startswith("swing_")
                 and r["stage"] not in ("dead", "dropped", "passed")]
@@ -689,6 +709,11 @@ def daily(today: date | None = None) -> str:
     px, vx = prices(), vix()
     closed = score(px)
     new = decide(today, px, vx)
+    try:
+        import swing_tracks
+        msgs.append(swing_tracks.daily_step(today))
+    except Exception as e:  # noqa: BLE001 - v1's record must still be written
+        msgs.append(f"swing tracks failed: {e!r}"[:300])
     code = write_answer(today)
     c = load_json(CHAMPION, {})
     save_json(STATUS, {"date": str(today), "champion": c.get("selector"), "recommendation": code,
@@ -698,8 +723,15 @@ def daily(today: date | None = None) -> str:
         ch = next((r for r in new if r["champion"] == "yes"), new[0])
         from common import post
         p = f", {float(ch['p_beat']):.0%} chance to beat SPY" if ch["p_beat"] else ""
+        book = ""
+        try:
+            import swing_tracks
+            cb = [r for r in swing_tracks._ledger() if r["track"] == "combined" and r["month"] == ch["month"]]
+            book = f" Combined book (3 tracks): {cb[-1]['weights']}." if cb else ""
+        except Exception:  # noqa: BLE001
+            pass
         post("director", f"📅 **Monthly pick for {ch['month']}**: {LABEL.get(ch['item'], ch['item'])} "
-                         f"(champion `{ch['selector']}`{p}). Buy at the close of {ch['entry']}, hold to {ch['exit']}. "
+                         f"(champion `{ch['selector']}`{p}). Buy at the close of {ch['entry']}, hold to {ch['exit']}.{book} "
                          f"Recommendation: {code}. Details: reports/ANSWER.md", "Team - Swing Selector")
     msgs.append(f"swing: {closed} month(s) closed, {len(new)} pick(s) recorded, recommendation {code}")
     return "; ".join(msgs)

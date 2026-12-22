@@ -135,7 +135,7 @@ def research_work() -> str | None:
         if str((ideas.get(iid) or {}).get("family", "")).startswith("swing_"):
             if not (d / "candidate.py").exists():
                 return (f"SWING {iid} (monthly swing challenger: write research/{iid}/PLAN.md and candidate.py - "
-                        f"prompts/researcher.md SWING, swing/RULES.md)")
+                        f"prompts/researcher.md SWING, swing/TRACKS.md)")
         elif not (d / "plan.json").exists():
             return f"RESEARCH {iid} (write its plan, test and strategy)"
     return None
@@ -377,15 +377,17 @@ PANELS = {
                     "(family honesty, hedge) only."),
     ],
     "scout": [
-        # Monthly swing goal (user 2026-12-22, swing/RULES.md): every lane proposes CHALLENGERS to the champion.
-        ("menu", "LANE menu: a NEW monthly strategy for the swing menu (family swing_menu) - an ETF rotation, timing or "
-                 "allocation rule on tools/swing.py CANDIDATE_UNIVERSE that could beat holding SPY over a month, "
-                 "e.g. trend/absolute-momentum switches, cross-asset momentum, risk parity, seasonality."),
-        ("selector", "LANE selector: a better way to CHOOSE each month's strategy (family swing_selector) - new "
-                     "market-state signals, honest probability calibration, ensembles, fewer but surer switches."),
-        ("risk", "LANE risk: rules that cut the worst months while keeping most of SPY's return (family swing_menu, "
-                 "aiming for the DEFENSIVE verdict or better) - volatility targeting, drawdown control, defensive "
-                 "rotation. Defined-risk option sleeves only as a forward record (paper/options), never backtested."),
+        # Monthly swing goal (user 2026-12-22), broken into three tracks (swing/TRACKS.md): one lane per track,
+        # each proposing a CHALLENGER to that track's champion, judged on that track's own yardstick.
+        ("exposure", "LANE exposure (family swing_exposure, KIND exposure): HOW MUCH stock to hold this month - a rule "
+                     "giving 0-100% SPY (rest T-bills) from market state (trend, volatility, VIX term structure, "
+                     "credit, breadth, macro calendar). Judged on alpha vs SPY: being out in bad months counts."),
+        ("rotation", "LANE rotation (family swing_rotation, KIND rotation): WHICH stocks when holding stocks - a rule "
+                     "over the US stock ETFs in tools/swing_tracks.py EQUITY (sectors, size, style), always fully "
+                     "invested. Judged on excess return vs SPY (a ~5%/yr edge is visible here)."),
+        ("premium", "LANE premium (family swing_premium, KIND premium): WHEN selling index option premium beats "
+                    "holding SPY - rules on the CBOE indexes PUT, BXM, WPUT, CNDR, BFLY vs SPY (history 2007+). "
+                    "Judged on alpha vs SPY. Live use needs a defined-risk version measured on paper/options chains."),
     ],
 }
 

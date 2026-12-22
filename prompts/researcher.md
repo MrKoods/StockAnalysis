@@ -61,23 +61,26 @@ release for 8.01; `has_text` False = not downloaded). Research tools built on re
 5. Then run `python tools/jobs.py check <id>` and `python tools/jobs.py smoke <id>` and fix until both pass
    (smoke shows only counts, never performance - that's deliberate).
 
-## SWING <id>: a monthly swing challenger (family swing_menu / swing_selector) - two files
-Read `swing/RULES.md` and the docstring + `evaluate_candidate` in `tools/swing.py` first. The harness runs the
-walk-forward itself; you never see results.
-1. `research/<id>/PLAN.md` - the rule in plain words, its mechanism (who pays you), why it should beat holding SPY
-   (or cut its drawdowns), what would kill it.
-2. `research/<id>/candidate.py` - pure code (only numpy/pandas/math; no files, no network), one of:
-   - `KIND = "menu"`, `TICKERS = [...]` (from `swing.CANDIDATE_UNIVERSE` only), `MODE = "alone"` (held every month,
-     judged vs SPY - the usual case) or `"added"` (added to the menu of the champion selector), and
-     `def weights(asof, closes) -> dict[ticker, weight]` - closes = daily closes of TICKERS up to the decision
-     close ONLY; weights sum to <= 1 (the rest is uninvested), no shorts, no leverage.
-   - `KIND = "selector"` and `def select(features, known, items) -> item or (item, p_beat)` - features = one row
-     per decision so far (`swing.FEATS`, last row = now), known = item returns of months already finished
-     (`r_<item>` columns), items = the menu names. Return "spy" when unsure.
-   One rule, no parameter search: every candidate tried raises everyone's holdout bar (Bonferroni over all tries).
-3. `python tools/swing.py check <id>` and `python tools/swing.py smoke <id>` until both pass (smoke shows counts
-   only). The dispatcher commits; the harness runs development 2006-2014, the Skeptic panel reviews, then ONE
-   holdout look 2015-2026. After the first result `candidate.py` is frozen (candidate.lock).
+## SWING <id>: a monthly swing challenger - two files
+The goal is broken into three tracks (`swing/TRACKS.md` - read it first); the idea's family says which:
+- `swing_exposure` -> `KIND = "exposure"`: how much SPY to hold this month; return `{"SPY": w}`, 0 <= w <= 1, the
+  rest earns T-bills. Judged on ALPHA vs SPY (being out in bad months counts, lagging a bull market is not fatal).
+- `swing_rotation` -> `KIND = "rotation"`: which US stock ETFs (`swing_tracks.EQUITY` only); whatever is not
+  allocated goes to SPY (always fully in stocks). Judged on EXCESS return vs SPY.
+- `swing_premium` -> `KIND = "premium"`: weights over "SPY" and the CBOE indexes PUT, BXM, WPUT, CNDR, BFLY (the
+  rest earns T-bills; history from 2007). Judged on ALPHA vs SPY.
+- `swing_menu` / `swing_selector` (v1, switching across asset classes): parked - see swing/TRACKS.md; use the old
+  `tools/swing.py` interface only if the Director asks.
+1. `research/<id>/PLAN.md` - the rule in plain words, its mechanism (who pays you), why it should beat its track's
+   champion on the track's yardstick, what would kill it.
+2. `research/<id>/candidate.py` - pure code (only numpy/pandas/math; no files, no network): `KIND = "..."` and
+   `def weights(asof, closes, feats) -> dict[instrument, weight]`. `closes` = daily closes of every ETF and CBOE
+   index up to the decision close ONLY (columns by ticker; indexes may have gaps); `feats` = `swing.features` at
+   that close (spy_r1/3/6/12, spy_d200, rvol, vix, vrp, breadth, tlt_r3). No shorts, no leverage (sums above 1 are
+   scaled down). One rule, no parameter search: every try raises the track's holdout bar (Bonferroni).
+3. `python tools/swing_tracks.py check <id>` and `python tools/swing_tracks.py smoke <id>` until both pass (smoke
+   shows counts only). The dispatcher commits; the harness runs development (2001-2014; premium 2007-2014), the
+   Skeptic panel reviews, then ONE holdout look 2015-2026. After the first result `candidate.py` is frozen.
 
 ## FIX <id>
 The prompt includes the error. Fix `test.py`/`strategy.py` only. Do NOT change plan.json after it was

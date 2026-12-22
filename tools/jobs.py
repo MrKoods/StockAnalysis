@@ -430,10 +430,23 @@ def is_swing(r: dict) -> bool:
     return str(r.get("family", "")).startswith("swing_")
 
 
+def swing_api(family: str):
+    """v1 families (swing_menu, swing_selector) -> tools/swing.py; the three tracks (swing_exposure, swing_rotation,
+    swing_premium; swing/TRACKS.md) -> their own yardstick, bar and champion in tools/swing_tracks.py."""
+    import swing_tracks
+    return swing_tracks.api_for(family)
+
+
+def _yard(swing, s: dict) -> tuple[float, float]:
+    if hasattr(swing, "yardstick"):
+        return swing.yardstick(s)
+    return float(s.get("excess_t", 0) or 0), float(s.get("excess_mean_pct") or 0)
+
+
 def swing_step(r: dict, dry_run: bool) -> tuple[str | None, str]:
     """Moves a swing challenger (research/<id>/PLAN.md + candidate.py) along. Returns (what happened, new stage).
     Skeptic verdicts are handled by the shared code in advance()."""
-    import swing
+    swing = swing_api(r.get("family", ""))
     iid, stage = r["id"], r["stage"]
     d = RESEARCH / iid
     lock = d / "candidate.lock"
@@ -476,12 +489,12 @@ def swing_step(r: dict, dry_run: bool) -> tuple[str | None, str]:
              "Team - Research Pipeline")
         return f"{iid}: swing dev run", "awaiting_review"
     if stage == "skeptic_pass":
-        return swing_holdout(iid, dry_run), "done"
+        return swing_holdout(iid, dry_run, r.get("family", "")), "done"
     return None, stage
 
 
-def swing_holdout(iid: str, dry_run: bool) -> str:
-    import swing
+def swing_holdout(iid: str, dry_run: bool, family: str = "") -> str:
+    swing = swing_api(family or str((ideas.get(iid) or {}).get("family", "")))
     d = RESEARCH / iid
     if (d / "holdout_result.json").exists():       # one look, never re-run
         ho = load_json(d / "holdout_result.json", {})
@@ -494,8 +507,9 @@ def swing_holdout(iid: str, dry_run: bool) -> str:
     res, err = swing.run_candidate(iid, "holdout")
     s = (res or {}).get("stats", {})
     v = swing.verdict(s, bar) if res else "FAIL"
+    yt, ym = _yard(swing, s)
     ho = {"runs": 1, "status": "done" if res else "crashed", "bar": bar, "verdict": v, "stats": s,
-          "t": s.get("excess_t", 0), "mean_bps": round(100 * float(s.get("excess_mean_pct") or 0), 1),
+          "t": yt, "mean_bps": round(100 * ym, 1),
           "n_periods": s.get("months", 0), "champion_stats": (res or {}).get("champion_stats"),
           "passed": v in ("PASS", "DEFENSIVE"), "error": err[-1500:] if err else ""}
     save_json(d / "holdout_result.json", ho)
@@ -505,10 +519,10 @@ def swing_holdout(iid: str, dry_run: bool) -> str:
     if ho["passed"]:
         took, why = swing.promote(iid, ho)
         ideas.set_stage(iid, "passed", f"swing holdout {v} t {ho['t']} (bar {bar}): {why}")
-        post("research", f"{'🏆' if took else '🎯'} **{iid}** swing holdout **{v}**: excess t {ho['t']} (bar {bar}), "
-                         f"{ho['mean_bps']} bps/month vs SPY - {why}.", "Team - Holdout Keeper")
+        post("research", f"{'🏆' if took else '🎯'} **{iid}** swing holdout **{v}**: t {ho['t']} (bar {bar}), "
+                         f"{ho['mean_bps']} bps/month on its yardstick - {why}.", "Team - Holdout Keeper")
         return f"{iid}: swing holdout {v}"
-    bury(iid, f"swing holdout {v}: excess t {ho['t']} vs bar {bar}, {ho['mean_bps']} bps/month vs SPY"
+    bury(iid, f"swing holdout {v}: t {ho['t']} vs bar {bar}, {ho['mean_bps']} bps/month on its yardstick"
               + (f" (crashed - counts as the look: {err[-200:]})" if not res else ""))
     return f"{iid}: swing holdout {v} - dead"
 

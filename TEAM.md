@@ -10,8 +10,14 @@ How it works (`swing/RULES.md` - fixed before any result; `tools/swing.py` - pla
   close-to-close for the next month; benchmark = holding SPY; walk-forward only.
 - **Result so far (2026-12-22): the 3 v1 selectors did NOT beat SPY on 2006-2014 (best t 0.05) - the champion is
   "hold SPY", and the 2015-2026 holdout is still unused.** That is the honest starting point, not a failure.
-- **How it improves (the team's job):** Scout lanes `menu` / `selector` / `risk` propose challengers (families
-  `swing_menu`, `swing_selector`); Researcher writes `research/<id>/candidate.py`; the harness runs development,
+- **Broken into three answerable questions (2026-12-22, `swing/TRACKS.md`, `tools/swing_tracks.py`):** v1's
+  single question needed an 11-17%/yr edge to be visible, so each month's answer is built from three tracks, each
+  with a yardstick our history can resolve: **exposure** (how much SPY vs T-bills; alpha vs SPY), **rotation**
+  (which US stock ETFs; excess vs SPY), **premium** (sell index option premium; alpha vs SPY, CBOE indexes 2007+).
+  Each track has 3 pre-registered seeds, its own champion, one holdout look and its own rising bar. The monthly
+  answer = rotation's holdings x exposure's size (only parts that passed), recorded before each month.
+- **How it improves (the team's job):** Scout lanes `exposure` / `rotation` / `premium` propose challengers
+  (families `swing_exposure`, `swing_rotation`, `swing_premium`); Researcher writes `research/<id>/candidate.py`; the harness runs development,
   the Skeptic panel reviews, ONE holdout look at a bar that rises with every try (Bonferroni); a PASS that beats
   the champion becomes champion automatically. Every selector's pick is recorded each month (shadow book).
 - **The answer** is `reports/ANSWER.md`, rewritten every run: this month's pick, the evidence, and a
