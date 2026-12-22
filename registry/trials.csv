@@ -66,3 +66,8 @@ date,idea_id,family,stage,variants,data,result_t,result_bps,verdict,note
 2026-12-08,sp500-momentum-long,price_momentum,search,5,2001-01-01..2011-12-31,1.76,31.68,,team train run
 2026-12-09,vix-ts-regime-long,cboe_vrp,paper,1,,,,probation,"User decision 2026-12-09: holdout near miss (t 2.06 vs bar 3.00, +114.9 bps/week, 43 weeks), positive in every holdout year 2020-26 (drop-one-year mean >= 65 bps). Forward paper on probation - NOT a h"
 2026-12-22,swing-v1,swing_selector,search,3,2006-01-01..2014-12-31,0.0,0.0,,"v1 selectors walk-forward, champion spy_always"
+2026-12-22,swing-exposure-seeds,swing_exposure,search,3,2001-01-01..2014-12-31,3.49,54.4,,"exposure seeds walk-forward, champion trend_200"
+2026-12-22,swing-rotation-seeds,swing_rotation,search,3,2001-01-01..2014-12-31,1.08,18.9,,"rotation seeds walk-forward, champion style_mom"
+2026-12-22,swing-premium-seeds,swing_premium,search,3,2007-02-01..2014-12-31,,,,"premium seeds walk-forward, champion baseline"
+2026-12-22,swing-exposure-trend_200,swing_exposure,holdout,1,2015-01-01..2026-11-30,0.53,10.0,fail,trend_200 one look; bar 2.13
+2026-12-22,swing-rotation-style_mom,swing_rotation,holdout,1,2015-01-01..2026-11-30,-0.11,-2.0,fail,style_mom one look; bar 2.13

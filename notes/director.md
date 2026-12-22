@@ -81,3 +81,13 @@ every weekday. Every drop note states the reason (the Scout reads state/dropped_
 - Autonomy: 3 logged-out days 12-14/15/16 (from the 12-12 run) broke the streak (now 0/1, best 4). User must keep Claude
   logged in - already alerted; it's the main autonomy drag this week, not a team defect.
 - New auditor report lands after me today (12-19) - read & respond next run.
+- **2026-12-22 (user session): the monthly goal is now THREE TRACKS (swing/TRACKS.md, tools/swing_tracks.py).** All 9
+  seeds ran; every track champion is still SPY. Lessons for the Scout lanes (from development + the one look each):
+  - exposure: trend_200 (SPY > 200-day) was the best dev result ever (alpha t 3.49, worst drop -13% vs -51%) because
+    2001-02 and 2008 were SLOW bear markets; on 2015-26 it FAILED (alpha t 0.53): the drops were fast (2018 Q4, 2020,
+    2022), a monthly 200-day rule exits late and re-enters late. It still lifted up-months 67% -> 73% and cut the worst
+    drop -24% -> -17%, at -3.9%/yr CAGR. Challengers should be faster or volatility-based, not another slow trend rule.
+  - rotation: sector and style momentum had no edge (dev t <= 1.08; style_mom holdout t -0.11). Avoid more momentum
+    lookback variants - every try raises the bar (now 2.24 per track).
+  - premium: after costs PUT had ~0 alpha, CNDR negative (t -1.81) on 2007-14; no holdout spent. A timing rule for
+    WHEN premium is rich (not "always sell") is the open question.

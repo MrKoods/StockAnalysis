@@ -1,0 +1,40 @@
+{
+  "status": "done",
+  "strategy": "style_mom",
+  "window": [
+    "2015-01-01",
+    "2026-11-30"
+  ],
+  "bar": 2.13,
+  "verdict": "FAIL",
+  "stats": {
+    "months": 143,
+    "first": "2015-01-30",
+    "last": "2026-11-30",
+    "excess_mean_pct": -0.02,
+    "excess_t": -0.11,
+    "beat_spy_pct": 45.5,
+    "up_pct": 63.6,
+    "spy_up_pct": 67.1,
+    "cagr_pct": 12.16,
+    "spy_cagr_pct": 12.81,
+    "sharpe": 0.76,
+    "spy_sharpe": 0.89,
+    "maxdd_pct": -26.2,
+    "spy_maxdd_pct": -24.1,
+    "worst_month_pct": -9.2,
+    "spy_worst_month_pct": -12.5,
+    "months_off_spy": 128,
+    "picks": {
+      "other": 128,
+      "spy": 15
+    },
+    "alpha_mean_pct": -0.04,
+    "alpha_t": -0.2,
+    "beta": 1.02,
+    "avg_exposure": 1.0,
+    "mean_month_pct": 1.08,
+    "spy_mean_month_pct": 1.1
+  },
+  "yardstick": "excess"
+}

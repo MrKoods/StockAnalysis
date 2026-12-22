@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-22",
+  "closed_today": 0,
+  "recorded": 0,
+  "champions": {
+    "exposure": "baseline",
+    "rotation": "baseline",
+    "premium": "baseline"
+  },
+  "combined_live": {
+    "months": 0
+  }
+}

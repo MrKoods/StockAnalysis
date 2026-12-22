@@ -1,0 +1,40 @@
+{
+  "status": "done",
+  "strategy": "trend_200",
+  "window": [
+    "2015-01-01",
+    "2026-11-30"
+  ],
+  "bar": 2.13,
+  "verdict": "FAIL",
+  "stats": {
+    "months": 143,
+    "first": "2015-01-30",
+    "last": "2026-11-30",
+    "excess_mean_pct": -0.335,
+    "excess_t": -1.35,
+    "beat_spy_pct": 6.3,
+    "up_pct": 73.4,
+    "spy_up_pct": 67.1,
+    "cagr_pct": 8.95,
+    "spy_cagr_pct": 12.81,
+    "sharpe": 0.84,
+    "spy_sharpe": 0.89,
+    "maxdd_pct": -16.6,
+    "spy_maxdd_pct": -24.1,
+    "worst_month_pct": -8.8,
+    "spy_worst_month_pct": -12.5,
+    "months_off_spy": 25,
+    "picks": {
+      "spy": 118,
+      "other": 25
+    },
+    "alpha_mean_pct": 0.1,
+    "alpha_t": 0.53,
+    "beta": 0.53,
+    "avg_exposure": 0.83,
+    "mean_month_pct": 0.77,
+    "spy_mean_month_pct": 1.1
+  },
+  "yardstick": "alpha"
+}

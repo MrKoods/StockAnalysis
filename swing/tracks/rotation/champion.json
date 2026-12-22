@@ -1,0 +1,10 @@
+{
+  "strategy": "baseline",
+  "since": "2026-12-22",
+  "stage": "holdout",
+  "dev_t": 1.08,
+  "verdict": "FAIL",
+  "holdout_t": -0.11,
+  "failed": "style_mom",
+  "note": "style_mom failed its holdout"
+}

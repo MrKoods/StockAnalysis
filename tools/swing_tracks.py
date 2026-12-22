@@ -516,15 +516,20 @@ def _fmt(track: str, s: dict) -> str:
 def answer_lines() -> list[str]:
     """The tracks section of reports/ANSWER.md."""
     L = ["## The three questions behind the answer (swing/TRACKS.md)",
-         "| track | question | champion | development 2001-14 | holdout 2015-26 (one look) | live |", "|---|---|---|---|---|---|"]
+         "| track | question | champion | development 2001-14 (premium 2007-14) | holdout 2015-26 (one look) | live |",
+         "|---|---|---|---|---|---|"]
     for track in SEEDS:
         c, dev, ho = champion(track), load_json(_f(track, "dev.json"), {}), load_json(_f(track, "holdout.json"), {})
         name = c.get("strategy", "baseline")
         ds = (dev.get("seeds", {}).get(c.get("failed") or name) if dev else None)
+        devtxt = _fmt(track, ds) if ds else "-"
+        if not ds and dev.get("seeds"):                       # no seed cleared development: show the best one
+            best = max(dev["seeds"], key=lambda n: yardstick(track, dev["seeds"][n])[0])
+            devtxt = f"no seed cleared t {DEV_MIN_T}; best {best}: {_fmt(track, dev['seeds'][best])}"
         hos = f"{ho.get('verdict')} (bar t {ho.get('bar')}): {_fmt(track, ho.get('stats', {}))}" if ho.get("status") == "done" else "not run"
         lv = live_stats(track, name) if name != "baseline" else {"months": 0}
         champ = LABEL.get(name, name) + (f" ({c['failed']} failed its holdout)" if c.get("failed") else "")
-        L.append(f"| {track} | {TRACKS[track]['question']} | {champ} | {_fmt(track, ds) if ds else '-'} | {hos} | "
+        L.append(f"| {track} | {TRACKS[track]['question']} | {champ} | {devtxt} | {hos} | "
                  f"{lv.get('months', 0)} months{', ' + str(lv.get('cum_excess_pct')) + '% vs SPY' if lv.get('months') else ''} |")
     cur = [r for r in _ledger() if r["track"] == "combined"]
     if cur:
