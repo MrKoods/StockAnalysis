@@ -1,0 +1,15 @@
+{
+  "selector": "spy_always",
+  "since": "2026-12-22",
+  "stage": "dev",
+  "menu": [
+    "spy",
+    "qqq",
+    "iwm",
+    "sector_top3",
+    "tlt",
+    "ief",
+    "gld",
+    "cash"
+  ]
+}
