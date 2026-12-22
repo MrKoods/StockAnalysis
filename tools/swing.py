@@ -249,10 +249,11 @@ def sel_dual_momentum(tab, i, menu) -> tuple[str, float, float]:
     best = max(comp, key=comp.get)
     if "cash" in comp and comp[best] <= comp["cash"]:
         best = "cash"
+    if best == "spy":
+        return sel_spy(tab, i, menu)
     x = k[[f"r_{best}", "r_spy"]].dropna()
     ex = x[f"r_{best}"] - x["r_spy"]
-    return best, ((float((ex > 0).sum()) + 1) / (len(ex) + 2) if best != "spy" else float("nan")), \
-        (float((x[f"r_{best}"] > 0).sum()) + 1) / (len(x) + 2)
+    return best, (float((ex > 0).sum()) + 1) / (len(ex) + 2), (float((x[f"r_{best}"] > 0).sum()) + 1) / (len(x) + 2)
 
 
 def sel_knn(tab, i, menu) -> tuple[str, float, float]:
