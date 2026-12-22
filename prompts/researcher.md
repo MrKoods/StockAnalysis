@@ -61,6 +61,24 @@ release for 8.01; `has_text` False = not downloaded). Research tools built on re
 5. Then run `python tools/jobs.py check <id>` and `python tools/jobs.py smoke <id>` and fix until both pass
    (smoke shows only counts, never performance - that's deliberate).
 
+## SWING <id>: a monthly swing challenger (family swing_menu / swing_selector) - two files
+Read `swing/RULES.md` and the docstring + `evaluate_candidate` in `tools/swing.py` first. The harness runs the
+walk-forward itself; you never see results.
+1. `research/<id>/PLAN.md` - the rule in plain words, its mechanism (who pays you), why it should beat holding SPY
+   (or cut its drawdowns), what would kill it.
+2. `research/<id>/candidate.py` - pure code (only numpy/pandas/math; no files, no network), one of:
+   - `KIND = "menu"`, `TICKERS = [...]` (from `swing.CANDIDATE_UNIVERSE` only), `MODE = "alone"` (held every month,
+     judged vs SPY - the usual case) or `"added"` (added to the menu of the champion selector), and
+     `def weights(asof, closes) -> dict[ticker, weight]` - closes = daily closes of TICKERS up to the decision
+     close ONLY; weights sum to <= 1 (the rest is uninvested), no shorts, no leverage.
+   - `KIND = "selector"` and `def select(features, known, items) -> item or (item, p_beat)` - features = one row
+     per decision so far (`swing.FEATS`, last row = now), known = item returns of months already finished
+     (`r_<item>` columns), items = the menu names. Return "spy" when unsure.
+   One rule, no parameter search: every candidate tried raises everyone's holdout bar (Bonferroni over all tries).
+3. `python tools/swing.py check <id>` and `python tools/swing.py smoke <id>` until both pass (smoke shows counts
+   only). The dispatcher commits; the harness runs development 2006-2014, the Skeptic panel reviews, then ONE
+   holdout look 2015-2026. After the first result `candidate.py` is frozen (candidate.lock).
+
 ## FIX <id>
 The prompt includes the error. Fix `test.py`/`strategy.py` only. Do NOT change plan.json after it was
 committed (windows, variants, costs) - the harness refuses a changed plan and the idea dies. Run check + smoke.

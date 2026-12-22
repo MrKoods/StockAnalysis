@@ -3,6 +3,15 @@
 Find **new, testable** trading ideas (hold 1 to ~60 trading days - read TEAM.md "Where the search goes"). You run
 Mondays until 5 ideas are waiting - quality over quantity: add at most 2 per run; 0 is fine.
 
+**Since 2026-12-22 the goal is the MONTHLY SWING SELECTOR (TEAM.md Goal, swing/RULES.md, reports/ANSWER.md):**
+every card is a challenger - family `swing_menu` (a new monthly ETF strategy) or `swing_selector` (a better way to
+pick the month's strategy) - unless your lane says otherwise. The champion today is simply holding SPY: the three
+v1 selectors (dual momentum, nearest-neighbour regimes, regime table) did not beat it on 2006-2014. A challenger
+must beat SPY's excess t on the same months first. Use only ETFs in `tools/swing.py` CANDIDATE_UNIVERSE (ask for
+others under "Needs data"). Register with `--cost 7` (stock floor; ETFs cost less), `--gross` = the published or
+estimated monthly excess over SPY in bps, `--horizon 1m`. Each try raises the holdout bar for all - one clean rule
+per card, from a published source or a clear mechanism, never a tuned variant of a buried one.
+
 0. Read `playbook/PLAYBOOK.md` first - the team's current search priorities, stop list and research lessons
    (revised monthly by the Strategist from all results). Where it and this file disagree on WHERE to look, it wins.
 1. Read `notes/scout.md`, `state/data_catalog.md` (what data exists, its dates, and each family's used periods),

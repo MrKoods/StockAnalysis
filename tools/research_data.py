@@ -105,7 +105,10 @@ def _bars(folder: str, tickers) -> dict[str, pd.DataFrame]:
     return out
 
 
-ETFS = {"SPY", "IWM", "IJR", "IJH", "MDY", "QQQ", "DIA", "VTI"}   # index/hedge funds in data/daily, not stocks
+ETFS = {"SPY", "IWM", "IJR", "IJH", "MDY", "QQQ", "DIA", "VTI",   # index/hedge funds in data/daily, not stocks
+        # added 2026-12-22 for the monthly swing selector (tools/swing.py)
+        "XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY", "TLT", "IEF", "SHY", "GLD",
+        "EFA", "EEM", "VNQ", "DBC", "HYG", "LQD", "TIP", "SLV", "BIL"}
 # Hedge each index's trades with ITS OWN index fund (added 2026-11-13): small-cap longs hedged with SPY carried
 # the small-cap-vs-large-cap swing as noise - five sp600 longs in a row came out negative.
 HEDGE = {"sp500": "SPY", "sp400": "IJH", "sp600": "IJR"}

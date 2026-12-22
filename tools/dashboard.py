@@ -264,6 +264,28 @@ def step_ins(today: date, days: int = HEALTH_DAYS) -> tuple[int, int]:
         return 0, 0
 
 
+def swing_card(src: str) -> str:
+    """The goal since 2026-12-22: the monthly answer, first on the page (tools/swing.py, swing/RULES.md)."""
+    try:
+        import swing
+        lines = swing.summary_lines()
+        dev = load_json(swing.DEV_OUT, {}).get("selectors", {})
+    except Exception as e:  # noqa: BLE001 - a missing piece never breaks the page
+        return f'<section class="card"><h2>The monthly answer</h2><p class="cap">not available: {esc(e)}</p></section>'
+    rows = [[n, s.get("months", 0), f"{s.get('excess_mean_pct', 0):+.2f}%", s.get("excess_t", 0),
+             f"{s.get('beat_spy_pct', 0)}%", f"{s.get('maxdd_pct', 0)}% ({s.get('spy_maxdd_pct', 0)}%)"]
+            for n, s in dev.items()]
+    return (f'<section class="card"><h2>The monthly answer: what beats holding SPY next month?</h2>'
+            f'<p class="cap">Each month a script picks from a menu of ETF strategies tested on 20 years of data, '
+            f'judged only against holding SPY, with rules <a href="{src}/swing/RULES.md">fixed before any result</a>. '
+            f'The agents propose challengers; a challenger replaces the champion only after one look at data it '
+            f'never saw. Full answer: <a href="{src}/reports/ANSWER.md">ANSWER.md</a>.</p>'
+            f'<ul class="g">{"".join(f"<li>{esc(x)}</li>" for x in lines)}</ul>'
+            + (table(["Selector (development 2006-14)", "Months", "Avg vs SPY / month", "t", "Beat SPY",
+                      "Worst drop (SPY)"], rows, "First development run: none beat SPY") if rows else "")
+            + "</section>")
+
+
 # ---------------------------------------------------------------- pieces
 def tile(label: str, value: str, note: str = "", cost: bool = False) -> str:
     t = (f'<div class="tile"><div class="tl">{esc(label)}</div><div class="tv">{esc(value)}</div>'
@@ -550,6 +572,8 @@ pre-registered test passes, and no profit is claimed. Updated {now:%Y-%m-%d %H:%
 <div class="links"><a href="{src}/CASE_STUDY.md">Case study</a><a href="{repo}/tree/team">Source code</a>
 <a href="{src}/TEAM.md">Charter and hard limits</a><a href="{src}/tools/dispatch.py">The daily loop</a>
 <a href="#glossary">Glossary</a></div>
+
+{swing_card(src)}
 
 <div class="sect">Running it unattended</div>
 <div class="kpis">{kpis_ops}</div>

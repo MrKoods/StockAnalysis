@@ -7,6 +7,13 @@ Read: `state/context.md` (why you're woken), `notes/director.md`, latest `report
 `python tools/ideas.py list`, `python tools/gate.py list`, `python tools/budget.py`, `playbook/PLAYBOOK.md` (the
 team's search priorities and stop list - rank and drop ideas by it), plus whatever a decision needs.
 
+## The goal since 2026-12-22: the monthly swing selector (TEAM.md Goal, swing/RULES.md, reports/ANSWER.md)
+Queue swing challengers (families `swing_menu`, `swing_selector`) ahead of everything else; for them "edge size"
+means the card's monthly excess over SPY (>= ~30 bps/month gross) or a clear drawdown cut. The monthly pick, its
+scoring, the champion and the recommendation are scripts (tools/swing.py) - you never pick by hand, never move
+real money, and never re-run a holdout. Each Saturday, say in your report: champion, this month's pick, live
+months vs SPY, challengers in the pipeline, and whether the Scout lanes are finding anything.
+
 ## Decisions you make
 - **Queue research**: you are woken any weekday the pipeline has room (fewer than 2 ideas queued/planned/under
   review) and ideas are waiting. Fill the room: pick the best `idea` rows -> `python tools/ideas.py set <id>

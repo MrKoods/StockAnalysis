@@ -49,6 +49,7 @@ import publish
 import quotes
 import scan_ops
 import screen
+import swing
 from common import (LIVE_V2, LIVE_V3, LIVE_V4, LOGGED_OUT_RX, LOGIN_HELP, OUTBOX, PYTHON, STATE, TEAM, commit, git,
                     load_json, log, now_pt, post, save_json, stopped)
 
@@ -130,7 +131,12 @@ def research_work() -> str | None:
             if (d / f).exists():
                 return f"FIX {iid}: {f} says: " + (d / f).read_text(encoding="utf-8", errors="replace")[-400:]
     for iid in in_stage("queued"):
-        if not (TEAM / "research" / iid / "plan.json").exists():
+        d = TEAM / "research" / iid
+        if str((ideas.get(iid) or {}).get("family", "")).startswith("swing_"):
+            if not (d / "candidate.py").exists():
+                return (f"SWING {iid} (monthly swing challenger: write research/{iid}/PLAN.md and candidate.py - "
+                        f"prompts/researcher.md SWING, swing/RULES.md)")
+        elif not (d / "plan.json").exists():
             return f"RESEARCH {iid} (write its plan, test and strategy)"
     return None
 
@@ -371,13 +377,15 @@ PANELS = {
                     "(family honesty, hedge) only."),
     ],
     "scout": [
-        ("etf", "LANE etf: playbook priority #1 only - ETF / index-level risk premia and forced flows (overnight vs "
-                "intraday, rebalance and month-end flows, macro-announcement premia)."),
-        ("longhold", "LANE longhold: playbook priority #2 only - longer holds (10-60 trading days) at the close, "
-                     "slow-moving mechanisms (drift, index changes, fund flows) across the S&P 1500."),
-        ("vol", "LANE vol: playbook priority #3 only - volatility-premium timing with free CBOE data, and option "
-                "rules for the forward record (paper/options). vix-ts-regime-long is already on probation - don't "
-                "re-propose it or a renamed variant."),
+        # Monthly swing goal (user 2026-12-22, swing/RULES.md): every lane proposes CHALLENGERS to the champion.
+        ("menu", "LANE menu: a NEW monthly strategy for the swing menu (family swing_menu) - an ETF rotation, timing or "
+                 "allocation rule on tools/swing.py CANDIDATE_UNIVERSE that could beat holding SPY over a month, "
+                 "e.g. trend/absolute-momentum switches, cross-asset momentum, risk parity, seasonality."),
+        ("selector", "LANE selector: a better way to CHOOSE each month's strategy (family swing_selector) - new "
+                     "market-state signals, honest probability calibration, ensembles, fewer but surer switches."),
+        ("risk", "LANE risk: rules that cut the worst months while keeping most of SPY's return (family swing_menu, "
+                 "aiming for the DEFENSIVE verdict or better) - volatility targeting, drawdown control, defensive "
+                 "rotation. Defined-risk option sleeves only as a forward record (paper/options), never backtested."),
     ],
 }
 
@@ -792,7 +800,7 @@ def main(argv: list[str]) -> int:
                                                                ("daily bars", daily_bars.run)]
                                                               if today.weekday() == 5 else []) + [
                 ("cboe history", cboe_history.run), ("screen", screen.run), ("fill costs", fill_costs.write),
-                ("catalog", catalog.write)]:
+                ("swing selector", swing.daily), ("catalog", catalog.write)]:
             try:
                 log(job(), "dispatch")
             except Exception as e:

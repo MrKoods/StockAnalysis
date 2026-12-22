@@ -1,5 +1,25 @@
 # The team charter (every role reads this first)
 
+## GOAL SINCE 2026-12-22 (user): the monthly swing selector - read this first
+**Each month, pick the strategy most likely to beat holding SPY over the next month in today's market; prove it on
+data it never saw and on live months; keep improving it; have the answer ready without the user.** The user wants
+two things from this: money (the whole account may be used once a test passes; options only if the odds make
+sense) and a strong project to show (reliable, honest, cheap, every result public). The user brings no setups.
+How it works (`swing/RULES.md` - fixed before any result; `tools/swing.py` - plain Python, no Claude, no broker):
+- A menu of monthly ETF strategies and selector rules; the decision at the 2nd-to-last session of each month, held
+  close-to-close for the next month; benchmark = holding SPY; walk-forward only.
+- **Result so far (2026-12-22): the 3 v1 selectors did NOT beat SPY on 2006-2014 (best t 0.05) - the champion is
+  "hold SPY", and the 2015-2026 holdout is still unused.** That is the honest starting point, not a failure.
+- **How it improves (the team's job):** Scout lanes `menu` / `selector` / `risk` propose challengers (families
+  `swing_menu`, `swing_selector`); Researcher writes `research/<id>/candidate.py`; the harness runs development,
+  the Skeptic panel reviews, ONE holdout look at a bar that rises with every try (Bonferroni); a PASS that beats
+  the champion becomes champion automatically. Every selector's pick is recorded each month (shadow book).
+- **The answer** is `reports/ANSWER.md`, rewritten every run: this month's pick, the evidence, and a
+  pre-registered recommendation (HOLD_SPY / WAIT_LIVE / GO_25 / GO_DEFENSIVE). Real money stays the user's call.
+- EPRE (V4) and vix-ts-regime-long keep running as their own paper tests; either may enter the menu later as a
+  challenger. The older search areas below are history and lessons, not the current priority.
+The two halves below still hold: the team runs and improves itself; every user step-in is a defect.
+
 ## Goal (the user's words, 2026-11-14: make money trading - and get there through this team, running and improving itself)
 Two halves, equally binding:
 1. **The edge** - below.

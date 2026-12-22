@@ -46,6 +46,9 @@ FAMILY = "swing_selector"
 # ---------------------------------------------------------------- the pre-registered setup (swing/RULES.md)
 SECTORS = ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"]
 ETF_UNIVERSE = ["SPY", "QQQ", "IWM", "DIA", "MDY", "IJR", *SECTORS, "TLT", "IEF", "SHY", "GLD"]
+# More ETFs a CHALLENGER menu item may use (added 2026-12-22, after the v1 run; not part of menu v1).
+EXTRA = ["EFA", "EEM", "VNQ", "DBC", "HYG", "LQD", "TIP", "SLV", "BIL", "VTI"]
+CANDIDATE_UNIVERSE = ETF_UNIVERSE + EXTRA
 CHEAP = {"SPY", "QQQ", "IWM", "DIA"}       # measured Webull spreads ~0.5 bps round trip; charged 2 (fill_costs.ETF)
 CHEAP_RT_BPS, OTHER_RT_BPS = 2.0, 5.0      # every period is charged a full round trip (conservative)
 DEV = ("2006-01-01", "2014-12-31")         # periods whose EXIT falls in this window
@@ -97,7 +100,7 @@ def _read(t: str) -> pd.Series | None:
 
 
 def prices(tickers=None) -> pd.DataFrame:
-    cols = {t: s for t in (tickers or ETF_UNIVERSE) if (s := _read(t)) is not None}
+    cols = {t: s for t in (tickers or CANDIDATE_UNIVERSE) if (s := _read(t)) is not None}
     return pd.DataFrame(cols).sort_index()
 
 
@@ -112,14 +115,14 @@ def refresh() -> str:
     """Today's closes for the menu ETFs (the Saturday full refresh is too late for a month-end decision)."""
     import daily_bars
     from common import atomic
-    got = daily_bars.fetch(ETF_UNIVERSE)
+    got = daily_bars.fetch(CANDIDATE_UNIVERSE)
     n = 0
     for t, df in got.items():
         if daily_bars.better(df, DAILY / f"{t}.parquet"):
             atomic(DAILY / f"{t}.parquet", df.to_parquet)
             n += 1
     last = _read("SPY")
-    return f"swing prices: {n}/{len(ETF_UNIVERSE)} refreshed, SPY through {last.index.max().date() if last is not None else '?'}"
+    return f"swing prices: {n}/{len(CANDIDATE_UNIVERSE)} refreshed, SPY through {last.index.max().date() if last is not None else '?'}"
 
 
 # ---------------------------------------------------------------- periods, features, item returns
@@ -246,6 +249,8 @@ def sel_dual_momentum(tab, i, menu) -> tuple[str, float, float]:
     last6 = k.tail(6)
     comp = {it: float((1 + last6[f"r_{it}"]).prod() - 1) for it in _items(tab, menu)
             if last6[f"r_{it}"].notna().all()}
+    if not comp:
+        return sel_spy(tab, i, menu)
     best = max(comp, key=comp.get)
     if "cash" in comp and comp[best] <= comp["cash"]:
         best = "cash"
@@ -466,39 +471,67 @@ def _save_ledger(rows: list[dict]) -> None:
     tmp.replace(LEDGER)
 
 
-def decide(today: date, px: pd.DataFrame | None = None, vx: pd.Series | None = None) -> list[dict]:
-    """Record every selector's pick for the month ahead (shadow book), the champion's marked. Runs on the decision
-    day; if that dispatch was missed, on the next session (entry then moves to the following close)."""
-    dec, last = month_dates(today)
+def target_month(today: date) -> tuple[str, date, date] | None:
+    """(holding month 'YYYY-MM', entry close, exit close) a pick made today would be for, or None.
+    Normal: on the 2nd-to-last session (or, if that run was missed, the last one) for next month. If both were
+    missed (PC off), up to the 5th session of a month for that same month, entry at the next close."""
     ny = _nyse()
-    if not (dec <= today < next_month_last(today) and ny.is_session(today)):
+    if not ny.is_session(today):
+        return None
+    dec, last = month_dates(today)
+    if dec <= today <= last:
+        entry = last if today < last else ny.next_session(today)
+        return f"{last + timedelta(days=5):%Y-%m}", entry, next_month_last(today)
+    first = ny.session_on_or_after(date(today.year, today.month, 1))
+    nth, d = 1, first
+    while d < today:
+        d, nth = ny.next_session(d), nth + 1
+    if nth <= 5:
+        return f"{today:%Y-%m}", ny.next_session(today), last
+    return None
+
+
+def _now_table(px, vx, asof, entry, exit_, menu=None):
+    tab = table(px, vx, menu)
+    now = {"decision": asof, "entry": pd.Timestamp(entry), "exit": pd.Timestamp(exit_), **features(px, vx, asof)}
+    return pd.concat([tab[tab["decision"] < asof], pd.DataFrame([now])], ignore_index=True)
+
+
+def decide(today: date, px: pd.DataFrame | None = None, vx: pd.Series | None = None) -> list[dict]:
+    """Record every selector's pick (built-in and promoted challengers) for the month ahead - the shadow book -
+    with the champion's row marked."""
+    tgt = target_month(today)
+    if not tgt:
         return []
-    month = f"{last + timedelta(days=5):%Y-%m}"                     # the month the position is held through
+    month, entry, exit_ = tgt
     rows = _ledger()
     if any(r["month"] == month for r in rows):
         return []
-    if today > last:                                                # too late for this month's period
-        return []
-    px = prices() if px is None else px
-    vx = vix() if vx is None else vx
+    px = (prices() if px is None else px).loc[:pd.Timestamp(today)]     # never anything after today
+    vx = (vix() if vx is None else vx).loc[:pd.Timestamp(today)]
     asof = px["SPY"].dropna().index.max()
     if asof.date() < today - timedelta(days=4):
         raise RuntimeError(f"swing: prices stale ({asof.date()}) - no pick recorded")
-    entry = last if today < last else ny.next_session(today)
-    tab = table(px, vx)
-    f = features(px, vx, asof)
-    now = {"decision": asof, "entry": pd.Timestamp(entry), "exit": pd.Timestamp(next_month_last(today)), **f}
-    tab = pd.concat([tab[tab["decision"] < asof], pd.DataFrame([now])], ignore_index=True)
-    champ = load_json(CHAMPION, {}).get("selector", "spy_always")
-    new = []
+    tab = _now_table(px, vx, asof, entry, exit_)
+    c = load_json(CHAMPION, {})
+    champ = c.get("selector", "spy_always")
+    picks = {}
     for name, fn in SELECTORS.items():
         item, p_beat, p_up = fn(tab, len(tab) - 1, MENU)
-        w = item_weights(item, px, asof)
+        picks[name] = (item, item_weights(item, px, asof), p_beat, p_up)
+    for iid in c.get("challengers", []):
+        res, err = run_candidate(iid, "pick", str(asof.date()), str(entry), str(exit_))
+        if res:
+            picks[iid] = (res["item"], res["weights"], res.get("p_beat", float("nan")), res.get("p_up", float("nan")))
+        else:
+            log(f"swing: challenger {iid} could not pick: {err[-300:]}", "dispatch")
+    new = []
+    for name, (item, w, p_beat, p_up) in picks.items():
         new.append({"month": month, "selector": name, "champion": "yes" if name == champ else "",
                     "decided_on": str(today), "features_asof": str(asof.date()), "entry": str(entry),
-                    "exit": str(next_month_last(today)), "item": item, "weights": json.dumps(w),
-                    "p_beat": "" if pd.isna(p_beat) else round(p_beat, 3), "p_up": "" if pd.isna(p_up) else round(p_up, 3),
-                    "status": "open"})
+                    "exit": str(exit_), "item": item, "weights": json.dumps(w),
+                    "p_beat": "" if p_beat is None or pd.isna(p_beat) else round(float(p_beat), 3),
+                    "p_up": "" if p_up is None or pd.isna(p_up) else round(float(p_up), 3), "status": "open"})
     _save_ledger(rows + new)
     return new
 
@@ -617,6 +650,33 @@ def write_answer(today: date) -> str:
     return code
 
 
+def summary_lines() -> list[str]:
+    """Short plain lines for the daily report and the dashboard (no AI, from the records)."""
+    c = load_json(CHAMPION, {})
+    code, words = recommendation()
+    champ = c.get("selector", "spy_always")
+    out = [f"Champion: {'hold SPY (nothing has beaten it on unseen data yet)' if champ == 'spy_always' else champ} "
+           f"- recommendation {code}"]
+    cur = [r for r in _ledger() if r["champion"] == "yes"]
+    if cur:
+        p = cur[-1]
+        pb = f", {float(p['p_beat']):.0%} chance to beat SPY" if p["p_beat"] else ""
+        out.append(f"Pick for {p['month']}: {LABEL.get(p['item'], p['item'])}{pb} (held {p['entry']} -> {p['exit']})")
+    live = live_stats()
+    if live.get("months"):
+        out.append(f"Live: {live['months']} month(s), beat SPY {live['beat_spy_pct']}% of them, "
+                   f"{live['cum_excess_pct']:+.2f}% vs SPY in total")
+    try:
+        import ideas
+        pipe = [r["id"] for r in ideas.load() if str(r.get("family", "")).startswith("swing_")
+                and r["stage"] not in ("dead", "dropped", "passed")]
+        out.append(f"Challengers in the pipeline: {len(pipe)}; tried so far {tried()}; next holdout bar t "
+                   f"{holdout_bar(tried() + 1)}")
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def daily(today: date | None = None) -> str:
     """The dispatcher's step: refresh prices, close finished months, record picks on decision day, write status."""
     from common import now_pt
@@ -669,29 +729,30 @@ def _load_candidate(iid: str):
     return mod
 
 
-def evaluate_candidate(iid: str, window: tuple[str, str]) -> dict:
-    """menu: the champion selector re-run with the new item added (it must improve the champion).
-    selector: run like the v1 selectors. Both on `window` only."""
-    mod = _load_candidate(iid)
-    px, vx = prices(), vix()
-    champ = load_json(CHAMPION, {}).get("selector", "spy_always")
-    base_sel = champ if champ != "spy_always" else "knn_regime"
-    if mod.KIND == "menu":
-        bad = [t for t in mod.TICKERS if t not in ETF_UNIVERSE]
-        if bad:
-            raise SystemExit(f"menu tickers must be in the ETF universe {ETF_UNIVERSE}: {bad}")
-        menu = dict(MENU)
-        menu[iid] = lambda p, d: {t: float(x) for t, x in mod.weights(d, p[list(mod.TICKERS)].copy()).items()
-                                  if t in mod.TICKERS and x > 0}
-        tab = table(px, vx, menu)
-        with_ = stats(walk(tab, SELECTORS[base_sel], menu, *window))
-        without = stats(walk(table(px, vx), SELECTORS[base_sel], None, *window))
-        alone = stats(pd.DataFrame({"exit": tab["exit"], "item": iid, "p_beat": np.nan, "p_up": np.nan,
-                                    "r": tab[f"r_{iid}"], "spy": tab["r_spy"]}).dropna(subset=["r", "spy"])
-                      .pipe(lambda w: w[(w["exit"] >= window[0]) & (w["exit"] <= window[1])]))
-        return {"kind": "menu", "selector": base_sel, "with_item": with_, "without_item": without, "item_alone": alone,
-                "score_t": with_.get("excess_t", 0), "baseline_t": without.get("excess_t", 0)}
+def _cand_menu(iid: str, mod) -> dict:
+    bad = [t for t in mod.TICKERS if t not in CANDIDATE_UNIVERSE]
+    if bad:
+        raise SystemExit(f"menu tickers must be in {CANDIDATE_UNIVERSE}: {bad}")
+    menu = dict(MENU)
+    menu[iid] = lambda p, d: _no_leverage({t: float(x) for t, x in mod.weights(d, p[list(mod.TICKERS)].copy()).items()
+                                           if t in mod.TICKERS and x > 0})
+    return menu
 
+
+def _no_leverage(w: dict[str, float]) -> dict[str, float]:
+    """Weights may sum to at most 1 (the rest is uninvested): no leverage, whatever a candidate returns."""
+    tot = sum(w.values())
+    return {t: x / tot for t, x in w.items()} if tot > 1 else w
+
+
+def _base_selector() -> str:
+    """The built-in selector a MODE='added' menu item is judged with: the champion if it is a built-in one that
+    can leave SPY, else knn_regime (the best v1 dev result)."""
+    ch = load_json(CHAMPION, {}).get("selector", "spy_always")
+    return ch if ch in SELECTORS and ch != "spy_always" else "knn_regime"
+
+
+def _cand_selector_fn(mod):
     def fn(tab, i, menu):
         k = _known(tab, i)
         out = mod.select(tab.iloc[: i + 1][["decision", *FEATS]].copy(),
@@ -699,18 +760,95 @@ def evaluate_candidate(iid: str, window: tuple[str, str]) -> dict:
         item = out[0] if isinstance(out, tuple) else out
         p = float(out[1]) if isinstance(out, tuple) and len(out) > 1 else float("nan")
         return (item if item in menu else "spy"), p, float("nan")
-    tab = table(px, vx)
-    s = stats(walk(tab, fn, None, *window))
-    champ_s = stats(walk(tab, SELECTORS[base_sel], None, *window))
-    return {"kind": "selector", "stats": s, "champion": base_sel, "champion_stats": champ_s,
-            "score_t": s.get("excess_t", 0), "baseline_t": champ_s.get("excess_t", 0)}
+    return fn
 
 
-def run_candidate(iid: str, phase: str) -> tuple[dict | None, str]:
+def _alone_fn(iid: str):
+    """A menu item held every month, as its own selector (its P(beat SPY) = smoothed win rate so far)."""
+    def fn(tab, i, menu):
+        x = _known(tab, i)[[f"r_{iid}", "r_spy"]].dropna()
+        ex = x[f"r_{iid}"] - x["r_spy"]
+        ex = ex[ex.abs() > 1e-9]                     # months it simply held SPY are ties, not losses
+        p = (float((ex > 0).sum()) + 1) / (len(ex) + 2) if len(ex) else float("nan")
+        u = (float((x[f"r_{iid}"] > 0).sum()) + 1) / (len(x) + 2) if len(x) else float("nan")
+        return iid, p, u
+    return fn
+
+
+def candidate_fn(iid: str, mod):
+    """(selector function, menu) this candidate is judged and traded with."""
+    if mod.KIND == "menu":
+        menu = _cand_menu(iid, mod)
+        if getattr(mod, "MODE", "alone") == "added":
+            return SELECTORS[_base_selector()], menu
+        return _alone_fn(iid), menu
+    return _cand_selector_fn(mod), MENU
+
+
+def evaluate_candidate(iid: str, window: tuple[str, str]) -> dict:
+    """The candidate's walk-forward on `window`, next to the champion's on the same months."""
+    mod = _load_candidate(iid)
+    px, vx = prices(), vix()
+    fn, menu = candidate_fn(iid, mod)
+    s = stats(walk(table(px, vx, menu), fn, menu, *window))
+    ch = load_json(CHAMPION, {}).get("selector", "spy_always")
+    base = (stats(walk(table(px, vx), SELECTORS[ch], None, *window)) if ch in SELECTORS else {"excess_t": 0.0})
+    return {"kind": mod.KIND, "mode": getattr(mod, "MODE", "alone") if mod.KIND == "menu" else "",
+            "stats": s, "champion": ch, "champion_stats": base,
+            "score_t": s.get("excess_t", 0.0), "score_mean_pct": s.get("excess_mean_pct", 0.0),
+            "baseline_t": base.get("excess_t", 0.0)}
+
+
+def pick_candidate(iid: str, asof: str, entry: str, exit_: str) -> dict:
+    mod = _load_candidate(iid)
+    px, vx = prices(), vix()
+    fn, menu = candidate_fn(iid, mod)
+    tab = _now_table(px, vx, pd.Timestamp(asof), entry, exit_, menu)
+    item, p_beat, p_up = fn(tab, len(tab) - 1, menu)
+    return {"item": item, "weights": item_weights(item, px, pd.Timestamp(asof), menu),
+            "p_beat": None if pd.isna(p_beat) else p_beat, "p_up": None if pd.isna(p_up) else p_up}
+
+
+def dev_ok(res: dict) -> tuple[bool, str]:
+    """A challenger may go to review only if it clears what v1 had to: mean excess > 0, t >= DEV_MIN_T, and it
+    beats the current champion on the same development months."""
+    t, m, b = res.get("score_t", 0), res.get("score_mean_pct", 0), res.get("baseline_t", 0)
+    if m <= 0 or t < DEV_MIN_T:
+        return False, f"dev excess {m:+.2f}%/month, t {t} (needs > 0 and t >= {DEV_MIN_T})"
+    if t <= b:
+        return False, f"dev t {t} does not beat the champion's {b}"
+    return True, f"dev excess {m:+.2f}%/month, t {t} (champion {b})"
+
+
+def promote(iid: str, ho: dict) -> tuple[bool, str]:
+    """After a challenger's one holdout look: champion if PASS (or DEFENSIVE while the champion is SPY) and it beats
+    the champion's holdout t. Live-tracked in the shadow book either way once it passed."""
+    v = ho.get("verdict")
+    c = load_json(CHAMPION, {})
+    cur_t = float(c.get("holdout_t") or 0.0)
+    if v not in ("PASS", "DEFENSIVE"):
+        return False, f"holdout {v}"
+    c.setdefault("challengers", [])
+    if iid not in c["challengers"]:
+        c["challengers"].append(iid)
+    takes = (v == "PASS" and float(ho["stats"].get("excess_t", 0)) > cur_t) or \
+            (v == "DEFENSIVE" and c.get("selector", "spy_always") == "spy_always")
+    if takes:
+        c.setdefault("history", []).append({"date": str(date.today()), "from": c.get("selector"), "to": iid,
+                                            "verdict": v, "holdout_t": ho["stats"].get("excess_t")})
+        c.update(selector=iid, stage="holdout", verdict=v, holdout_t=ho["stats"].get("excess_t"), since=str(date.today()))
+        save_json(CHAMPION, c)
+        save_json(HOLDOUT_OUT, {**ho, "selector": iid, "status": "done"})
+        return True, f"new champion ({v}, holdout t {ho['stats'].get('excess_t')})"
+    save_json(CHAMPION, c)
+    return False, f"{v} but does not beat the champion (holdout t {ho['stats'].get('excess_t')} vs {cur_t}); tracked live"
+
+
+def run_candidate(iid: str, phase: str, *extra: str) -> tuple[dict | None, str]:
     """In a child process (the candidate's code is never imported into the dispatcher)."""
     if probs := cand_problems(iid):
         return None, "; ".join(probs)
-    r = subprocess.run([PYTHON, str(ROOT / "tools" / "swing.py"), "_child", iid, phase], cwd=ROOT,
+    r = subprocess.run([PYTHON, str(ROOT / "tools" / "swing.py"), "_child", iid, phase, *extra], cwd=ROOT,
                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45 * 60)
     line = next((x for x in r.stdout.splitlines()[::-1] if x.startswith("@@RESULT@@")), None)
     if r.returncode or not line:
@@ -718,18 +856,22 @@ def run_candidate(iid: str, phase: str) -> tuple[dict | None, str]:
     return json.loads(line[len("@@RESULT@@"):]), ""
 
 
-def _child(iid: str, phase: str) -> None:
-    window = {"dev": DEV, "holdout": HOLDOUT, "smoke": (DEV[0], "2008-12-31")}[phase]
-    res = evaluate_candidate(iid, window)
-    if phase == "smoke":                                          # counts only, never performance
-        s = res.get("with_item") or res.get("stats") or {}
-        res = {"kind": res["kind"], "months": s.get("months"), "months_off_spy": s.get("months_off_spy")}
+def _child(iid: str, phase: str, *extra: str) -> None:
+    if phase == "pick":
+        res = pick_candidate(iid, *extra)
+    else:
+        window = {"dev": DEV, "holdout": HOLDOUT, "smoke": (DEV[0], "2008-12-31")}[phase]
+        res = evaluate_candidate(iid, window)
+        if phase == "smoke":                                      # counts only, never performance
+            s = res.get("stats") or {}
+            res = {"kind": res["kind"], "mode": res.get("mode"), "months": s.get("months"),
+                   "months_off_spy": s.get("months_off_spy"), "picks": s.get("picks")}
     print("@@RESULT@@" + json.dumps(res, default=str))
 
 
 def main(argv: list[str]) -> int:
     if argv[:1] == ["_child"]:
-        _child(argv[1], argv[2])
+        _child(*argv[1:])
         return 0
     cmd = argv[0] if argv else "daily"
     if cmd == "refresh":

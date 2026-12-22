@@ -79,3 +79,19 @@ def _no_real_state_writes():
     if _hits:
         pytest.fail("test wrote the REAL state/ folder (patch the module's STATE/path to tmp_path): "
                     + ", ".join(sorted(set(_hits))[:5]), pytrace=False)
+
+
+# ---------- the monthly swing selector's live files (2026-12-22) ----------
+# swing/ holds the pre-registered rules, the champion and the live ledger - committed evidence. No test may touch
+# them, and no test may download prices (swing.refresh) or post a monthly pick.
+@pytest.fixture(autouse=True)
+def _isolate_swing(monkeypatch, tmp_path_factory):
+    import swing
+    d = tmp_path_factory.mktemp("swing")
+    for name in ("LEDGER", "STATUS", "CHAMPION", "DEV_OUT", "HOLDOUT_OUT"):
+        monkeypatch.setattr(swing, name, d / getattr(swing, name).name)
+    monkeypatch.setattr(swing, "SW", d)
+    monkeypatch.setattr(swing, "ANSWER", d / "ANSWER.md")
+    monkeypatch.setattr(swing, "refresh", lambda: "swing prices: test stub")
+    import common as _c
+    monkeypatch.setattr(_c, "post", lambda *a, **k: True)

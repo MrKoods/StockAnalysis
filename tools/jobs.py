@@ -425,12 +425,115 @@ def do_holdout(iid: str, dry_run: bool) -> None:
         bury(iid, why)
 
 
+# ---------- monthly swing challengers (user 2026-12-22; swing/RULES.md) ----------
+def is_swing(r: dict) -> bool:
+    return str(r.get("family", "")).startswith("swing_")
+
+
+def swing_step(r: dict, dry_run: bool) -> tuple[str | None, str]:
+    """Moves a swing challenger (research/<id>/PLAN.md + candidate.py) along. Returns (what happened, new stage).
+    Skeptic verdicts are handled by the shared code in advance()."""
+    import swing
+    iid, stage = r["id"], r["stage"]
+    d = RESEARCH / iid
+    lock = d / "candidate.lock"
+    if stage == "queued" and (d / "candidate.py").exists():
+        probs = swing.cand_problems(iid)
+        if probs:
+            if not dry_run:
+                (d / "plan_problems.txt").write_text("\n".join(probs), encoding="utf-8")
+            return f"{iid}: candidate has problems: {probs[:3]}", stage
+        if not all(git("log", "--format=%H", "--", f"research/{iid}/{f}") for f in ("PLAN.md", "candidate.py")):
+            return None, stage
+        (d / "plan_problems.txt").unlink(missing_ok=True)
+        if not dry_run:
+            ideas.set_stage(iid, "planned", "candidate committed")
+        stage = "planned"
+    if stage in ("awaiting_review", "skeptic_pass") and lock.exists() \
+            and lock.read_text().strip() != plan_hash(iid, "candidate.py"):
+        if not dry_run:
+            bury(iid, "candidate.py changed after it was committed (pre-registration broken)")
+        return f"{iid}: candidate changed - dead", "dead"
+    if stage == "planned" and not (d / "train_result.json").exists():
+        if dry_run:
+            return f"{iid}: would run the swing development walk-forward", stage
+        res, err = swing.run_candidate(iid, "dev")
+        if res is None:
+            (d / "train_error.txt").write_text(err, encoding="utf-8")
+            return f"{iid}: swing dev run failed", stage
+        (d / "train_error.txt").unlink(missing_ok=True)
+        lock.write_text(plan_hash(iid, "candidate.py"), encoding="utf-8")    # a result exists: freeze the code
+        ok, why = swing.dev_ok(res)
+        save_json(d / "train_result.json", res | {"dev_ok": ok, "why": why, "bar_if_passed": swing.holdout_bar(swing.tried() + 1)})
+        budget.append({"date": str(date.today()), "idea_id": iid, "family": swing.FAMILY, "stage": "search",
+                       "variants": 1, "data": f"{swing.DEV[0]}..{swing.DEV[1]}", "result_t": res.get("score_t", ""),
+                       "result_bps": round(100 * float(res.get("score_mean_pct") or 0), 1), "note": "swing challenger dev"})
+        if not ok:
+            bury(iid, f"swing development run: {why} - no holdout spent")
+            return f"{iid}: swing dev - dead", "dead"
+        ideas.set_stage(iid, "awaiting_review", f"swing dev: {why}")
+        post("research", f"🧪 **{iid}** (swing challenger) development run: {why}. Skeptic reviews next.",
+             "Team - Research Pipeline")
+        return f"{iid}: swing dev run", "awaiting_review"
+    if stage == "skeptic_pass":
+        return swing_holdout(iid, dry_run), "done"
+    return None, stage
+
+
+def swing_holdout(iid: str, dry_run: bool) -> str:
+    import swing
+    d = RESEARCH / iid
+    if (d / "holdout_result.json").exists():       # one look, never re-run
+        ho = load_json(d / "holdout_result.json", {})
+        ideas.set_stage(iid, "passed" if ho.get("passed") else "dead", "holdout already on file - not re-run")
+        return f"{iid}: holdout already on file"
+    bar = swing.holdout_bar()
+    if dry_run:
+        return f"{iid}: would run the swing holdout (bar {bar})"
+    save_json(d / "holdout_result.json", {"runs": 1, "status": "running", "bar": bar})
+    res, err = swing.run_candidate(iid, "holdout")
+    s = (res or {}).get("stats", {})
+    v = swing.verdict(s, bar) if res else "FAIL"
+    ho = {"runs": 1, "status": "done" if res else "crashed", "bar": bar, "verdict": v, "stats": s,
+          "t": s.get("excess_t", 0), "mean_bps": round(100 * float(s.get("excess_mean_pct") or 0), 1),
+          "n_periods": s.get("months", 0), "champion_stats": (res or {}).get("champion_stats"),
+          "passed": v in ("PASS", "DEFENSIVE"), "error": err[-1500:] if err else ""}
+    save_json(d / "holdout_result.json", ho)
+    budget.append({"date": str(date.today()), "idea_id": iid, "family": swing.FAMILY, "stage": "holdout",
+                   "variants": 1, "data": f"{swing.HOLDOUT[0]}..{swing.HOLDOUT[1]}", "result_t": ho["t"],
+                   "result_bps": ho["mean_bps"], "verdict": v.lower(), "note": "swing challenger (one look)"})
+    if ho["passed"]:
+        took, why = swing.promote(iid, ho)
+        ideas.set_stage(iid, "passed", f"swing holdout {v} t {ho['t']} (bar {bar}): {why}")
+        post("research", f"{'🏆' if took else '🎯'} **{iid}** swing holdout **{v}**: excess t {ho['t']} (bar {bar}), "
+                         f"{ho['mean_bps']} bps/month vs SPY - {why}.", "Team - Holdout Keeper")
+        return f"{iid}: swing holdout {v}"
+    bury(iid, f"swing holdout {v}: excess t {ho['t']} vs bar {bar}, {ho['mean_bps']} bps/month vs SPY"
+              + (f" (crashed - counts as the look: {err[-200:]})" if not res else ""))
+    return f"{iid}: swing holdout {v} - dead"
+
+
 def advance(dry_run: bool = False) -> list[str]:
     """One pass over the pipeline. Returns a list of what happened (for the dispatcher's context)."""
     done = []
     for r in ideas.load():
         iid, stage = r["id"], r["stage"]
         d = RESEARCH / iid
+        if is_swing(r):
+            if stage != "awaiting_review":
+                what, stage = swing_step(r, dry_run)
+                if what:
+                    done.append(what)
+            if stage == "awaiting_review" and (d / "skeptic.json").exists():
+                v = load_json(d / "skeptic.json", {}).get("verdict")
+                if v == "PASS":
+                    ideas.set_stage(iid, "skeptic_pass", "Skeptic PASS")
+                    if what := swing_step({**r, "stage": "skeptic_pass"}, dry_run)[0]:
+                        done.append(what)
+                elif v == "FAIL":
+                    bury(iid, "Skeptic FAIL: " + str(load_json(d / "skeptic.json", {}).get("summary", ""))[:300])
+                    done.append(f"{iid}: skeptic FAIL")
+            continue
         if stage == "queued" and (d / "plan.json").exists():
             probs = plan_problems(iid)
             committed = all(git("log", "--format=%H", "--", f"research/{iid}/{f}")

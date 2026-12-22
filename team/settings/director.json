@@ -34,6 +34,8 @@
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/research/*/train_error.txt)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/research/*/plan_problems.txt)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/research/*/plan.lock)",
+   "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/research/*/candidate.lock)",
+   "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/swing/**)",
    "Bash(git *)",
    "Bash(rm *)",
    "Bash(schtasks*)",

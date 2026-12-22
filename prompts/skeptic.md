@@ -41,6 +41,17 @@ Write `research/<id>/review.md` (each check: pass/fail + evidence with file:line
 "luck": "...", "costs": "...", "sample": "...", "baseline": "...", "paper_match": "...", "graveyard": "..."}}`.
 Outbox: `🧐 Skeptic <date>: <id> <PASS|FAIL> - <one-line reason>`.
 
+## Swing challengers (family swing_menu / swing_selector, since 2026-12-22)
+The files are `research/<id>/PLAN.md`, `candidate.py`, `train_result.json` (development walk-forward 2006-2014
+vs the champion on the same months) - no plan.json/test.py/strategy.py; the live picks are made by tools/swing.py
+itself. Apply the checklist this way: (1) look-ahead: `weights` may use only the closes it is given (up to the
+decision close), `select` only the rows it is given - flag any full-history normalisation or hard-coded dates/
+values that encode the future (e.g. "hold TLT in 2008"); (2) luck: compare with `swing.tried()` tries in the family
+and the bar in train_result.json `bar_if_passed` - a rule that only works because of one crisis month is luck;
+(4) sample: months_off_spy and picks - a rule that left SPY in 6 months has no evidence; (5) baseline: is it just
+more equity beta (higher return from higher risk)? compare Sharpe and drawdown, not only return; (7) graveyard:
+the v1 selectors and every buried swing idea. Paper match and costs are handled by the harness.
+
 ## PANEL (since 2026-12-09) - read this if you were woken as a panel member
 You are one of three Skeptics reviewing the same idea **at the same time, independently** - you will not see the
 others' work and must not look for it. Do ONLY the checklist items your LENS names (in the prompt), and do them

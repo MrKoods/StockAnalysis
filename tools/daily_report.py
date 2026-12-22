@@ -239,6 +239,11 @@ def compose(today: date, f, pipeline: list[str]) -> str:
                f"(or `show {pid}` / `reject {pid} <why>`)" + _phone(pid) for pid, t in patches.ready()]
     if f.alerts or waiting:
         parts.append("**⚠️ Needs you**\n" + "\n".join(f"• {a}" for a in f.alerts + waiting))
+    try:
+        import swing
+        parts.append("**🎯 Monthly swing selector** (reports/ANSWER.md)\n" + "\n".join(f"• {x}" for x in swing.summary_lines()))
+    except Exception as e:  # noqa: BLE001 - a convenience section never stops the report
+        parts.append(f"**🎯 Monthly swing selector**\n• could not be read: {str(e)[:120]}")
     if lt := live_tests(f.snapshot):
         parts.append("**📈 Live tests**\n" + "\n".join(lt))
     if rp := real_prices(today):

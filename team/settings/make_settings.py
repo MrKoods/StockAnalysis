@@ -24,7 +24,8 @@ BASE_DENY = ["Read(//c/Users/user/Documents/Git/**/.env)", "PowerShell", "Agent"
              f"Edit({T}/team/**)", f"Edit({T}/TEAM.md)", f"Edit({T}/prompts/**)", f"Edit({T}/paper/**)",
              f"Edit({T}/research/*/train_result.json)", f"Edit({T}/research/*/holdout_result.json)",
              f"Edit({T}/research/*/train_error.txt)", f"Edit({T}/research/*/plan_problems.txt)",
-             f"Edit({T}/research/*/plan.lock)",
+             f"Edit({T}/research/*/plan.lock)", f"Edit({T}/research/*/candidate.lock)",
+             f"Edit({T}/swing/**)",   # monthly swing rules, champion and live ledger: scripts only (2026-12-22)
              "Bash(git *)", "Bash(rm *)", "Bash(schtasks*)", "Bash(powershell*)",
              # 2026-12-09 review: allowed commands are relative paths (python tools/x.py), so `cd` into a writable
              # folder holding a planted tools/x.py would run it; and no role ever needs the user's login tokens.
@@ -51,6 +52,7 @@ ROLES = {
     "researcher": {"allow": ["Read", "Glob", "Grep", "WebSearch", "WebFetch",
                              f"Edit({T}/research/**)", f"Edit({T}/strategies/**)",
                              "Bash(python tools/jobs.py check *)", "Bash(python tools/jobs.py smoke *)",
+                             "Bash(python tools/swing.py check *)", "Bash(python tools/swing.py smoke *)",
                              "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)", "Bash(python tools/ideas.py list)", "Bash(python tools/ideas.py list *)"] + own("researcher"),
                    "deny": [f"Edit({T}/research/*/skeptic.json)", f"Edit({T}/research/*/review.md)",
                             f"Edit({T}/research/*/skeptic_*.json)", f"Edit({T}/research/*/review_*.md)",
@@ -59,6 +61,7 @@ ROLES = {
     "skeptic": {"allow": ["Read", "Glob", "Grep", "WebSearch",
                           f"Edit({T}/research/*/skeptic.json)", f"Edit({T}/research/*/review.md)",
                           "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)", "Bash(python tools/jobs.py check *)",
+                          "Bash(python tools/swing.py check *)",
                           "Bash(python tools/ideas.py list)", "Bash(python tools/ideas.py list *)"] + own("skeptic"),
                 "deny": ["WebFetch"]},
     "director": {"allow": ["Read", "Glob", "Grep", "Bash(python tools/ideas.py *)", "Bash(python tools/gate.py *)",
