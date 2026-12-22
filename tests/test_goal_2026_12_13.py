@@ -56,6 +56,15 @@ def test_regime_labels_are_known_before_the_day(tmp_path, monkeypatch):
     assert regimes.current()["vol"] == "stressed" and regimes.current()["asof"] == "2024-01-04"
 
 
+def test_current_regime_keeps_last_vix_when_spy_is_a_day_ahead(monkeypatch):
+    """SPY's bar for today arrives before CBOE's VIX: current() must not report vol = NaN (2026-12-22)."""
+    idx = pd.to_datetime(["2024-01-03", "2024-01-04"])
+    frame = pd.DataFrame({"vol": ["stressed", None], "trend": ["up", "down"]}, index=idx)
+    monkeypatch.setattr(regimes, "_at_close", lambda: frame)
+    cur = regimes.current()
+    assert cur == {"vol": "stressed", "trend": "down", "asof": "2024-01-04"}
+
+
 def test_stats_carries_a_regime_map_and_never_fails_on_it(monkeypatch):
     trades = [{"date": f"2024-01-{d:02d}", "gross_bps": 30.0 + (d % 3) * 7} for d in range(2, 20)]
     monkeypatch.setattr(regimes, "labels", lambda: _labels(pd.bdate_range("2023-12-01", "2024-02-01"),

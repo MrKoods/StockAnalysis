@@ -89,7 +89,10 @@ def regime_map(dates, values, lab: pd.DataFrame | None = None) -> dict:
 
 
 def current() -> dict:
-    raw = _at_close().dropna(how="all")   # the latest close decides the next session's regime
+    # the latest close decides the next session's regime. Each label carries its last known value forward:
+    # SPY's bar for today lands before CBOE publishes today's VIX, and the last row alone gave vol = NaN
+    # (written into state/paper_status.json as invalid JSON, 2026-12-22)
+    raw = _at_close().dropna(how="all").ffill()
     if raw.empty:
         return {}
     last = raw.iloc[-1]
