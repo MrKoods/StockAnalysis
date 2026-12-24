@@ -1,5 +1,43 @@
 # Scout notes (max ~150 lines)
 
+## Last run: 2026-12-24 (PANEL lane: EXPOSURE / swing_exposure) — FIRST exposure-lane run
+- 0 exposure ideas waiting. Added 0 — correct, reasoning below.
+- Exposure candidate gets weights(asof, closes, feats). feats = spy_r1/r3/r6/r12, spy_d200, rvol, vix, vrp,
+  breadth, tlt_r3 (swing.features). closes has the option-strategy INDEXES (PUT/BXM/WPUT/CNDR/BFLY) but NOT
+  VIX3M/VIX9D and NOT the T-bill rate — so term-structure + credit exposure rules are NOT testable-now.
+- Seeds cover every testable-now axis: trend (trend_200 SMA + breadth), vol (vol_target/rvol), vrp/vix (dead
+  cboe_vrp + probation vix-ts-regime-long). Only UNSEEDED feat axis = tlt_r3 (rates/duration), but no clean
+  canonical single-rule monthly SPY-exposure signal on Treasuries alone — weak, didn't force a card.
+- Rejected absolute/time-series momentum (spy_r12>0, Antonacci GEM / Moskowitz-Ooi-Pedersen): similar.py clean
+  (0.26), BUT ~80% concordant with trend_200 which already FAILED holdout (alpha t 0.53 vs bar 2.13). Expected
+  holdout t ~0.5 << rising Bonferroni bar; it would burn shared holdout power. Power-before-proposing = no.
+  Don't re-propose a trend-axis exposure card.
+- The exposure track grows via the two build requests below (term structure, credit), not another trend/vol card.
+
+## Last run: 2026-12-24 (PANEL lane: premium / swing_premium)
+- 0 waiting, target 5. Added 1: put-write-contango-timed (swing_premium). Premium champion = Hold SPY
+  (no seed cleared dev t 1.0). Challenger = 100% CBOE PUT only in VIX term-structure CONTANGO
+  (VIX3M/VIX >= 1), else SPY. The playbook's untried #3 angle (term-structure as the selective-VRP filter),
+  judged on monthly alpha vs SPY, CBOE PUT 2007+. similar.py top 0.37 (vix-ts-regime-long) — distinct
+  (opposite regime, PUT index not SPY cash, swing_premium not cboe_vrp). Gross est 30 bps/mo, cost 7 (3x OK).
+- POWER CAVEAT (on the card): VIX3M starts 2009, so dev signal is only ~72 months (2009-14); holdout 2015-26 full.
+- ideas.py add / similar.py REFUSE args containing ( ) ; or : (shell-meta). Write cards with commas/periods only.
+
+## Last run: 2026-12-24 (PANEL lane: ROTATION / swing_rotation) — NEW lane since the 12-22 swing goal
+- 0 waiting, target 5. Added 0 — correct. Rotation = which US stock ETF(s) to hold, 100% invested;
+  yardstick EXCESS vs SPY (raw, not risk-adjusted; ~5%/yr to be visible). Champion = Hold SPY (seed
+  style_mom won dev t 1.08 but FAILED holdout, excess -0.02%/mo t -0.11). Challengers still get one holdout
+  look at a rising bar (next ~t 2.24) and must first beat dev t 1.08.
+- Instruments are ONLY swing_tracks.EQUITY (SPY/QQQ/IWM/DIA/MDY/IJR/VTI + 9 sector SPDRs); a rule's inputs can
+  only be price/vol of those ~16 ETFs + VIX, monthly. Raw-excess yardstick RULES OUT low-vol/BAB/defensive
+  tilts (they beat on risk-adj, not raw -> negative excess in bull markets; that's exposure's alpha yardstick).
+- So only raw-return ETF premia qualify: MOMENTUM (the 3 seeds — failed holdout; any variant = tuned seed,
+  discouraged + window used) and short-term MONTHLY REVERSAL (Lehmann/Jegadeesh 1990). Reversal is the one
+  distinct mechanism-backed raw-return candidate, but at liquid sector-ETF monthly level it's weak/decayed +
+  microstructure-driven; no defensible published gross >= 3x the ~5 bps RT cost -> "no number, don't add".
+- STRUCTURAL (-> Director/Strategist): rotation free-data space is narrow. New rotation signals need data not
+  held — overnight/flow (forward-collecting, not monthly history yet) or valuation/breadth cross-sections.
+
 ## Last run: 2026-12-21 (PANEL lane: vol / priority #3)
 - 0 waiting, target 5. Added 0 — correct. No state change vs 12-17: cboe_vrp all periods exhausted,
   vix-ts-regime-long on probation (now COLLECTING, 1 trade +292 bps t 0.0 — early, sparse backwardation),
@@ -13,21 +51,6 @@
   (daily ETFs + cboe same; Not-available still lists index add/remove dates). dropped_ideas + graveyard: nothing new.
 - Levers unchanged: cboe_vrp exhausted; ETF overnight premium forward-collecting (Director's call, needs ETF cost
   row to register); month-end/reconstitution = paid membership dates or dead calendar_effects; FOMC 8/yr < 60 floor.
-
-## Last run: 2026-12-17 (PANEL lane: etf / priority #1)
-- 0 waiting, target 5. Added 0 — ETF testable-now space stays closed. Re-checked fresh catalog + dropped_ideas
-  + graveyard: nothing new touches this lane (acquirer drops are 8-K).
-- Weighed + rejected leveraged-ETF daily-rebalance reversal: can't trade the levered ETF (not in daily(); only
-  SPY/QQQ/IWM/IJR/IJH/MDY/DIA/TLT/GLD), and the close-to-close SPY residual is a short-term price-history reversal
-  (stop list) with no defensible 3x-cost gross. Not worth a slot.
-- Live ETF lever unchanged = ETF overnight premium, forward-collecting (~20d), the Director's call
-  (paper/etf_fill_status.json), not a registrable card (7.2 bps stock cost floor + missing ETF cost row).
-
-## Last run: 2026-12-17 (PANEL lane: vol / priority #3)
-- 0 waiting, target 5. Added 0 — correct. No state change vs 12-14: cboe_vrp all periods exhausted,
-  vix-ts-regime-long on probation, option rules forward-record only. dropped_ideas has nothing new for vol.
-- Forward option rule (pre-registered 12-10, see Needs data) nears its ~20-chain-day mark (~late Dec) — still
-  the Director's build-request lever (option paper engine), not a registrable Scout card.
 
 ## Last run: 2026-12-14 (PANEL lane: vol / priority #3)
 - Scouting (0 ideas waiting, target 5). Added 0 — correct for this lane.
@@ -109,6 +132,15 @@
 - Heavily-mined calendar anomalies (january/pre-holiday/quarter-end/turn-of-month): too few clusters; done.
 
 ## Needs data (not registered — the user decides)
+- EXPOSURE build req #1 (2026-12-24, Director -> Engineer): wire the VIX term structure into swing.features so an
+  exposure challenger can time SPY on VIX3M/VIX (and VIX9D/VIX). Today swing.features gives only spot vix; VIX3M
+  (cboe(), 2009+) and VIX9D (2011+) are NOT in feats or in closes, so the playbook's own New Area (VIX
+  term-structure regime timing) is NOT testable as an exposure rule. Additive only (new feat, no seed changes ->
+  voids no result). Unlocks: "size SPY by term-structure regime" exposure card. Note short dev window (VIX3M 2009+).
+- EXPOSURE build req #2 (2026-12-24, Director -> Engineer): add free credit-ETF daily bars (HYG + LQD, or JNK/LQD)
+  to the swing universe + a credit feature (e.g. 3-mo HYG/LQD relative return). Credit spreads lead equity — the
+  canonical risk-off signal and the one exposure axis ORTHOGONAL to price-trend/vol/breadth (all 3 seeds). Free,
+  live daily via daily_bars (Yahoo). Unlocks: "de-risk SPY when credit is widening" exposure card. Additive only.
 - PRE-REGISTERED forward option rule (vol lane, 2026-12-10): each capture day read VIX3M/VIX (cboe()). If CONTANGO
   (>1.00, ~80% of days) SELL a defined-risk 30-45 DTE SPY put credit spread (short ~16-delta, long 1 strike/~5pt
   lower) at recorded bid/ask mid in paper/options; stand aside in backwardation. Hold to expiry or close at 50%
