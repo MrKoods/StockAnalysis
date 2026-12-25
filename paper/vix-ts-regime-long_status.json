@@ -11,13 +11,13 @@
   "cluster": "week",
   "periods": 1,
   "new_signals": 0,
-  "asof": "2026-12-24",
-  "traded_today": true,
+  "asof": "2026-12-25",
+  "traded_today": false,
   "pass_t": 2.0,
   "regime_now": {
     "vol": "normal",
     "trend": "up",
-    "asof": "2026-12-23"
+    "asof": "2026-12-24"
   },
   "regimes": {
     "weak": [],
