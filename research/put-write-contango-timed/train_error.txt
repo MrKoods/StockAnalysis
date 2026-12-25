@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Git\StockAnalysis-Team\tools\swing_tracks.py", line 748, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Git\StockAnalysis-Team\tools\swing_tracks.py", line 718, in main
+    _child(*argv[1:])
+  File "C:\Users\user\Documents\Git\StockAnalysis-Team\tools\swing_tracks.py", line 682, in _child
+    res = evaluate_candidate(iid, window)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Git\StockAnalysis-Team\tools\swing_tracks.py", line 615, in evaluate_candidate
+    s = stats(walk(track, lambda a, c, f: mod.weights(a, c.copy(), dict(f)), load(), window))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Git\StockAnalysis-Team\tools\swing_tracks.py", line 210, in walk
+    w = clean(track, fn(p["decision"], data["px"].loc[: p["decision"]], p["feats"]))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Git\StockAnalysis-Team\tools\swing_tracks.py", line 615, in <lambda>
+    s = stats(walk(track, lambda a, c, f: mod.weights(a, c.copy(), dict(f)), load(), window))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Git\StockAnalysis-Team\research\put-write-contango-timed\candidate.py", line 21, in weights
+    raise RuntimeError(
+RuntimeError: put-write-contango-timed needs feats['vix3m'] (raw VIX3M close), which swing.features() does not expose yet. See the build request in research/put-write-contango-timed/PLAN.md.
