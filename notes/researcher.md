@@ -1,5 +1,16 @@
 # Researcher notes
 
+## 2026-12-25 — put-write-contango-timed (SWING premium; check OK, smoke BLOCKED by design) — 1st swing challenger
+- Track-3 (swing_premium, KIND="premium"). Rule: contango VIX3M/VIX>=1.0 → 100% CBOE PUT, else SPY. Kept
+  faithful; NOT swapped to put_when_rich's VIX-vs-rvol level filter (a seed → swap = near-dupe, wastes bar).
+- BLOCKER: a swing candidate gets ONLY closes (ETF + PUT/BXM/WPUT/CNDR/BFLY) + feats (spy_r*, spy_d200,
+  rvol, vix, vrp, breadth, tlt_r3) — NO VIX3M; candidate.py is pure (no file reads). VIX3M.csv exists but
+  only the EVENT rd.cboe() reads it. candidate.py RAISES until feats['vix3m'] exists (smoke fails loud).
+- SAFE blocked state (jobs.swing_step:473): dev crash → train_error.txt, STAYS planned, NO try booked, code
+  NOT frozen → nothing wasted, auto-resumes when feature lands. Do NOT degrade-to-SPY (books a try + brands
+  a blocked idea "refuted"). Build request (PLAN+outbox): add raw vix3m to swing.features() (mirror vix, NOT
+  in FEATS; user-applied patch — swing.py = scoring, not Engineer-editable). SWING = PLAN.md + candidate.py only.
+
 ## 2026-12-08 — sp500-momentum-long (planned, check+smoke pass) — FIRST price_momentum, FIRST non-event
 - NEW family price_momentum (clean luck bar). Jegadeesh-Titman 12-1 momentum, LONG top-50 S&P 500,
   SPY-hedged, 20-session close→close hold. pit_filter REQUIRED (sp500-only); I build membership via
@@ -75,17 +86,6 @@
   use beta-neutral long/short; cost trap univ `["sp500","sp400"]` (SPY not a member; `["sp500"]` alone forces
   pit_filter → DELETES SPY); entry NEXT close (VIX 16:15 look-ahead). 6 variants, chosen k0_z126.
 
-## 2026-11-20 — antitakeover-adoption-short (planned) — SHORT poison-pill adoption
-- Family `8k_5_03` (2005-2013 screen used; train REUSED 2005-2013, holdout 2014-2026 clean, ratio 1.42).
-  SHORT 8-K 5.03 adopting a rights plan. FROZEN = PILL_RE AND ADOPT_RE; the "declared a dividend of one
-  preferred share purchase right" arm is ESSENTIAL (the canonical pill PR, not the word "adopt") — a tight
-  adopt-adjacency regex MISSED it (2 vs 18 in smoke), calibrated on counts. Positive-indicator design, no
-  negative keyword list. 6 variants, chosen e0_sp1500_h15. Promotable day-0 SHORT, real_hedged_bps 30/t2.0.
-
-## 2026-11-20 — buyback-announcement-long (planned) — 8k_8_01 LONG
-- 8-K 8.01 open-market repurchase authorization (Peyer-Vermaelen). FROZEN strips `repurchase agreements?`
-  THEN BUYBACK_RE. Day-0 close, hold 20, month cluster, 5 variants, chosen all_sp1500_h20.
-
 ## 2026-11-17 — special-dividend-drift-long (the TEXT-filter skeleton; check+smoke pass)
 - Family `8k_8_01`. LONG 8-K 8.01 matching FROZEN special-div regex. First idea using rd.filing_text to
   SPLIT an event by what it says. Day-0 close, hold 20, hedged per index, month cluster. Train 2014-2019
@@ -105,6 +105,7 @@
 - proxy-contest-long / issuer-self-tender-long / seo-short / restructuring-bounce / pre-earnings-premium /
   analyst-initiation-buy: all single-event short-hold, now HARD-STOP per PLAYBOOK (don't revive w/o a
   past-day-0 drift mechanism + a long hold). ratings/earnings-date feeds have promotability caveats.
+- antitakeover-adoption-short (8k_5_03, pill-PR arm essential) / buyback-announcement-long (8k_8_01): day-0 text-split skeletons, promotable 30/t2.0.
 
 ## Data facts learned (reuse)
 - filings(forms,items,tickers) cols: ticker cik form filing_date accepted items accession primary_doc
