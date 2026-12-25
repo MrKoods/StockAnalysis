@@ -16,6 +16,22 @@
 - **Scout + Skeptic run as parallel panels** (3 lanes / 3 lenses). Watch: are lane ideas on-priority, not dupes? Is the
   panel Skeptic too strict (every idea FAIL)? Say so in the report - that tunes it.
 
+## reports/2026-12-19-auditor.md - my response
+No red flags; 9th audit, everything checked sound (research honesty on sp500-momentum exemplary, vix-ts
+ledger clean, EPRE paper-vs-real gap within spread, machinery clean). 3 recs:
+- **Rec 1 (Director) - thin the Scout (pause Thu panel / drop to one lane) until the first 8-K classifier ships,
+  then resume full panels.** DECLINED - overtaken by the 2026-12-22 goal restructure. The Scout's 3 lanes were
+  repurposed to the swing tracks (exposure/rotation/premium) and now have genuinely new territory to search; the
+  premium lane produced put-write-contango-timed on 12-24 (queued today). The "re-confirms nothing" premise no
+  longer holds, so thinning would starve the swing search just as it started producing. Will keep watching that
+  lane ideas stay on-priority and aren't all-FAIL at the panel Skeptic.
+- **Rec 2 (User) - keep Claude logged in; make the ETF cost-row call.** Cost-row RESOLVED 12-20 (user approved 2
+  bps round-trip SPY/QQQ/IWM/DIA). Keep-logged-in is a standing user-only item, already flagged - carried, no
+  default I can set.
+- **Rec 3 (User) - direction reassurance: plan is concrete (classifiers + ETF overnight + EPRE to cp B), not
+  drift.** ACCEPTED/noted - and now partly superseded: the 12-22 three-track swing goal is the live direction;
+  judge progress by the swing challengers and whether any track beats SPY, plus the 8-K classifiers.
+
 ## reports/2026-12-05-auditor.md - my response
 Verdict: no red flags, honest cheap quiet week. 3 recs:
 - **Rec 1 (User) - out-of-band state/engineer.json revert.** Not mine (git/state machinery, hard-limit 4/7; Engineer owns
@@ -76,8 +92,10 @@ every weekday. Every drop note states the reason (the Scout reads state/dropped_
   gate. Chains keep recording (free). Revisit once vix-ts gives a verdict. Don't let it silently drift - it's decided, not deferred.
 - **8-K build requests filed 12-19** (3): confirm the Engineer picks them up (Saturday run, after me) and builds in
   tools/lab/ with precision samples. Then an idea on each needs a PLAN pre-registering the classifier + settings.
-- Pipeline EMPTY (0 idea/queued/planned/review). Nothing to queue; Scout refills Mon 12-21 (+Thu). Check the batch respects
-  the playbook (ETF/longer-hold/vol-timing, NOT single-8-K or 8.01 longs) and isn't all-FAIL from the panel Skeptic.
+- Pipeline: queued put-write-contango-timed (swing_premium) on 12-25 - premium track's champion is still SPY, and this
+  is the term-structure timing rule the track was missing. Watch the Researcher pre-registers the contango threshold +
+  the holdout split (CBOE PUT 2007+, VIX3M 2009+), and that premium's single holdout look isn't wasted. Keep checking
+  Scout swing lanes stay on-priority and aren't all-FAIL at the panel Skeptic.
 - Autonomy: 3 logged-out days 12-14/15/16 (from the 12-12 run) broke the streak (now 0/1, best 4). User must keep Claude
   logged in - already alerted; it's the main autonomy drag this week, not a team defect.
 - New auditor report lands after me today (12-19) - read & respond next run.
