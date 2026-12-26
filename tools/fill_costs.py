@@ -14,7 +14,7 @@ from datetime import date
 
 import pandas as pd
 
-from common import LIVE_V4, TEAM, drop_after_close, load_json, now_pt, save_json
+from common import EPRE_DIR, TEAM, drop_after_close, load_json, now_pt, save_json
 
 QUOTES = TEAM / "paper" / "quotes.csv"
 OUT = TEAM / "team" / "fill_costs.json"
@@ -34,7 +34,7 @@ DEFAULT_HALF_BPS = {"open": {"sp500": 40.0, "sp400": 93.0, "sp600": 126.0},
 def index_of() -> dict[str, str]:
     out: dict[str, str] = {}
     for name in INDEXES:
-        f = LIVE_V4 / "data" / "universe" / f"{name}.csv"
+        f = EPRE_DIR / "universe" / f"{name}.csv"
         if f.exists():
             for t in pd.read_csv(f)["ticker"]:
                 out.setdefault(str(t), name)

@@ -35,7 +35,7 @@ import sys
 
 import pandas as pd
 
-from common import LIVE_V4, TEAM, read_env, save_json
+from common import EPRE_LEDGER, TEAM, read_env, save_json
 
 MODEL_EQUITY = 100_000
 
@@ -133,7 +133,7 @@ def spy_return_bps(first: str, last: str) -> float | None:
 
 def run(write: bool = False) -> dict:
     import quotes as qmod
-    ledger = pd.read_csv(LIVE_V4 / "data" / "paper" / "epre_ledger.csv")
+    ledger = pd.read_csv(EPRE_LEDGER)
     trades = priced(ledger, qmod.load_quotes())
     ml = trades[trades["index"].isin(["sp500", "sp400"]) & (trades["entry_day"] >= ML_START)]
     out = {"plan": (f"V4's {MAX_OPEN // 2} random posted names a day, {100 * UTILISATION / MAX_OPEN:.2f}% of the "

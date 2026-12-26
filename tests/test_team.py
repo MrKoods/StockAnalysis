@@ -111,15 +111,12 @@ def test_auditor_saturday_only():
 
 
 def test_checkpoint_crossing():
-    snap = ("Rank-track go/no-go: COLLECTING (100/100 closed trades)\n[G2 paper] 20 days, 113 trades\n"
-            "[EPRE paper] signals logged 1150 | open 136 | new today 0 | void 4\n"
+    snap = ("[EPRE paper] signals logged 1150 | open 136 | new today 0 | void 4\n"
             "[EPRE paper] closed 1010 | hedged mean +3.0 bps")    # void trades are neither open nor closed
     cur = dispatch.metrics(snap)
-    assert cur["V4 EPRE (closed trades)"] == 1010
-    prev = {"V2 rank go/no-go (closed trades)": 99, "V3 G2 paper (days)": 20, "V4 EPRE (closed trades)": 990}
-    hits = dispatch.crossed(prev, cur)
-    assert any("rank" in h for h in hits) and any("EPRE" in h for h in hits)
-    assert not any("G2 paper" in h for h in hits)  # already at 20 yesterday
+    assert cur["EPRE (closed trades)"] == 1010
+    hits = dispatch.crossed({"EPRE (closed trades)": 990}, cur)
+    assert any("EPRE" in h for h in hits)
     assert dispatch.crossed({}, cur) == []          # first run sets the baseline, no false alarm
 
 
@@ -185,6 +182,8 @@ def test_evening_check_catches_dst_calendar_shift():
 
 
 def test_snapshot_bang_lines(monkeypatch, tmp_path):
+    monkeypatch.setenv("DESK_LEGACY_SNAPSHOT", "1")       # the retired V2 snapshot parser, kept for its folder
+    monkeypatch.setattr(ops_monitor, "SNAPSHOT", Path(__file__))   # any existing file
     monkeypatch.setattr(ops_monitor, "STATE", tmp_path)
     out = ("   !! 2 new row(s) not 'shares' although shares_only is on: ['A']\n"
            "   !! loss cluster 2026-10-23: 6 bullish losses on one day\n")

@@ -1,0 +1,45 @@
+{
+  "generated": "2026-12-26",
+  "ledger_problems": [],
+  "desks": {
+    "earnings": {
+      "forecasts": 0,
+      "open": 0,
+      "resolved": 0,
+      "void": 0,
+      "rule": {
+        "min_days": 30,
+        "t_bar": 2.0,
+        "beat_base": true
+      },
+      "verdict": "PENDING",
+      "score": null
+    },
+    "deals": {
+      "forecasts": 0,
+      "open": 0,
+      "resolved": 0,
+      "void": 0,
+      "rule": {
+        "min_days": 40,
+        "t_bar": 2.0,
+        "beat_base": false
+      },
+      "verdict": "PENDING",
+      "score": null
+    },
+    "funds": {
+      "forecasts": 3,
+      "open": 3,
+      "resolved": 0,
+      "void": 0,
+      "rule": {
+        "min_days": 40,
+        "t_bar": 2.0,
+        "beat_base": false
+      },
+      "verdict": "PENDING",
+      "score": null
+    }
+  }
+}

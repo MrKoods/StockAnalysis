@@ -41,7 +41,7 @@ from common import EARLY_CLOSE, before_open, LIVE_V3, LIVE_V4, LOGGED_OUT_RX, dr
 QUOTES = TEAM / "paper" / "quotes.csv"
 QFIELDS = ["date", "when", "ticker", "bid", "ask", "bid_size", "ask_size", "last", "quote_time"]
 ON1_LEDGER = LIVE_V3 / "data" / "paper" / "on1_paper_ledger.csv"
-EPRE_LEDGER = LIVE_V4 / "data" / "paper" / "epre_ledger.csv"
+from common import EPRE_LEDGER  # noqa: E402 - the desk's copy (moved from Version-4)
 RULES = TEAM / "team" / "real_price_rules.json"
 USAGE = STATE / "usage.csv"
 INVALID = TEAM / "paper" / "quote_invalid_symbols.json"     # tickers Webull's quote tool doesn't know

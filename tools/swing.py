@@ -29,7 +29,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from common import LIVE_V4, PYTHON, STATE, TEAM, load_json, log, save_json
+from common import PYTHON, STATE, TEAM, load_json, log, save_json
 
 ROOT = TEAM
 DAILY = ROOT / "data" / "daily"
@@ -429,7 +429,7 @@ def run_holdout() -> dict:
 
 # ---------------------------------------------------------------- the live monthly cycle
 def _nyse():
-    spec = importlib.util.spec_from_file_location("v4_nyse_swing", LIVE_V4 / "epre" / "nyse.py")
+    spec = importlib.util.spec_from_file_location("v4_nyse_swing", TEAM / "epre" / "nyse.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

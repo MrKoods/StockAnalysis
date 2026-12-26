@@ -21,6 +21,10 @@ LIVE_V3 = _LEGACY / "StockAnalysis-V3"
 LIVE_V4 = _LEGACY / "StockAnalysis-V4"
 SNAPSHOT = LIVE_V2 / "agent" / "tools" / "snapshot.py"   # retired V2/V3 numbers (read-only, optional)
 PYTHON = os.environ.get("DESK_PYTHON") or sys.executable  # the interpreter child jobs run with
+# EPRE (moved from Version-4 2026-12-26): code in epre/, records in desks/earnings/epre/ (tracked).
+EPRE_DIR = TEAM / "desks" / "earnings" / "epre"
+EPRE_LEDGER = EPRE_DIR / "epre_ledger.csv"
+EPRE_CALENDAR = EPRE_DIR / "earnings_calendar.csv"
 
 STATE = TEAM / "state"        # untracked: run state, caches, logs
 LOGS = STATE / "logs"

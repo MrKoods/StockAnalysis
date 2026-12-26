@@ -16,12 +16,12 @@ from datetime import datetime, time
 
 import pandas as pd
 
-from common import LIVE_V4, STATE, load_json, log, now_pt, post, save_json
+from common import EPRE_CALENDAR, LOGS, STATE, load_json, log, now_pt, post, save_json
 from ops_monitor import Findings, check_tasks, last_due, scheduled_tasks
 
 STATEF = STATE / "evening_check.json"
-CALENDAR = LIVE_V4 / "data" / "calendar" / "earnings_calendar.csv"
-CAL_LOG = LIVE_V4 / "data" / "logs" / "epre_calendar_task.log"
+CALENDAR = EPRE_CALENDAR
+CAL_LOG = LOGS / "epre_calendar_task.log"   # written by tools/desk_jobs.py
 CAL_TASK = "StockAnalysis_V4_EPRE_Calendar"
 START, LAST_TICK = time(18, 0), time(18, 45)   # ScanOps runs every 10 min to 18:50
 MAX_HISTORY_SHIFT = 0.15                       # share of times from company history, day to day
@@ -39,7 +39,7 @@ def compare(new: dict, prev: dict | None, today: str) -> list[str]:
     out = []
     if not new["refreshed"] or new["refreshed"] < today:   # V4 dates it in ET, so a late PT run reads tomorrow
         out.append(f"EPRE calendar was NOT refreshed today (last refresh {new['refreshed']}) - tomorrow's and later "
-                   "trades may be missed or mistimed. Check StockAnalysis-V4/data/logs/epre_calendar_task.log")
+                   "trades may be missed or mistimed. Check state/logs/epre_calendar_task.log")
     if prev and prev.get("events"):
         if new["events"] < (1 - MAX_EVENT_DROP) * prev["events"]:
             out.append(f"EPRE calendar shrank {prev['events']:,} -> {new['events']:,} upcoming reports "

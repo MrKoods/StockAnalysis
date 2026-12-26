@@ -510,5 +510,201 @@
   "text_chars": 7376,
   "ticker": "CPRT",
   "version": "deal-extract-v1"
+ },
+ "CRBG:0001193125-26-279656": {
+  "check": {
+   "acquirer_name": "Mountain Holding, Inc.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-03-26",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "by year-end 2026",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "Arizona",
+    "Colorado",
+    "Missouri",
+    "New York",
+    "Texas",
+    "Vermont"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "Corebridge shareholders (majority)",
+    "Equitable shareholders (majority)"
+   ],
+   "stock_ratio": 1.0,
+   "target_name": "Corebridge Financial, Inc.",
+   "termination_fee_target": 475000000
+  },
+  "checked": "2026-12-26",
+  "cik": 1889539,
+  "doc_accession": "0001193125-26-279656",
+  "doc_form": "DEFM14A",
+  "doc_name": "d115497ddefm14a.htm",
+  "first_filing": "2026-06-23",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Equitable Holdings, Inc.",
+   "acquirer_ticker": "EQH",
+   "announce_date": "2026-03-26",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "year-end 2026",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "state insurance (Arizona, Colorado, Missouri, New York, Texas, Vermont)",
+    "other domestic and foreign regulators",
+    "NYSE listing approval",
+    "SEC registration statement effectiveness",
+    "Investment Advisers Act client consent (75% of annualized fees)"
+   ],
+   "reverse_termination_fee": 475000000,
+   "shareholder_votes": [
+    "Corebridge stockholders",
+    "Equitable stockholders"
+   ],
+   "stock_ratio": 1.0,
+   "target_name": "Corebridge Financial, Inc.",
+   "termination_fee_target": 475000000
+  },
+  "text_chars": 1973603,
+  "ticker": "CRBG",
+  "version": "deal-extract-v1"
+ },
+ "CSR:0001140361-26-038922": {
+  "check": {
+   "acquirer_name": "Independence Realty Trust, Inc.",
+   "acquirer_ticker": "IRT",
+   "announce_date": "2026-09-08",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "end of fourth quarter of 2026",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-06-30",
+   "regulatory_approvals": [],
+   "reverse_termination_fee": 60000000,
+   "shareholder_votes": [
+    "CSR shareholders approve merger",
+    "IRT stockholders approve stock issuance"
+   ],
+   "stock_ratio": 3.8,
+   "target_name": "Centerspace",
+   "termination_fee_target": 45000000
+  },
+  "checked": "2026-12-26",
+  "cik": 798359,
+  "doc_accession": "0001140361-26-038922",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20083034x1_defm14a.htm",
+  "first_filing": "2026-10-07",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Independence Realty Trust, Inc.",
+   "acquirer_ticker": "IRT",
+   "announce_date": "2026-09-08",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "as early as the end of the fourth quarter of 2026",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-06-30",
+   "regulatory_approvals": [],
+   "reverse_termination_fee": 60000000,
+   "shareholder_votes": [
+    "target",
+    "buyer"
+   ],
+   "stock_ratio": 3.8,
+   "target_name": "Centerspace",
+   "termination_fee_target": 45000000
+  },
+  "text_chars": 1573942,
+  "ticker": "CSR",
+  "version": "deal-extract-v1"
+ },
+ "CZR:0001193125-26-345336": {
+  "check": {
+   "acquirer_name": "Fertitta Gaming Holdco, LLC",
+   "acquirer_ticker": null,
+   "announce_date": "2026-05-27",
+   "cash_per_share": 31.0,
+   "cvr": true,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": true,
+   "is_target": true,
+   "outside_date": "2027-05-27",
+   "regulatory_approvals": [
+    "HSR",
+    "Gaming Approvals"
+   ],
+   "reverse_termination_fee": 450000000,
+   "shareholder_votes": [
+    "Caesars stockholders - majority of outstanding shares"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Caesars Entertainment, Inc.",
+   "termination_fee_target": 200000000
+  },
+  "checked": "2026-12-26",
+  "cik": 1590895,
+  "doc_accession": "0001193125-26-365696",
+  "doc_form": "DEFM14A",
+  "doc_name": "d143368ddefm14a.htm",
+  "first_filing": "2026-08-12",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Fertitta Gaming Holdco, LLC",
+   "acquirer_ticker": null,
+   "announce_date": "2026-05-27",
+   "cash_per_share": 31.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": true,
+   "is_target": true,
+   "outside_date": "2027-05-27",
+   "regulatory_approvals": [
+    "HSR",
+    "Gaming approvals"
+   ],
+   "reverse_termination_fee": 450000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Caesars Entertainment, Inc.",
+   "termination_fee_target": 200000000
+  },
+  "text_chars": 887878,
+  "ticker": "CZR",
+  "version": "deal-extract-v1"
  }
 }

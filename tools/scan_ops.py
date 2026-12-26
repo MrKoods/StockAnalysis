@@ -266,6 +266,13 @@ if __name__ == "__main__":
                 log(option_chains.capture(), "scan_ops")
         except Exception as e:  # noqa: BLE001 - a missed day is a gap in a record, never worth failing the tick
             log(f"option chain capture failed: {e}", "scan_ops")
+        try:  # Market Odds Desk: earnings forecasts before the close + EPRE's windows (tools/desk_jobs.py)
+            import desk_jobs
+            ran = desk_jobs.tick(dry_run="--dry-run" in sys.argv)
+            if ran:
+                log(f"desk jobs ran: {ran}", "scan_ops")
+        except Exception as e:  # noqa: BLE001
+            log(f"desk jobs failed: {e!r}", "scan_ops")
         try:  # ~9:45 AM ET second open quote capture (tools/quotes.py open2) - no task of its own
             import quotes
             if "--dry-run" not in sys.argv and quotes.open2_due(now_pt()):

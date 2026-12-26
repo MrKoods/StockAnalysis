@@ -66,11 +66,8 @@ NOTES_CAP = 150           # lines per notes/<role>.md (prompts/common.md); over 
 
 # Frozen checkpoints of the live V2/V3/V4 tests (from their rules). Crossing one wakes the Director.
 # G2 left out: retired 2026-11-08. ON1 runs only until its real-price verdict (ON1_RETIRE below).
-CHECKPOINTS = {
-    "V2 rank go/no-go (closed trades)": (r"go/no-go: \w+[ -]*\w* \((\d+)/\d+", [100, 200]),
-    "V3 ON1 forward (days)": (r"\[ON1 forward\] (\d+) days", [40]),
-    "V3 ON1 paper (days)": (r"\[ON1 paper\] (\d+) days", [20, 40]),
-    "V4 EPRE (closed trades)": (r"\[EPRE paper\] closed (\d+)", [1000, 3000, 6000]),   # void trades never count
+CHECKPOINTS = {     # V2 rank and V3 ON1 retired (2026-12-26); EPRE now lives in the desk (desks/earnings/epre/)
+    "EPRE (closed trades)": (r"\[EPRE paper\] closed (\d+)", [1000, 3000, 6000]),   # void trades never count
 }
 # User's decision 2026-11-13: ON1 is retired when its REAL-price rule (team/real_price_rules.json) says FAIL,
 # instead of running its paper rule to day 40 - a strategy that loses at Webull's bid/ask can't be traded.
@@ -306,7 +303,7 @@ def run_role(role: str, cfg: dict, reason: str, today: date, dry_run: bool, name
            "--settings", str(TEAM / "team" / "settings" / f"{settings_role}.json"),
            "--model", cfg["model"], "--effort", cfg.get("effort", "medium"),
            "--max-turns", str(cfg["max_turns"]), "--output-format", "json",
-           "--add-dir", str(LIVE_V2), str(LIVE_V3), str(LIVE_V4), "-n", f"team-{name}-{today}"]
+           "-n", f"desk-{name}-{today}"]          # retired model folders are no longer shared with roles
     if dry_run:
         print("[dry-run] would launch:", name, "|", reason[:120])
         return {"status": "dry_run"}
@@ -778,20 +775,13 @@ def main(argv: list[str]) -> int:
 
     # 1a. ON1 re-priced at the Quote Clerk's real bid/ask (tools/quotes.py) - read by the Scorekeeper/Director.
     if not a.dry_run:
-        for name, job in (("on1 real-price", quotes.on1), ("epre real-price", quotes.epre),
-                          ("epre book", _epre_book), ("scan operator", scan_ops.run)):
+        # V2 rank / V3 ON1 retirement checks removed 2026-12-26: both models are retired (Market Odds Desk).
+        for name, job in (("epre real-price", quotes.epre), ("epre book", _epre_book), ("scan operator", scan_ops.run)):
             try:
                 out = job()
                 log(f"{name}: {out}", "dispatch")
-                if name == "on1 real-price":
-                    retire_on1(out)
             except Exception as e:
                 log(f"{name} failed: {e}", "dispatch")
-        if not V2_RETIRED.exists():
-            try:
-                retire_v2_rank(v2_rank_verdict())
-            except Exception as e:
-                log(f"v2 rank retire check failed: {e}", "dispatch")
 
     # 1b. research data: EDGAR filings (daily, only companies that filed), splits + daily bars (Saturday),
     #     data catalog.
@@ -802,13 +792,22 @@ def main(argv: list[str]) -> int:
                                                                ("daily bars", daily_bars.run)]
                                                               if today.weekday() == 5 else []) + [
                 ("cboe history", cboe_history.run), ("screen", screen.run), ("fill costs", fill_costs.write),
-                ("swing selector", swing.daily), ("catalog", catalog.write)]:
+                ("catalog", catalog.write)]:          # swing selector retired 2026-12-26 (its answer: hold SPY = the desk's core)
             try:
                 log(job(), "dispatch")
             except Exception as e:
                 log(f"{name} failed: {e}", "dispatch")
                 post("ops", f"⚠️ Team data refresh **{name}** failed: {str(e)[:300]}", "Team - Ops Monitor")
         commit(f"team-runner: data refresh {today}")
+        # 1c. the desks after the close: resolve, read new deals/tenders, forecast, publish scores + traces
+        if today.weekday() < 5:
+            try:
+                import desk_jobs
+                desk_jobs.after_close(today)
+            except Exception as e:  # noqa: BLE001
+                log(f"desk after-close failed: {e!r}", "dispatch")
+                post("ops", f"⚠️ Desk after-close step failed: {str(e)[:300]}", "Team - Ops Monitor")
+            commit(f"desk after-close {today}")
 
     # 2. ops (script only; Saturday has no market tasks worth a heartbeat)
     f = ops_monitor.run(dry_run=a.dry_run, post_it=today.weekday() < 5)

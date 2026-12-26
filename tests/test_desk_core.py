@@ -155,3 +155,14 @@ def test_trace_span_records_failures():
             1 / 0
     assert trace.load()[-1]["status"] == "error"
     assert json.dumps(trace.summary())
+
+
+def test_desk_snapshot_feeds_the_epre_checkpoint(monkeypatch):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import dispatch
+    import ops_monitor
+    snap = ops_monitor.desk_snapshot()
+    assert "[EPRE paper] closed" in snap
+    assert dispatch.metrics(snap)["EPRE (closed trades)"] > 1000

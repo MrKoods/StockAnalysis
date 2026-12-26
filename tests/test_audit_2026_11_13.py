@@ -202,11 +202,9 @@ def test_on1_retires_once_on_real_price_fail(monkeypatch, tmp_path):
     assert "ON1 retired" in posts[0]
 
 
-def test_v2_checkpoint_regex_follows_the_verdict_past_100():
-    m = dispatch.metrics("Rank-track go/no-go: KEEP COLLECTING (150/200 closed trades)\n")
-    assert m["V2 rank go/no-go (closed trades)"] == 150
-    assert dispatch.metrics("Rank-track go/no-go: COLLECTING (88/100 closed trades)")[
-        "V2 rank go/no-go (closed trades)"] == 88
+def test_retired_v2_checkpoints_are_gone():
+    """V2's rank track is retired (Market Odds Desk, 2026-12-26): its verdict text no longer wakes anyone."""
+    assert dispatch.metrics("Rank-track go/no-go: KEEP COLLECTING (150/200 closed trades)\n") == {}
 
 
 # ---------- research data ----------

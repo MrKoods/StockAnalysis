@@ -19,7 +19,7 @@ import sys
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 
-from common import LIVE_V4, STATE, TEAM, load_json, now_pt
+from common import EPRE_LEDGER, STATE, TEAM, load_json, now_pt
 
 OUT = TEAM / "docs" / "index.html"
 INCIDENTS = TEAM / "registry" / "incidents.csv"
@@ -126,10 +126,10 @@ def paper_tests() -> list[dict]:
                     "warning": s.get("regime_warning", "")})
     try:                                        # V4 EPRE, judged by V4's own code (never re-implemented here)
         import pandas as pd
-        if str(LIVE_V4) not in sys.path:
-            sys.path.insert(0, str(LIVE_V4))
+        if str(TEAM) not in sys.path:
+            sys.path.insert(0, str(TEAM))
         from epre import paper as v4
-        led = pd.read_csv(LIVE_V4 / "data" / "paper" / "epre_ledger.csv")
+        led = pd.read_csv(EPRE_LEDGER)
         x = led.dropna(subset=["hedged_bps"])
         verdict = v4.judge(x, v4.CHECKPOINTS)
         out.insert(0, {"id": "v4-EPRE", "name": "EPRE (earnings premium, V4)", "kind": "Passed its holdout - live paper",

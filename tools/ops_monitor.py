@@ -11,6 +11,7 @@ Claude role is worth waking.
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -155,7 +156,38 @@ def check_tasks(tasks: list[dict], now: datetime, f: Findings, sched: dict | Non
                 f.diagnose.append(msg)
 
 
+def desk_snapshot() -> str:
+    """The desk's own numbers (replaces the retired V2 snapshot.py, 2026-12-26): EPRE's closed-trade count - the
+    line the dispatcher's checkpoint watch reads - plus each desk's forecast and verdict status."""
+    import pandas as pd
+    from common import EPRE_LEDGER
+    lines = []
+    try:
+        led = pd.read_csv(EPRE_LEDGER)
+        closed = led[led["scored_on"].notna() & led["void"].isna()] if "void" in led else led[led["scored_on"].notna()]
+        lines.append(f"[EPRE paper] closed {len(closed)} trades, mean hedged "
+                     f"{closed['hedged_bps'].mean():.1f} bps")
+    except Exception as e:  # noqa: BLE001
+        lines.append(f"ACTION NEEDED: EPRE ledger unreadable: {e!r}"[:200])
+    try:
+        import desk_jobs
+        lines += [f"[desk] {x}" for x in desk_jobs.status_lines()]
+        from desk import ledger
+        bad = ledger.verify()
+        if bad:
+            lines.append(f"ACTION NEEDED: forecast ledger integrity: {len(bad)} problem(s), first: {bad[0]}")
+    except Exception as e:  # noqa: BLE001
+        lines.append(f"desk status unavailable: {e!r}"[:200])
+    return "\n".join(lines)
+
+
 def check_snapshot(f: Findings) -> None:
+    if not SNAPSHOT.exists() or os.environ.get("DESK_LEGACY_SNAPSHOT") != "1":
+        f.snapshot = desk_snapshot()
+        for line in f.snapshot.splitlines():
+            if "ACTION NEEDED" in line:
+                f.alerts.append(line.strip().replace("ACTION NEEDED: ", ""))
+        return
     r = subprocess.run([PYTHON, str(SNAPSHOT)], cwd=LIVE_V2, capture_output=True, text=True, timeout=600)
     f.snapshot = r.stdout + (("\n[stderr]\n" + r.stderr[-2000:]) if r.returncode else "")
     if r.returncode:

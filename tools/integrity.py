@@ -111,7 +111,8 @@ def scan(today: date | None = None) -> list[str]:
         p = LIVE_V3 / rel
         if p.exists() and not (on1_retired and "ON1" in label):
             out += v3_checks(pd.read_csv(p), label, keys, val, day_col, today)
-    p = LIVE_V4 / "data" / "paper" / "epre_ledger.csv"
+    from common import EPRE_LEDGER
+    p = EPRE_LEDGER
     if p.exists():
         out += v4_checks(pd.read_csv(p), today)
     return out

@@ -1,4 +1,4 @@
-"""Push the team branch to GitHub after a dispatch - only when a secret scan of the outgoing commits is clean.
+"""Push the Market Odds Desk branch to GitHub after a dispatch - only when a secret scan of the outgoing commits is clean.
 
     python tools/publish.py            # scan + push
     python tools/publish.py --check    # scan only, print what would be pushed
@@ -17,7 +17,8 @@ import sys
 
 from common import git, log, post, read_env
 
-BRANCH = "team"
+BRANCH = "market-odds-desk"
+FIRST_BASE = "team"          # before the desk branch exists on GitHub, scan everything since the public team branch
 REMOTE = "origin"
 USER = "Team - Ops Monitor"
 SECRET_RX = [re.compile(p) for p in (
@@ -59,12 +60,16 @@ def scan(diff: str, names: list[str], secrets: list[str]) -> list[str]:
 
 def run(dry_run: bool = False) -> str:
     fetch = git("fetch", "-q", REMOTE, BRANCH)
-    ahead = git("rev-list", "--count", f"{REMOTE}/{BRANCH}..{BRANCH}")
+    base = f"{REMOTE}/{BRANCH}"
+    if not git("rev-parse", "--verify", "-q", base):
+        git("fetch", "-q", REMOTE, FIRST_BASE)
+        base = f"{REMOTE}/{FIRST_BASE}"
+    ahead = git("rev-list", "--count", f"{base}..{BRANCH}")
     if not ahead.isdigit():
-        return f"publish: can't compare with {REMOTE}/{BRANCH} ({(fetch or ahead)[:200]})"
+        return f"publish: can't compare with {base} ({(fetch or ahead)[:200]})"
     if ahead == "0":
         return "publish: nothing to push"
-    rng = f"{REMOTE}/{BRANCH}..{BRANCH}"
+    rng = f"{base}..{BRANCH}"
     # EVERY unpushed commit, not the net tree diff (2026-12-09 review): a secret added in one commit and removed in a
     # later one nets out of `git diff A..B`, but the public history would still carry it.
     names = [n for n in git("log", "--name-only", "--diff-filter=A", "--format=", rng).splitlines() if n.strip()]

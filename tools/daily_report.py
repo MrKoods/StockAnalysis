@@ -22,7 +22,7 @@ import autonomy
 import outlook
 import patches
 import plan_limit
-from common import LIVE_V4, OUTBOX, STATE, TEAM, load_json, post
+from common import EPRE_LEDGER, OUTBOX, STATE, TEAM, load_json, post
 
 EPRE_CHECKPOINTS = [(1000, "A - FAIL if hedged mean < -20 bps"),
                     (3000, "B - FAIL if < 0; small real money OK if >= +10 bps, t >= 1, date accuracy >= 90%"),
@@ -42,7 +42,7 @@ def epre_breakdown(ledger=None) -> str:
     in the smaller names."""
     import pandas as pd
     try:
-        d = ledger if ledger is not None else pd.read_csv(LIVE_V4 / "data" / "paper" / "epre_ledger.csv")
+        d = ledger if ledger is not None else pd.read_csv(EPRE_LEDGER)
         d = d[d["void"].isna()] if "void" in d else d
         d = d.dropna(subset=["hedged_bps"])
         if d.empty:
@@ -61,10 +61,10 @@ def epre_ml() -> str:
     import sys
     import pandas as pd
     try:
-        if str(LIVE_V4) not in sys.path:
-            sys.path.insert(0, str(LIVE_V4))
+        if str(TEAM) not in sys.path:
+            sys.path.insert(0, str(TEAM))
         from epre import paper as v4
-        text = v4.variant_ml_verdict(pd.read_csv(LIVE_V4 / "data" / "paper" / "epre_ledger.csv"))
+        text = v4.variant_ml_verdict(pd.read_csv(EPRE_LEDGER))
         return text.split(": ", 1)[1].replace("\nVerdict (EPRE-ML): ", " · ")
     except Exception:
         return ""

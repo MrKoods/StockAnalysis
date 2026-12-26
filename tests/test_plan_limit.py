@@ -92,6 +92,8 @@ def test_limited_zero_turn_runs_do_not_count_toward_the_weekly_cap(monkeypatch, 
 
 
 def test_outside_outage_is_a_note_not_a_diagnosis(monkeypatch, tmp_path):
+    monkeypatch.setenv("DESK_LEGACY_SNAPSHOT", "1")       # the retired V2 snapshot parser, kept for its folder
+    monkeypatch.setattr(ops_monitor, "SNAPSHOT", Path(__file__))   # any existing file
     monkeypatch.setattr(ops_monitor, "STATE", tmp_path)
     out = ("  paper_runner_task.log: 402 lines today, 0 error lines | outside outage: Yahoo Finance news down x59\n"
            "  paper_updater_task.log: 103 lines today, 2 error lines | e.g. boom | outside outage: Yahoo Finance news down x3\n")
