@@ -79,8 +79,8 @@ wide option quote. No number is better than a wrong one.
 ## 5. The one surviving edge, and why it isn't claimed (research era, 2026-10 to 2026-12)
 
 **What happened:** The earnings-announcement premium in small caps passed a 2018-26 holdout (t ≈ 4.0), the only one
-of 50 ideas to do so. Two months of live paper trading are positive but at day-level t ≈ 0.2: indistinguishable from
-luck.
+of 50 ideas to do so. 1,141 live paper trades later the hedged mean is about +15 bps a trade, near the backtest,
+but at an exit-day t of about 0.55: not yet distinguishable from luck.
 
 **Why it's here:** It is the most tempting kind of failure: a real, published effect with a strong backtest. The
 lesson that shaped the desk is that a holdout pass is the start of the evidence, not the end. The EPRE book keeps

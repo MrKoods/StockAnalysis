@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 from common import EARLY_CLOSE, PYTHON, STATE, TEAM, commit, load_json, log, now_pt, post, save_json
@@ -47,17 +47,39 @@ def due(name: str, now: datetime, done: dict) -> bool:
     return not (name in EARLY_CLOSE_SKIP and str(now.date()) in EARLY_CLOSE)
 
 
+PIDS = STATE / "desk" / "epre_pids.json"        # detached EPRE runs (the evening check waits for the calendar)
+MAX_RUN_H = 3
+
+
+def running(cmd: str) -> bool:
+    """Is the detached `epre <cmd>` started by tick() still alive? (tasklist by PID; a record older than MAX_RUN_H
+    hours is treated as finished, so a reused PID can't keep it 'running' forever.)"""
+    rec = load_json(PIDS, {}).get(cmd)
+    if not rec:
+        return False
+    try:
+        if now_pt() - datetime.fromisoformat(rec["started"]) > timedelta(hours=MAX_RUN_H):
+            return False
+    except (KeyError, ValueError):
+        return False
+    r = subprocess.run(["tasklist", "/FI", f"PID eq {int(rec['pid'])}", "/NH"], capture_output=True, text=True)
+    return str(int(rec["pid"])) in r.stdout
+
+
 def _epre(cmd: str, detached: bool = False) -> str:
     args = [PYTHON, "-m", "epre", cmd]
     if detached:
         flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
         from common import LOGS
         logf = open(LOGS / f"epre_{cmd}_task.log", "a", encoding="utf-8")   # read by the evening check
-        subprocess.Popen(args, cwd=TEAM, creationflags=flags, stdout=logf, stderr=subprocess.STDOUT)
-        return f"epre {cmd} started (detached)"
+        proc = subprocess.Popen(args, cwd=TEAM, creationflags=flags, stdout=logf, stderr=subprocess.STDOUT)
+        save_json(PIDS, load_json(PIDS, {}) | {cmd: {"pid": proc.pid, "started": now_pt().isoformat()}})
+        return f"epre {cmd} started (detached, pid {proc.pid})"
     r = subprocess.run(args, cwd=TEAM, capture_output=True, text=True, encoding="utf-8", errors="replace",
                        timeout=1800)
-    return f"epre {cmd} exit {r.returncode}: {(r.stdout + r.stderr)[-300:]}"
+    if r.returncode != 0:                 # was a scheduled task with its own failure alert until 2026-12-26
+        raise RuntimeError(f"epre {cmd} exit {r.returncode}: {(r.stdout + r.stderr)[-300:]}")
+    return f"epre {cmd} exit 0: {(r.stdout + r.stderr)[-300:]}"
 
 
 def earnings_forecast(now: datetime) -> str:
@@ -95,7 +117,26 @@ def tick(now: datetime | None = None, dry_run: bool = False) -> list[str]:
         except Exception as e:  # noqa: BLE001 - one desk's failure never blocks the others
             log(f"desk {name} FAILED: {e!r}", "desk")
             post("ops", f"⚠️ Desk job **{name}** failed: {str(e)[:250]}", USER)
+    for name in missed(now, done):
+        if dry_run:
+            ran.append(f"{name} MISSED (dry run)")
+            continue
+        done[f"{name}:missed"] = str(now.date())
+        save_json(TICKS, done)
+        log(f"desk {name}: window missed today", "desk")
+        post("ops", f"⚠️ Desk job **{name}** missed its {WINDOWS[name][0]:%H:%M}-{WINDOWS[name][1]:%H:%M} PT window "
+                    "today (computer off or asleep?). Not re-run: a late run would change what it measures. A gap, "
+                    "not a fault in the job.", USER)
     return ran
+
+
+def missed(now: datetime, done: dict) -> list[str]:
+    """Jobs whose window closed today without a run (each reported once)."""
+    d = str(now.date())
+    if not is_session(now.date()):
+        return []
+    return [n for n, (lo, hi) in WINDOWS.items() if now.time() > hi and done.get(n) != d
+            and done.get(f"{n}:missed") != d and not (n in EARLY_CLOSE_SKIP and d in EARLY_CLOSE)]
 
 
 def after_close(today: date, dry_run: bool = False) -> dict:

@@ -241,7 +241,10 @@ def test_v2_retires_once_on_rank_no_go_and_never_on_go(monkeypatch, tmp_path):
     assert not dispatch.retire_v2_rank(no_go, dry_run=True)        # once only
 
 
-def test_retired_v2_jobs_are_marked_in_the_schedule():
+def test_retired_legacy_jobs_are_out_of_the_schedule():
+    """2026-12-26 (Market Odds Desk): V2/V3/V4 tasks are retired; EPRE runs inside the Scan Operator tick, so the
+    Scan Operator must never try to restart a disabled legacy task."""
     import json as _j
     jobs = _j.loads((dispatch.TEAM / "team" / "schedule.json").read_text(encoding="utf-8"))["jobs"]
-    assert all(jobs[t].get("retired_when") == "v2_rank_retired.json" for t in dispatch.V2_TASKS)
+    assert not any(t in jobs for t in dispatch.V2_TASKS)
+    assert all(v.get("model") == "team" for v in jobs.values())

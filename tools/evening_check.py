@@ -22,7 +22,7 @@ from ops_monitor import Findings, check_tasks, last_due, scheduled_tasks
 STATEF = STATE / "evening_check.json"
 CALENDAR = EPRE_CALENDAR
 CAL_LOG = LOGS / "epre_calendar_task.log"   # written by tools/desk_jobs.py
-CAL_TASK = "StockAnalysis_V4_EPRE_Calendar"
+# The calendar refresh is a detached process started by tools/desk_jobs.py since 2026-12-26 (was the V4 task).
 START, LAST_TICK = time(18, 0), time(18, 45)   # ScanOps runs every 10 min to 18:50
 MAX_HISTORY_SHIFT = 0.15                       # share of times from company history, day to day
 MAX_EVENT_DROP = 0.25                          # upcoming events, day to day
@@ -68,8 +68,9 @@ def run(dry_run: bool = False, force: bool = False) -> str | None:
     if not force and (now.weekday() >= 5 or now.time() < START or st.get("date") == today):
         return None
     tasks = scheduled_tasks()
-    cal_task = next((t for t in tasks if t["Name"] == CAL_TASK), {})
-    if cal_task.get("State") == "Running" and now.time() < LAST_TICK and not force:
+    import desk_jobs
+    cal_running = desk_jobs.running("calendar")
+    if cal_running and now.time() < LAST_TICK and not force:
         log("evening check: calendar refresh still running - next tick", "evening")
         return None
     problems: list[str] = []
@@ -80,7 +81,7 @@ def run(dry_run: bool = False, force: bool = False) -> str | None:
             and (due := last_due(t.get("Triggers"), now)) is not None and due >= since]
     check_tasks(late, now, f)
     problems += f.alerts
-    if cal_task.get("State") == "Running":
+    if cal_running:
         problems.append("EPRE calendar refresh was still running at 18:45 - check it finished tonight")
     info = []
     if CALENDAR.exists():

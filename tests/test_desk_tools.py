@@ -112,3 +112,32 @@ def test_every_filing_prompt_carries_the_untrusted_text_guard():
     import desk_evals
     inj = [c for c in desk_evals.CASES if c["id"] == "trap_injection"][0]
     assert "ignore all previous instructions" in inj["text"] and inj["truth"]["cash_per_share"] == 18.5
+
+
+def test_detached_calendar_running_check(tmp_path, monkeypatch):
+    import desk_jobs
+    from datetime import timedelta as _td
+    monkeypatch.setattr(desk_jobs, "PIDS", tmp_path / "pids.json")
+    assert not desk_jobs.running("calendar")                                   # never started
+    import os
+    desk_jobs.save_json(desk_jobs.PIDS, {"calendar": {"pid": os.getpid(), "started": desk_jobs.now_pt().isoformat()}})
+    assert desk_jobs.running("calendar")                                       # this test process is alive
+    old = (desk_jobs.now_pt() - _td(hours=desk_jobs.MAX_RUN_H + 1)).isoformat()
+    desk_jobs.save_json(desk_jobs.PIDS, {"calendar": {"pid": os.getpid(), "started": old}})
+    assert not desk_jobs.running("calendar")                                   # stale record: PID may be reused
+
+
+def test_missed_windows_are_reported_once(tmp_path, monkeypatch):
+    import desk_jobs
+    from datetime import datetime as _dt
+    from zoneinfo import ZoneInfo
+    monkeypatch.setattr(desk_jobs, "TICKS", tmp_path / "ticks.json")
+    posts = []
+    monkeypatch.setattr(desk_jobs, "post", lambda ch, msg, user: posts.append(msg))
+    monkeypatch.setattr(desk_jobs, "log", lambda *a, **k: None)
+    now = _dt(2027, 1, 5, 12, 55, tzinfo=ZoneInfo("America/Los_Angeles"))     # a Tuesday, both windows closed
+    desk_jobs.save_json(desk_jobs.TICKS, {"earnings_forecast": "2027-01-05"})  # this one ran
+    assert desk_jobs.missed(now, desk_jobs.load_json(desk_jobs.TICKS, {})) == ["epre_signals"]
+    desk_jobs.tick(now)
+    desk_jobs.tick(now)
+    assert len(posts) == 1 and "epre_signals" in posts[0]
