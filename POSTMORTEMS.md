@@ -5,7 +5,31 @@ and the guard that stops it coming back. The research-era incident log is in `re
 
 ---
 
-## 1. Model calls failed: "The filename or extension is too long" (2026-12-26)
+## 1. The reader eval caught a parser bug, not a model problem (2026-12-26)
+
+**Impact:** In the first reader eval, Opus scored 79% (pass^3 62%) while Haiku and Sonnet scored 100%. Every one of
+Opus's failed readings had *all five* fields null at once. The same bug could have turned some live deal readings
+into "disputed" (a reading parsed as a list has no fields to agree on).
+
+**Detection:** The eval's per-field table: five fields failing together points to the plumbing, not to reading
+comprehension. Re-running one failing case by hand gave a correct Opus answer, without a ```json fence.
+
+**Cause:** `extract_json` tried `[` before `{`. For an unfenced object such as
+`{"is_target": true, "shareholder_votes": ["target"], ...}` it found the inner list first and returned
+`["target"]`. Haiku and Sonnet usually fence their JSON, Opus often doesn't, so the bug looked like a model
+weakness.
+
+**Fix:** The outermost value is whichever bracket comes first. The eval now saves the raw answer whenever a reading
+isn't an object. Deal extraction moved to `deal-extract-v3`, so every *disputed* deal is re-read once. Verified
+readings had to pass two readers and the verbatim check, so they couldn't have been affected.
+
+**Guard:** `test_extract_json_keeps_an_object_that_contains_a_list`; the first run's numbers are kept in
+`evals/desk/run_2026-12-26_parser_bug.json`.
+
+**Lesson:** An eval measures the whole path, harness included. Before concluding "model X is worse", look at
+*how* it fails: correlated failures across unrelated fields are a harness signature.
+
+## 2. Model calls failed: "The filename or extension is too long" (2026-12-26)
 
 **Impact:** 4 of the first 26 deal-extraction calls failed instantly; those deals stayed unread until the retry.
 Deal-extraction success for the 30-day window fell to 84.6%, breaching the 95% SLO.
@@ -26,7 +50,7 @@ breached until the incident ages out of the window on 2027-01-25 instead of bein
 **Lesson:** Test with production-sized inputs. A smoke test that's small for convenience can hide a whole class of
 platform limits.
 
-## 2. A merger's outside date read as "unknown" (2026-12-26)
+## 3. A merger's outside date read as "unknown" (2026-12-26)
 
 **Impact:** ADT's deal was verified with `outside_date: null`, so it couldn't be forecast (the question needs the
 date).
@@ -40,7 +64,7 @@ phrases (*outside date*, *termination fee*, *per share in cash*, *exchange ratio
 **Guard:** The `trap_extension` eval case checks that the reader finds the outside date *and* doesn't take the
 automatic extension date instead.
 
-## 3. Paper ledger inflated by bad opening prices (research era, 2026-11-08)
+## 4. Paper ledger inflated by bad opening prices (research era, 2026-11-08)
 
 **Impact:** One paper strategy (ON1) showed t = 3.1. Rebuilt with real broker quotes it was t = 0.9: noise.
 
@@ -52,7 +76,7 @@ A strategy whose real-priced subset fails is retired automatically.
 **Lesson, carried into the desk:** the earnings desk refuses to record an implied move from a stale, crossed or
 wide option quote. No number is better than a wrong one.
 
-## 4. The one surviving edge, and why it isn't claimed (research era, 2026-10 to 2026-12)
+## 5. The one surviving edge, and why it isn't claimed (research era, 2026-10 to 2026-12)
 
 **What happened:** The earnings-announcement premium in small caps passed a 2018-26 holdout (t ≈ 4.0), the only one
 of 50 ideas to do so. Two months of live paper trading are positive but at day-level t ≈ 0.2: indistinguishable from
@@ -62,7 +86,7 @@ luck.
 lesson that shaped the desk is that a holdout pass is the start of the evidence, not the end. The EPRE book keeps
 running as the earnings desk's baseline, and its pre-registered checkpoints decide it, not its best week.
 
-## 5. Tests wrote to the real state files (research era, 2026-12-07)
+## 6. Tests wrote to the real state files (research era, 2026-12-07)
 
 **Impact:** Running the test suite overwrote a live state file (`engineer.json`, later `remote_seen.json` on a fresh
 clone).

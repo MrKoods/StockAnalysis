@@ -169,7 +169,7 @@ def test_desk_snapshot_feeds_the_epre_checkpoint(monkeypatch):
 
 
 def test_cli_runner_sends_long_prompts_on_stdin_not_the_command_line(monkeypatch):
-    """POSTMORTEMS #1: a ~45k-character filing excerpt broke Windows' 32,767-character command line."""
+    """POSTMORTEMS #2: a ~45k-character filing excerpt broke Windows' 32,767-character command line."""
     import json as _json
     import subprocess as _sp
     from desk import llm

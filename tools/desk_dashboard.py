@@ -97,7 +97,8 @@ DESK_NAMES = {"earnings": ("Earnings moves", "Will the stock move more than the 
 
 
 def build(tests: str | None = None) -> str:
-    scores = _j(TEAM / "reports" / "desk_scores.json", {}).get("desks", {})
+    scores_all = _j(TEAM / "reports" / "desk_scores.json", {})
+    scores = scores_all.get("desks", {})
     ledger = _csv(TEAM / "forecasts" / "ledger.csv")
     traces = _j(TEAM / "reports" / "traces.json", {})
     evals = _j(TEAM / "evals" / "desk" / "latest.json", {})
@@ -169,6 +170,13 @@ def build(tests: str | None = None) -> str:
               '<b class="ok">met</b>' if c["ok"] else '<b class="breach">BREACHED</b>']
              for c in slo.get("checks", [])]
 
+    chrows = []
+    for k, c in (scores_all.get("challengers") or {}).items():
+        h = c.get("head_to_head") or {}
+        chrows.append([f"<b>{e(k)}</b>", e(c.get("status")), e(c.get("model") or "same as champion"),
+                       e((c.get("guidance") or "")[:140]), e(h.get("shared", 0)),
+                       e(h.get("brier_gain", "-")), e(h.get("t", "-")), e(c.get("started"))])
+
     # --- history
     holdouts = [t for t in trials if t.get("stage") == "holdout"]
     variants = sum(int(float(t["variants"])) for t in trials if (t.get("variants") or "").replace(".", "").isdigit())
@@ -193,6 +201,8 @@ def build(tests: str | None = None) -> str:
                              "false alarms"]),
         eval_date=e(evals.get("date", "not run yet")), n_cases=e(evals.get("cases", "-")),
         costs=table(crow, ["task", "model", "calls", "ok", "p50 / p95", "dollars", "$/item"]),
+        challengers=table(chrows, ["challenger", "status", "model", "guidance", "shared events", "Brier gain",
+                                   "t", "since"]),
         slo=table(srows, ["target", "scope", "goal", "actual", "n", "status"]),
         slo_head=e(f"{len(slo.get('checks', [])) - slo.get('breaches', 0)} of {len(slo.get('checks', []))} met, "
                    f"last {slo.get('window_days', 30)} days") if slo.get("checks") else "not measured yet",
@@ -275,6 +285,13 @@ on the same wrong answer (dangerous miss), or are flagged although both were rig
 
 <h2>What it costs <span class="muted small">({n_calls} model calls, {total_cost} API-equivalent)</span></h2>
 {costs}
+
+<h2>How it improves: challengers</h2>
+<p class="muted small">The agent team proposes changes to how a desk forecasts. Each one runs <i>beside</i> the
+champion on the same live events and inputs, is scored head-to-head (Brier gain &gt; 0 = better), and can replace
+the champion only after the champion's own verdict (<a href="{repo}/desk/challengers.py">desk/challengers.py</a>).
+</p>
+{challengers}
 
 <h2>Service targets <span class="muted small">({slo_head})</span></h2>
 <p class="muted small">Measured from every model call's trace and the ledger (<a href="{repo}/SLO.md">SLO.md</a>).

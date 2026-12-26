@@ -26,5 +26,5 @@ hide a slow, failing one in an average.
 ## Current state
 
 The first measurement (2026-12-26) found **one breach**: `deal_extract` call success at 84.6%. All four failures came
-from the Windows command-line-length incident (POSTMORTEMS #1), fixed the same hour. It ages out of the 30-day window
+from the Windows command-line-length incident (POSTMORTEMS #2), fixed the same hour. It ages out of the 30-day window
 on 2027-01-25, and the window stays honest until then.
