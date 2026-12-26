@@ -161,3 +161,10 @@ def test_tender_cross_reference():
          "expiration_date": "2027-02-18", "odd_lot_priority": True}
     assert fjob.cross_reference(a, dict(a), text) == []
     assert fjob.cross_reference(a, a | {"odd_lot_priority": False}, text)
+
+
+def test_market_odds_refused_when_the_premium_is_tiny():
+    """Deals Amendment 2: LCII (offer 0.9% above the pre-deal price) gave p_market 0.01 from noise."""
+    from desk.deals import market
+    assert market.implied_p(97.32, 98.86, 97.95) is None                 # 0.9% premium
+    assert market.implied_p(28.0, 31.0, 26.0) == pytest.approx(0.4)      # 16% premium: fine

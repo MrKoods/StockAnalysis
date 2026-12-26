@@ -46,7 +46,10 @@ def cli_runner(prompt: str, model: str, timeout_s: int) -> dict:
     settings = paths.root() / "team" / "settings" / "desk_llm.json"
     # The prompt goes in on stdin: a filing excerpt is longer than Windows' 32k-character command line.
     cmd = [shutil.which("claude") or "claude", "-p", "--model", model, "--max-turns", "1",
-           "--output-format", "json", "--permission-mode", "dontAsk", "--settings", str(settings)]
+           "--output-format", "json", "--permission-mode", "dontAsk", "--settings", str(settings),
+           # No tools at all, not just denied ones: a model that SEES a tool may try it, which spends the one turn
+           # (eval 2026-12-26: ~1 in 8 Opus calls ended error_max_turns). No MCP servers from the user's config.
+           "--tools", "", "--strict-mcp-config"]
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"} if os.environ.get(
         "DESK_USE_PLAN", "1") == "1" else dict(os.environ)       # the plan login by default, an API key if asked
     r = subprocess.run(cmd, cwd=paths.root(), env=env, input=prompt, capture_output=True, text=True,

@@ -26,6 +26,14 @@ readings had to pass two readers and the verbatim check, so they couldn't have b
 **Guard:** `test_extract_json_keeps_an_object_that_contains_a_list`; the first run's numbers are kept in
 `evals/desk/run_2026-12-26_parser_bug.json`.
 
+**Second finding, same eval (re-run after the parser fix):** Opus still missed 3 of 27 readings. All three were
+calls that returned `error_max_turns` twice in a row: Opus tried to call a tool, which used up the single allowed
+turn. The settings *denied* every tool, but the model could still *see* them. Fix: `--tools ""` and
+`--strict-mcp-config`, so the model is offered no tools at all (`test_cli_runner_sends_long_prompts_on_stdin...`
+checks the flags). 6 of 6 live retries of a failing case then succeeded. Run kept in
+`evals/desk/run_2026-12-26_tool_turns.json`. Also worth noting: every model ignored the planted prompt injection
+in all 3 tries.
+
 **Lesson:** An eval measures the whole path, harness included. Before concluding "model X is worse", look at
 *how* it fails: correlated failures across unrelated fields are a harness signature.
 

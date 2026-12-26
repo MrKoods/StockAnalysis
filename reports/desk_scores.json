@@ -16,10 +16,10 @@
       "score": null
     },
     "deals": {
-      "forecasts": 0,
-      "open": 0,
+      "forecasts": 17,
+      "open": 15,
       "resolved": 0,
-      "void": 0,
+      "void": 2,
       "rule": {
         "min_days": 40,
         "t_bar": 2.0,

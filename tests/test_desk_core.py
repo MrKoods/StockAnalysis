@@ -184,6 +184,8 @@ def test_cli_runner_sends_long_prompts_on_stdin_not_the_command_line(monkeypatch
     llm.cli_runner(prompt, "haiku", 10)
     assert seen["input"] == prompt and len(" ".join(seen["cmd"])) < 2_000
     assert "ANTHROPIC_API_KEY" not in seen["env"]            # the plan login by default, never a stray key
+    i = seen["cmd"].index("--tools")
+    assert seen["cmd"][i + 1] == "" and "--strict-mcp-config" in seen["cmd"]   # the model sees no tools at all
 
 
 def test_extract_json_keeps_an_object_that_contains_a_list():

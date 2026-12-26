@@ -65,8 +65,8 @@
    "acquirer_name": "Amneal Pharmaceuticals, Inc.",
    "acquirer_ticker": "AMRX",
    "announce_date": "2026-04-21",
-   "cash_per_share": null,
-   "cvr": null,
+   "cash_per_share": 0,
+   "cvr": true,
    "expected_close": "second half of 2026",
    "financing_condition": false,
    "go_shop": false,
@@ -74,7 +74,8 @@
    "outside_date": "2026-11-17",
    "regulatory_approvals": [
     "HSR",
-    "Indian FEMA"
+    "India FEMA",
+    "ISRA"
    ],
    "reverse_termination_fee": null,
    "shareholder_votes": [
@@ -112,8 +113,7 @@
    "outside_date": "2026-11-17",
    "regulatory_approvals": [
     "HSR",
-    "India FEMA (Department of Pharmaceuticals, Government of India)",
-    "ISRA"
+    "India FEMA"
    ],
    "reverse_termination_fee": null,
    "shareholder_votes": [
@@ -125,7 +125,7 @@
   },
   "text_chars": 1303999,
   "ticker": "AMRX",
-  "version": "deal-extract-v1"
+  "version": "deal-extract-v3"
  },
  "AXTA:0001193125-26-280277": {
   "check": {
@@ -268,12 +268,12 @@
    "announce_date": "2026-04-14",
    "cash_per_share": 41.0,
    "cvr": true,
-   "expected_close": "2026-05-14",
-   "financing_condition": false,
-   "go_shop": false,
+   "expected_close": null,
+   "financing_condition": null,
+   "go_shop": null,
    "is_target": false,
    "outside_date": null,
-   "regulatory_approvals": null,
+   "regulatory_approvals": [],
    "reverse_termination_fee": null,
    "shareholder_votes": [],
    "stock_ratio": 0,
@@ -315,7 +315,7 @@
   },
   "text_chars": 7363,
   "ticker": "BIIB",
-  "version": "deal-extract-v1"
+  "version": "deal-extract-v3"
  },
  "BILL:0001193125-26-502188": {
   "check": {
@@ -388,23 +388,23 @@
    "acquirer_ticker": "CCL",
    "announce_date": "2025-12-19",
    "cash_per_share": 0,
-   "cvr": null,
+   "cvr": false,
    "expected_close": "before the end of the second quarter of 2026",
-   "financing_condition": null,
-   "go_shop": null,
+   "financing_condition": false,
+   "go_shop": false,
    "is_target": false,
    "outside_date": "2026-12-31",
    "regulatory_approvals": [
     "HSR",
-    "German Cartel Office",
-    "Germany FDI",
-    "Italy FDI",
-    "UK Court approval"
+    "German antitrust",
+    "German FDI",
+    "Italian FDI",
+    "UK Court"
    ],
    "reverse_termination_fee": null,
    "shareholder_votes": [
-    "Carnival plc shareholders",
-    "Carnival Corporation shareholders"
+    "Carnival Corporation shareholders",
+    "Carnival plc shareholders"
    ],
    "stock_ratio": 1,
    "target_name": "Carnival plc",
@@ -437,14 +437,14 @@
    "outside_date": "2026-12-31",
    "regulatory_approvals": [
     "HSR",
-    "German antitrust (Bundeskartellamt)",
-    "German FDI (Bundesministerium f\u00fcr Wirtschaft und Energie)",
-    "Italian FDI (Presidency of the Council of Ministers)",
-    "UK Court sanction (Scheme of Arrangement)"
+    "Germany antitrust (Bundeskartellamt)",
+    "Germany FDI",
+    "Italy FDI"
    ],
    "reverse_termination_fee": null,
    "shareholder_votes": [
-    "Carnival plc (court meeting and general meeting)",
+    "Carnival plc (court meeting)",
+    "Carnival plc (general meeting)",
     "Carnival Corporation (extraordinary general meeting)"
    ],
    "stock_ratio": 1,
@@ -453,7 +453,7 @@
   },
   "text_chars": 1251023,
   "ticker": "CCL",
-  "version": "deal-extract-v1"
+  "version": "deal-extract-v3"
  },
  "CPRT:0001193125-26-393827": {
   "check": {
@@ -466,7 +466,7 @@
    "financing_condition": false,
    "go_shop": false,
    "is_target": false,
-   "outside_date": null,
+   "outside_date": "2026-10-15",
    "regulatory_approvals": [],
    "reverse_termination_fee": null,
    "shareholder_votes": [],
@@ -485,6 +485,7 @@
    "haiku"
   ],
   "problems": [
+   "outside_date: readings disagree (None vs 2026-10-15)",
    "announce_date: readings disagree (None vs 2026-09-17)",
    "filer is not the target"
   ],
@@ -509,7 +510,7 @@
   },
   "text_chars": 7376,
   "ticker": "CPRT",
-  "version": "deal-extract-v1"
+  "version": "deal-extract-v3"
  },
  "CRBG:0001193125-26-279656": {
   "check": {
@@ -886,8 +887,8 @@
    ],
    "reverse_termination_fee": null,
    "shareholder_votes": [
-    "Devon",
-    "Coterra"
+    "Coterra stockholders (majority)",
+    "Devon stockholders (majority)"
    ],
    "stock_ratio": 0.7,
    "target_name": "Coterra Energy Inc.",
@@ -932,7 +933,7 @@
   },
   "text_chars": 1415760,
   "ticker": "DVN",
-  "version": "deal-extract-v1"
+  "version": "deal-extract-v3"
  },
  "ENS:0001193125-26-435071": {
   "check": {
@@ -940,12 +941,12 @@
    "acquirer_ticker": "ENS",
    "announce_date": "2026-10-28",
    "cash_per_share": 16.0,
-   "cvr": false,
+   "cvr": null,
    "expected_close": null,
-   "financing_condition": false,
-   "go_shop": false,
+   "financing_condition": null,
+   "go_shop": null,
    "is_target": false,
-   "outside_date": null,
+   "outside_date": "2026-12-03",
    "regulatory_approvals": [
     "HSR",
     "UK"
@@ -967,6 +968,7 @@
    "haiku"
   ],
   "problems": [
+   "outside_date: readings disagree (None vs 2026-12-03)",
    "announce_date: readings disagree (None vs 2026-10-28)",
    "filer is not the target"
   ],
@@ -979,7 +981,7 @@
    "cvr": false,
    "expected_close": null,
    "financing_condition": false,
-   "go_shop": false,
+   "go_shop": null,
    "is_target": false,
    "outside_date": null,
    "regulatory_approvals": [
@@ -996,6 +998,1516 @@
   },
   "text_chars": 6611,
   "ticker": "ENS",
+  "version": "deal-extract-v3"
+ },
+ "EQH:0001193125-26-279668": {
+  "check": {
+   "acquirer_name": "Mountain Holding, Inc.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-03-26",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "by year-end 2026",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "State insurance regulators (Arizona, Colorado, Missouri, New York, Texas, Vermont)",
+    "Foreign regulators",
+    "SEC Form S-4",
+    "NYSE listing"
+   ],
+   "reverse_termination_fee": 475000000,
+   "shareholder_votes": [
+    "Equitable: majority of outstanding shares",
+    "Corebridge: majority of outstanding shares"
+   ],
+   "stock_ratio": 1.55516,
+   "target_name": "Equitable Holdings, Inc.",
+   "termination_fee_target": 475000000
+  },
+  "checked": "2026-12-26",
+  "cik": 1333986,
+  "doc_accession": "0001193125-26-279668",
+  "doc_form": "DEFM14A",
+  "doc_name": "d115497ddefm14a.htm",
+  "first_filing": "2026-06-23",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Mountain Holding, Inc.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-03-26",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "by year-end 2026",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "state insurance Arizona",
+    "state insurance Colorado",
+    "state insurance Missouri",
+    "state insurance New York",
+    "state insurance Texas",
+    "state insurance Vermont",
+    "other domestic and foreign regulators"
+   ],
+   "reverse_termination_fee": 475000000,
+   "shareholder_votes": [
+    "Corebridge",
+    "Equitable"
+   ],
+   "stock_ratio": 1.55516,
+   "target_name": "Equitable Holdings, Inc.",
+   "termination_fee_target": 475000000
+  },
+  "text_chars": 1972970,
+  "ticker": "EQH",
+  "version": "deal-extract-v1"
+ },
+ "GILD:0001104659-26-024755": {
+  "check": {
+   "acquirer_name": "Gilead Sciences, Inc.",
+   "acquirer_ticker": "GILD",
+   "announce_date": "2026-02-23",
+   "cash_per_share": 115.0,
+   "cvr": true,
+   "expected_close": "April 28, 2026",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": null,
+   "reverse_termination_fee": null,
+   "shareholder_votes": [],
+   "stock_ratio": 0,
+   "target_name": "Arcellx, Inc.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 882095,
+  "doc_accession": "0001104659-26-049870",
+  "doc_form": "SC TO-T/A",
+  "doc_name": "tm2612748d3_sctota.htm",
+  "first_filing": "2026-03-06",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "announce_date: readings disagree (2026-02-22 vs 2026-02-23)",
+   "filer is not the target"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "Gilead Sciences, Inc.",
+   "acquirer_ticker": "GILD",
+   "announce_date": "2026-02-22",
+   "cash_per_share": 115.0,
+   "cvr": true,
+   "expected_close": "April 28, 2026",
+   "financing_condition": false,
+   "go_shop": null,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": [],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [],
+   "stock_ratio": 0,
+   "target_name": "Arcellx, Inc.",
+   "termination_fee_target": null
+  },
+  "text_chars": 11864,
+  "ticker": "GILD",
+  "version": "deal-extract-v3"
+ },
+ "LCII:0000763744-26-000091": {
+  "check": {
+   "acquirer_name": "Patrick Industries, Inc.",
+   "acquirer_ticker": "PATK",
+   "announce_date": "2026-06-30",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-03-30",
+   "regulatory_approvals": [
+    "HSR"
+   ],
+   "reverse_termination_fee": 94200000,
+   "shareholder_votes": [
+    "LCI merger proposal",
+    "Patrick share issuance proposal",
+    "Patrick authorized stock increase proposal"
+   ],
+   "stock_ratio": 1.244,
+   "target_name": "LCI Industries",
+   "termination_fee_target": 94200000
+  },
+  "checked": "2026-12-26",
+  "cik": 763744,
+  "doc_accession": "0000763744-26-000091",
+  "doc_form": "DEFM14A",
+  "doc_name": "a20261019lciimergerproxya.htm",
+  "first_filing": "2026-10-19",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Patrick Industries, Inc.",
+   "acquirer_ticker": "PATK",
+   "announce_date": "2026-06-30",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-03-30",
+   "regulatory_approvals": [
+    "HSR"
+   ],
+   "reverse_termination_fee": 94200000,
+   "shareholder_votes": [
+    "target",
+    "buyer"
+   ],
+   "stock_ratio": 1.244,
+   "target_name": "LCI Industries",
+   "termination_fee_target": 94200000
+  },
+  "text_chars": 1485115,
+  "ticker": "LCII",
+  "version": "deal-extract-v1"
+ },
+ "LITE:0001104659-26-140133": {
+  "check": {
+   "acquirer_name": "Marvell Technology, Inc.",
+   "acquirer_ticker": "MRVL",
+   "announce_date": "2026-11-01",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "by end of calendar year 2027",
+   "financing_condition": null,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-11-01",
+   "regulatory_approvals": [
+    "HSR",
+    "China antitrust",
+    "foreign investment laws in certain specified jurisdictions"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "Lumentum: Merger Agreement Proposal",
+    "Marvell: Share Issuance Proposal and Charter Amendment Proposal"
+   ],
+   "stock_ratio": 4.5,
+   "target_name": "Lumentum Holdings Inc.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 1633978,
+  "doc_accession": "0001104659-26-140133",
+  "doc_form": "DEFM14A",
+  "doc_name": "tm2632407-1_defm14a.htm",
+  "first_filing": "2026-12-22",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Marvell Technology, Inc.",
+   "acquirer_ticker": "MRVL",
+   "announce_date": "2026-11-01",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "by the end of calendar year 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-11-01",
+   "regulatory_approvals": [
+    "HSR",
+    "SAMR",
+    "antitrust and foreign investment laws of certain specified jurisdictions"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target",
+    "buyer"
+   ],
+   "stock_ratio": 4.5,
+   "target_name": "Lumentum Holdings Inc.",
+   "termination_fee_target": null
+  },
+  "text_chars": 1605267,
+  "ticker": "LITE",
+  "version": "deal-extract-v1"
+ },
+ "LNTH:0001193125-26-365886": {
+  "check": {
+   "acquirer_name": "Curium US Holdings LLC",
+   "acquirer_ticker": null,
+   "announce_date": "2026-08-03",
+   "cash_per_share": 102.5,
+   "cvr": true,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-05-02",
+   "regulatory_approvals": [
+    "HSR"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Lantheus Holdings, Inc.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 1521036,
+  "doc_accession": "0001193125-26-384284",
+  "doc_form": "DEFM14A",
+  "doc_name": "d180727ddefm14a.htm",
+  "first_filing": "2026-08-26",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Curium US Holdings LLC",
+   "acquirer_ticker": null,
+   "announce_date": "2026-08-03",
+   "cash_per_share": 102.5,
+   "cvr": true,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-05-02",
+   "regulatory_approvals": [
+    "HSR",
+    "FDI"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Lantheus Holdings, Inc.",
+   "termination_fee_target": null
+  },
+  "text_chars": 1110222,
+  "ticker": "LNTH",
+  "version": "deal-extract-v1"
+ },
+ "NATL:0001140361-26-022937": {
+  "check": {
+   "acquirer_name": "The Brink's Company",
+   "acquirer_ticker": "BCO",
+   "announce_date": "2026-02-26",
+   "cash_per_share": 30.0,
+   "cvr": false,
+   "expected_close": "end of the first quarter of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "money transmitter licenses"
+   ],
+   "reverse_termination_fee": 175000000,
+   "shareholder_votes": [
+    "NCR Atleos stockholders",
+    "Brink's shareholders"
+   ],
+   "stock_ratio": 0.1574,
+   "target_name": "NCR Atleos Corporation",
+   "termination_fee_target": 145000000
+  },
+  "checked": "2026-12-26",
+  "cik": 1974138,
+  "doc_accession": "0001140361-26-022937",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20067297x1_defm14a.htm",
+  "first_filing": "2026-05-27",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "The Brink's Company",
+   "acquirer_ticker": "BCO",
+   "announce_date": "2026-02-26",
+   "cash_per_share": 30.0,
+   "cvr": false,
+   "expected_close": "by the end of the first quarter of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "state money transmitter licenses"
+   ],
+   "reverse_termination_fee": 175000000,
+   "shareholder_votes": [
+    "target",
+    "acquirer"
+   ],
+   "stock_ratio": 0.1574,
+   "target_name": "NCR Atleos Corporation",
+   "termination_fee_target": 145000000
+  },
+  "text_chars": 1325401,
+  "ticker": "NATL",
+  "version": "deal-extract-v1"
+ },
+ "NBIX:0001193125-26-162715": {
+  "check": {
+   "acquirer_name": "Neurocrine Biosciences, Inc.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-04-20",
+   "cash_per_share": 53.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": [],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [],
+   "stock_ratio": 0,
+   "target_name": "Soleno Therapeutics, Inc.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 914475,
+  "doc_accession": "0001193125-26-227997",
+  "doc_form": "SC TO-T/A",
+  "doc_name": "d124325dsctota.htm",
+  "first_filing": "2026-04-20",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "announce_date: readings disagree (None vs 2026-04-20)",
+   "filer is not the target"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "Neurocrine Biosciences, Inc.",
+   "acquirer_ticker": "NBIX",
+   "announce_date": null,
+   "cash_per_share": 53.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": [],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [],
+   "stock_ratio": 0,
+   "target_name": "Soleno Therapeutics, Inc.",
+   "termination_fee_target": null
+  },
+  "text_chars": 7178,
+  "ticker": "NBIX",
+  "version": "deal-extract-v3"
+ },
+ "OPCH:0001140361-26-041055": {
+  "check": {
+   "acquirer_name": "Onyx Bidco LLC",
+   "acquirer_ticker": null,
+   "announce_date": "2026-10-05",
+   "cash_per_share": 32.05,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-10-05",
+   "regulatory_approvals": [
+    "HSR",
+    "state healthcare",
+    "state pharmacy licensure"
+   ],
+   "reverse_termination_fee": 291927951,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Option Care Health, Inc.",
+   "termination_fee_target": 145963976
+  },
+  "checked": "2026-12-26",
+  "cik": 1014739,
+  "doc_accession": "0001140361-26-042547",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20084196x2_defm14a.htm",
+  "first_filing": "2026-10-28",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Onyx Bidco LLC",
+   "acquirer_ticker": null,
+   "announce_date": "2026-10-05",
+   "cash_per_share": 32.05,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-10-05",
+   "regulatory_approvals": [
+    "HSR",
+    "state healthcare regulatory"
+   ],
+   "reverse_termination_fee": 291927951,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Option Care Health, Inc.",
+   "termination_fee_target": 145963976
+  },
+  "text_chars": 961089,
+  "ticker": "OPCH",
+  "version": "deal-extract-v1"
+ },
+ "PAG:0001140361-26-045385": {
+  "check": {
+   "acquirer_name": "Motown Acquisition Corp.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-10-15",
+   "cash_per_share": 212.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-10-15",
+   "regulatory_approvals": [
+    "HSR",
+    "Brazil",
+    "Germany",
+    "Australia",
+    "Italy",
+    "United Kingdom"
+   ],
+   "reverse_termination_fee": 488000000,
+   "shareholder_votes": [
+    "target - majority of outstanding shares",
+    "target - majority of disinterested stockholders"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Penske Automotive Group, Inc.",
+   "termination_fee_target": 383000000
+  },
+  "checked": "2026-12-26",
+  "cik": 1019849,
+  "doc_accession": "0001140361-26-045385",
+  "doc_form": "PREM14A",
+  "doc_name": "ny20083135x1_prem14a.htm",
+  "first_filing": "2026-11-24",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Motown Acquisition Corp.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-10-15",
+   "cash_per_share": 212.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-10-15",
+   "regulatory_approvals": [
+    "HSR",
+    "Brazil",
+    "Germany",
+    "Australia",
+    "Italy",
+    "United Kingdom"
+   ],
+   "reverse_termination_fee": 488000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Penske Automotive Group, Inc.",
+   "termination_fee_target": 383000000
+  },
+  "text_chars": 1438297,
+  "ticker": "PAG",
+  "version": "deal-extract-v1"
+ },
+ "PAYO:0001104659-26-089247": {
+  "check": {
+   "acquirer_name": "Neon Maple Parent Inc.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-06-12",
+   "cash_per_share": 7.4,
+   "cvr": false,
+   "expected_close": "mid-2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "antitrust",
+    "foreign investment",
+    "money transmitter licenses",
+    "payment services licenses"
+   ],
+   "reverse_termination_fee": 165000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Payoneer Global Inc.",
+   "termination_fee_target": 89000000
+  },
+  "checked": "2026-12-26",
+  "cik": 1845815,
+  "doc_accession": "0001104659-26-094105",
+  "doc_form": "DEFM14A",
+  "doc_name": "tm2619600-2_defm14a.htm",
+  "first_filing": "2026-07-31",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Neon Maple Parent Inc.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-06-12",
+   "cash_per_share": 7.4,
+   "cvr": false,
+   "expected_close": "mid-2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "antitrust (other)",
+    "foreign investment",
+    "US money transmitter",
+    "non-US payment services"
+   ],
+   "reverse_termination_fee": 165000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Payoneer Global Inc.",
+   "termination_fee_target": 89000000
+  },
+  "text_chars": 855580,
+  "ticker": "PAYO",
+  "version": "deal-extract-v1"
+ },
+ "PEN:0001140361-26-012785": {
+  "check": {
+   "acquirer_name": "Boston Scientific Corporation",
+   "acquirer_ticker": "BSX",
+   "announce_date": "2026-01-14",
+   "cash_per_share": 374.0,
+   "cvr": null,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": null,
+   "is_target": true,
+   "outside_date": "2027-01-14",
+   "regulatory_approvals": [
+    "HSR",
+    "FTC"
+   ],
+   "reverse_termination_fee": 900000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 3.8721,
+   "target_name": "Penumbra, Inc.",
+   "termination_fee_target": 525000000
+  },
+  "checked": "2026-12-26",
+  "cik": 1321732,
+  "doc_accession": "0001140361-26-012785",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20065749x1_defm14a.htm",
+  "first_filing": "2026-04-01",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Boston Scientific Corporation",
+   "acquirer_ticker": "BSX",
+   "announce_date": "2026-01-14",
+   "cash_per_share": 374.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-01-14",
+   "regulatory_approvals": [
+    "HSR",
+    "foreign antitrust (certain other jurisdictions)"
+   ],
+   "reverse_termination_fee": 900000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 3.8721,
+   "target_name": "Penumbra, Inc.",
+   "termination_fee_target": 525000000
+  },
+  "text_chars": 1255843,
+  "ticker": "PEN",
+  "version": "deal-extract-v1"
+ },
+ "PTC:0001140361-26-041824": {
+  "check": {
+   "acquirer_name": "Schneider Electric SE",
+   "acquirer_ticker": null,
+   "announce_date": "2026-10-04",
+   "cash_per_share": 205,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "CFIUS",
+    "EU"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target: majority of outstanding shares"
+   ],
+   "stock_ratio": 0,
+   "target_name": "PTC Inc.",
+   "termination_fee_target": 700000000
+  },
+  "checked": "2026-12-26",
+  "cik": 857005,
+  "doc_accession": "0001140361-26-043760",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20084401x2_defm14a.htm",
+  "first_filing": "2026-11-03",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Schneider Electric SE",
+   "acquirer_ticker": null,
+   "announce_date": "2026-10-04",
+   "cash_per_share": 205,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "CFIUS",
+    "EU"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "PTC Inc.",
+   "termination_fee_target": 700000000
+  },
+  "text_chars": 917048,
+  "ticker": "PTC",
+  "version": "deal-extract-v1"
+ },
+ "RXO:0001140361-26-047703": {
+  "check": {
+   "acquirer_name": "C.H. Robinson Worldwide, Inc.",
+   "acquirer_ticker": "CHRW",
+   "announce_date": "2026-10-04",
+   "cash_per_share": 17.25,
+   "cvr": false,
+   "expected_close": "first half of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-07-04",
+   "regulatory_approvals": [
+    "HSR",
+    "Canada",
+    "Mexico"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "RXO"
+   ],
+   "stock_ratio": 0.0856,
+   "target_name": "RXO, Inc.",
+   "termination_fee_target": 175000000
+  },
+  "checked": "2026-12-26",
+  "cik": 1929561,
+  "doc_accession": "0001140361-26-047703",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20083642x4_defm14a.htm",
+  "first_filing": "2026-12-10",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "C.H. Robinson Worldwide, Inc.",
+   "acquirer_ticker": "CHRW",
+   "announce_date": "2026-10-04",
+   "cash_per_share": 17.25,
+   "cvr": false,
+   "expected_close": "first half of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-07-04",
+   "regulatory_approvals": [
+    "HSR",
+    "Canada",
+    "Mexico"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0.0856,
+   "target_name": "RXO, Inc.",
+   "termination_fee_target": 175000000
+  },
+  "text_chars": 1201355,
+  "ticker": "RXO",
+  "version": "deal-extract-v1"
+ },
+ "SAFT:0001104659-26-105083": {
+  "check": {
+   "acquirer_name": "MAPFRE U.S.A. Corp.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-07-23",
+   "cash_per_share": 105.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-07-23",
+   "regulatory_approvals": [
+    "HSR",
+    "Massachusetts insurance"
+   ],
+   "reverse_termination_fee": 111800000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Safety Insurance Group, Inc.",
+   "termination_fee_target": 46200000
+  },
+  "checked": "2026-12-26",
+  "cik": 1172052,
+  "doc_accession": "0001104659-26-107503",
+  "doc_form": "DEFM14A",
+  "doc_name": "tm2623530-2_defm14a.htm",
+  "first_filing": "2026-09-03",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "MAPFRE U.S.A. Corp.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-07-23",
+   "cash_per_share": 105.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-07-23",
+   "regulatory_approvals": [
+    "HSR",
+    "state insurance (Massachusetts)"
+   ],
+   "reverse_termination_fee": 111800000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Safety Insurance Group, Inc.",
+   "termination_fee_target": 46200000
+  },
+  "text_chars": 744259,
+  "ticker": "SAFT",
+  "version": "deal-extract-v1"
+ },
+ "SLAB:0001193125-26-106334": {
+  "check": {
+   "acquirer_name": "Texas Instruments Incorporated",
+   "acquirer_ticker": "TXN",
+   "announce_date": "2026-02-04",
+   "cash_per_share": 231.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-02-04",
+   "regulatory_approvals": [
+    "HSR",
+    "SAMR",
+    "FDI"
+   ],
+   "reverse_termination_fee": 499000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Silicon Laboratories Inc.",
+   "termination_fee_target": 259000000
+  },
+  "checked": "2026-12-26",
+  "cik": 1038074,
+  "doc_accession": "0001193125-26-128959",
+  "doc_form": "DEFM14A",
+  "doc_name": "d34834ddefm14a.htm",
+  "first_filing": "2026-03-13",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Texas Instruments Incorporated",
+   "acquirer_ticker": "TXN",
+   "announce_date": "2026-02-04",
+   "cash_per_share": 231.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-02-04",
+   "regulatory_approvals": [
+    "HSR",
+    "SAMR",
+    "foreign antitrust (certain other jurisdictions)",
+    "FDI/foreign direct investment laws"
+   ],
+   "reverse_termination_fee": 499000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Silicon Laboratories Inc.",
+   "termination_fee_target": 259000000
+  },
+  "text_chars": 699284,
+  "ticker": "SLAB",
+  "version": "deal-extract-v1"
+ },
+ "SYNA:0001140361-26-039142": {
+  "check": {
+   "acquirer_name": "ON Semiconductor Corporation",
+   "acquirer_ticker": null,
+   "announce_date": "2026-10-01",
+   "cash_per_share": 123.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-06-25",
+   "regulatory_approvals": [
+    "HSR",
+    "China",
+    "Hungary",
+    "Japan",
+    "South Korea",
+    "Taiwan",
+    "France",
+    "United Kingdom"
+   ],
+   "reverse_termination_fee": 320000000,
+   "shareholder_votes": [
+    "Synaptics - majority of issued and outstanding shares"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Synaptics Incorporated",
+   "termination_fee_target": 235000000
+  },
+  "checked": "2026-12-26",
+  "cik": 817720,
+  "doc_accession": "0001140361-26-039983",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20081083x2_defm14a.htm",
+  "first_filing": "2026-10-08",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "announce_date: readings disagree (2026-06-25 vs 2026-10-01)"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "ON Semiconductor Corporation",
+   "acquirer_ticker": null,
+   "announce_date": "2026-06-25",
+   "cash_per_share": 123.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-06-25",
+   "regulatory_approvals": [
+    "HSR",
+    "China",
+    "Hungary",
+    "Japan",
+    "South Korea",
+    "Taiwan",
+    "France FDI",
+    "UK FDI"
+   ],
+   "reverse_termination_fee": 320000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Synaptics Incorporated",
+   "termination_fee_target": 235000000
+  },
+  "text_chars": 1047321,
+  "ticker": "SYNA",
+  "version": "deal-extract-v3"
+ },
+ "TRMK:0001140361-26-048033": {
+  "check": {
+   "acquirer_name": "Hancock Whitney Corporation",
+   "acquirer_ticker": "HWC",
+   "announce_date": "2026-11-11",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "late first quarter of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-11-11",
+   "regulatory_approvals": [
+    "FDIC",
+    "MDBCF",
+    "SEC",
+    "Nasdaq"
+   ],
+   "reverse_termination_fee": 110000000,
+   "shareholder_votes": [
+    "Hancock Whitney shareholders - majority of votes cast",
+    "Trustmark shareholders - majority of votes cast"
+   ],
+   "stock_ratio": 0.7463,
+   "target_name": "Trustmark Corporation",
+   "termination_fee_target": 110000000
+  },
+  "checked": "2026-12-26",
+  "cik": 36146,
+  "doc_accession": "0001140361-26-048033",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20086943x1_defm14a.htm",
+  "first_filing": "2026-12-14",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Hancock Whitney Corporation",
+   "acquirer_ticker": "HWC",
+   "announce_date": "2026-11-11",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "late in the first quarter of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-11-11",
+   "regulatory_approvals": [
+    "FDIC",
+    "MDBCF"
+   ],
+   "reverse_termination_fee": 110000000,
+   "shareholder_votes": [
+    "target",
+    "buyer"
+   ],
+   "stock_ratio": 0.7463,
+   "target_name": "Trustmark Corporation",
+   "termination_fee_target": 110000000
+  },
+  "text_chars": 872425,
+  "ticker": "TRMK",
+  "version": "deal-extract-v1"
+ },
+ "UNF:0001140361-26-020380": {
+  "check": {
+   "acquirer_name": "Cintas Corporation",
+   "acquirer_ticker": "CTAS",
+   "announce_date": "2026-03-10",
+   "cash_per_share": 155.0,
+   "cvr": false,
+   "expected_close": "second half of 2026",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "foreign antitrust",
+    "permits"
+   ],
+   "reverse_termination_fee": 350000000,
+   "shareholder_votes": [
+    "UniFirst: two-thirds of combined voting power"
+   ],
+   "stock_ratio": 0.772,
+   "target_name": "UniFirst Corporation",
+   "termination_fee_target": 213300000
+  },
+  "checked": "2026-12-26",
+  "cik": 717954,
+  "doc_accession": "0001140361-26-020380",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20072400x1_defm14a.htm",
+  "first_filing": "2026-05-11",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Cintas Corporation",
+   "acquirer_ticker": "CTAS",
+   "announce_date": "2026-03-10",
+   "cash_per_share": 155.0,
+   "cvr": false,
+   "expected_close": "second half of calendar year 2026",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "foreign antitrust regulator"
+   ],
+   "reverse_termination_fee": 350000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0.772,
+   "target_name": "UniFirst Corporation",
+   "termination_fee_target": 213300000
+  },
+  "text_chars": 1127669,
+  "ticker": "UNF",
+  "version": "deal-extract-v1"
+ },
+ "VCTR:0001104659-26-112931": {
+  "check": {
+   "acquirer_name": "Victory Capital Holdings, Inc.",
+   "acquirer_ticker": "VCTR",
+   "announce_date": "2026-08-25",
+   "cash_per_share": null,
+   "cvr": false,
+   "expected_close": "end of the first quarter of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": "2027-05-25",
+   "regulatory_approvals": [
+    "HSR"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "Victory"
+   ],
+   "stock_ratio": null,
+   "target_name": "GC Ferry Holdings, Inc.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 1570827,
+  "doc_accession": "0001104659-26-116412",
+  "doc_form": "DEFM14A",
+  "doc_name": "tm2625955-3_defm14a.htm",
+  "first_filing": "2026-10-02",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "no price per share found",
+   "filer is not the target"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "Victory Capital Holdings, Inc.",
+   "acquirer_ticker": "VCTR",
+   "announce_date": "2026-08-25",
+   "cash_per_share": null,
+   "cvr": false,
+   "expected_close": "end of the first quarter of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": "2027-05-25",
+   "regulatory_approvals": [
+    "HSR"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "buyer"
+   ],
+   "stock_ratio": null,
+   "target_name": "GC Ferry Holdings, Inc.",
+   "termination_fee_target": null
+  },
+  "text_chars": 1828414,
+  "ticker": "VCTR",
+  "version": "deal-extract-v3"
+ },
+ "VECO:0001104659-25-125601": {
+  "check": {
+   "acquirer_name": "Axcelis Technologies, Inc.",
+   "acquirer_ticker": "ACLS",
+   "announce_date": "2025-09-30",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2026-09-30",
+   "regulatory_approvals": [
+    "HSR",
+    "Nasdaq",
+    "China",
+    "Germany",
+    "Ireland",
+    "Sweden",
+    "United Kingdom"
+   ],
+   "reverse_termination_fee": 108700000,
+   "shareholder_votes": [
+    "target",
+    "buyer"
+   ],
+   "stock_ratio": 0.3575,
+   "target_name": "Veeco Instruments Inc.",
+   "termination_fee_target": 77500000
+  },
+  "checked": "2026-12-26",
+  "cik": 103145,
+  "doc_accession": "0001104659-25-125601",
+  "doc_form": "DEFM14A",
+  "doc_name": "tm2534515-1_defm14a.htm",
+  "first_filing": "2025-12-31",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Axcelis Technologies, Inc.",
+   "acquirer_ticker": "ACLS",
+   "announce_date": "2025-09-30",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2026-09-30",
+   "regulatory_approvals": [
+    "HSR",
+    "China antitrust",
+    "Germany FDI",
+    "Ireland FDI",
+    "Sweden FDI",
+    "UK FDI"
+   ],
+   "reverse_termination_fee": 108700000,
+   "shareholder_votes": [
+    "target",
+    "buyer"
+   ],
+   "stock_ratio": 0.3575,
+   "target_name": "Veeco Instruments Inc.",
+   "termination_fee_target": 77500000
+  },
+  "text_chars": 1266336,
+  "ticker": "VECO",
+  "version": "deal-extract-v1"
+ },
+ "VTRS:0001140361-26-041224": {
+  "check": {
+   "acquirer_name": "Viatris Inc.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-10-08",
+   "cash_per_share": 36.5,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": null,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": [],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [],
+   "stock_ratio": 0,
+   "target_name": "Pacira BioSciences, Inc.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 1792044,
+  "doc_accession": "0001140361-26-044347",
+  "doc_form": "SC TO-T/A",
+  "doc_name": "ny20085362x2_sctota.htm",
+  "first_filing": "2026-10-30",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "filer is not the target"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "Viatris Inc.",
+   "acquirer_ticker": "VTRS",
+   "announce_date": "2026-10-08",
+   "cash_per_share": 36.5,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": null,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": [],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [],
+   "stock_ratio": 0,
+   "target_name": "Pacira BioSciences, Inc.",
+   "termination_fee_target": null
+  },
+  "text_chars": 7901,
+  "ticker": "VTRS",
+  "version": "deal-extract-v3"
+ },
+ "WAFD:0001140361-26-040429": {
+  "check": {
+   "acquirer_name": "WAFD, INC.",
+   "acquirer_ticker": "WAFD",
+   "announce_date": "2026-09-06",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "early 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": "2027-09-06",
+   "regulatory_approvals": [
+    "Federal Reserve Board",
+    "Office of the Comptroller of the Currency",
+    "State of Washington",
+    "Texas Department of Insurance"
+   ],
+   "reverse_termination_fee": 101060629,
+   "shareholder_votes": [
+    "WAFD"
+   ],
+   "stock_ratio": null,
+   "target_name": "EverBank Financial Corp",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 936528,
+  "doc_accession": "0001140361-26-041902",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20083818x2_defm14a.htm",
+  "first_filing": "2026-10-22",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "no price per share found",
+   "filer is not the target"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "WaFd, Inc.",
+   "acquirer_ticker": "WAFD",
+   "announce_date": "2026-09-06",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "early 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": "2027-09-06",
+   "regulatory_approvals": [
+    "Federal Reserve Board",
+    "OCC",
+    "State of Washington",
+    "Texas Department of Insurance"
+   ],
+   "reverse_termination_fee": 101060629,
+   "shareholder_votes": [
+    "acquirer"
+   ],
+   "stock_ratio": null,
+   "target_name": "EverBank Financial Corp",
+   "termination_fee_target": null
+  },
+  "text_chars": 1844180,
+  "ticker": "WAFD",
+  "version": "deal-extract-v3"
+ },
+ "WTRG:0001193125-25-337599": {
+  "check": {
+   "acquirer_name": "American Water Works Company, Inc.",
+   "acquirer_ticker": "AWK",
+   "announce_date": "2025-10-26",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "end of the first quarter of 2027",
+   "financing_condition": false,
+   "go_shop": null,
+   "is_target": true,
+   "outside_date": "2027-04-26",
+   "regulatory_approvals": [
+    "HSR",
+    "State regulatory approvals (applicable PSCs)",
+    "FCC",
+    "NYSE listing"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "American Water: share issuance proposal",
+    "Essential: merger agreement proposal"
+   ],
+   "stock_ratio": 0.305,
+   "target_name": "Essential Utilities, Inc.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 78128,
+  "doc_accession": "0001193125-25-337599",
+  "doc_form": "DEFM14A",
+  "doc_name": "d77595ddefm14a.htm",
+  "first_filing": "2025-12-31",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "American Water Works Company, Inc.",
+   "acquirer_ticker": "AWK",
+   "announce_date": "2025-10-26",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "by the end of the first quarter of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-04-26",
+   "regulatory_approvals": [
+    "HSR",
+    "state regulatory approvals (CA, IL, IN, KY, NJ, NC, PA, OH, TX, VA PSCs)",
+    "FCC"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target",
+    "acquirer"
+   ],
+   "stock_ratio": 0.305,
+   "target_name": "Essential Utilities, Inc.",
+   "termination_fee_target": null
+  },
+  "text_chars": 1190194,
+  "ticker": "WTRG",
   "version": "deal-extract-v1"
  }
 }

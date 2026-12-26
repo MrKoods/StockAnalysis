@@ -74,3 +74,10 @@ model, run on the SAME events from the SAME inputs at the same moment as the cha
   the same sample size as the champion; it "beats" the champion at t >= 2;
 - can replace the champion only after the champion's verdict above is frozen, in a new season whose RULES are
   committed before its first forecast.
+
+## Amendment 2 (2026-12-26, before any deal outcome was known): ill-conditioned market odds
+The market's probability (P - D) / (K - D) is undefined in practice when the offer K is barely above the pre-deal
+price D: the denominator is tiny and a few cents of noise move it from 0 to 1. From now on market odds (and so a
+forecast) require K - D >= 5% of K. The first live run (2026-12-26) had written two such forecasts, **LCII**
+(premium 0.9%, p_market 0.01) and **LNTH** (2.8%). Both are **voided** in the ledger with this reason, before
+their event and with no outcome known. They stay in the file and are never scored.
