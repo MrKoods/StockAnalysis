@@ -1,0 +1,270 @@
+{
+ "BARK:0001140361-26-047914": {
+  "adsh": "0001140361-26-047914",
+  "check": {
+   "announce_date": "2026-12-14",
+   "conditions": [
+    "no minimum tender condition",
+    "other conditions as set forth in Section 7 of the Offer to Purchase"
+   ],
+   "expiration_date": "2027-02-18",
+   "is_issuer_tender": true,
+   "max_shares_or_value": "$5,000,000",
+   "nav_pct": null,
+   "odd_lot_priority": true,
+   "offer_type": "dutch",
+   "price_high": 10.75,
+   "price_low": 9.5
+  },
+  "checked": "2026-12-26",
+  "cik": 1819574,
+  "file": "ny20087596x1_exa1vi.htm",
+  "file_date": "2026-12-14",
+  "form": "SC TO-I",
+  "name": "Bark, Inc.",
+  "problems": [],
+  "query": "\"odd lot\"",
+  "status": "verified",
+  "terms": {
+   "announce_date": "2026-12-14",
+   "conditions": [
+    "No minimum tender condition",
+    "Shares must be properly tendered and not properly withdrawn",
+    "Proration and odd-lot priority provisions apply",
+    "Conditional tenders allowed",
+    "Company reserves right to accept up to additional 2% of outstanding shares"
+   ],
+   "expiration_date": "2027-02-18",
+   "is_issuer_tender": true,
+   "max_shares_or_value": "up to $5,000,000",
+   "nav_pct": null,
+   "odd_lot_priority": true,
+   "offer_type": "dutch",
+   "price_high": 10.75,
+   "price_low": 9.5
+  },
+  "ticker": "BARK"
+ },
+ "EIIA:0001104659-26-132696": {
+  "adsh": "0001104659-26-132696",
+  "check": {
+   "announce_date": "2026-11-30",
+   "conditions": [
+    "Not conditioned on any minimum amount of Shares being tendered",
+    "Fund unable to liquidate portfolio securities in orderly manner consistent with investment objectives",
+    "Legal action or proceeding instituted or threatened challenging the Offer",
+    "Declaration of banking moratorium by federal or state authorities",
+    "Limitation imposed by federal or state authorities on extension of credit by lending institutions",
+    "Suspension of trading on any organized exchange or over-the-counter market where Fund has material investment",
+    "Commencement of war, armed hostilities, or other international or national calamity materially affecting the Fund",
+    "Material decrease in net asset value of the Fund from NAV most recently calculated as of Commencement Date",
+    "Other event or condition having material adverse effect on the Fund or Shareholders",
+    "Board of Trustees determines not in best interest of Fund to purchase Shares"
+   ],
+   "expiration_date": "2026-12-29",
+   "is_issuer_tender": true,
+   "max_shares_or_value": "$5,061,304",
+   "nav_pct": 100,
+   "odd_lot_priority": false,
+   "offer_type": "fixed",
+   "price_high": null,
+   "price_low": null
+  },
+  "checked": "2026-12-26",
+  "cik": 1896036,
+  "file": "tm2630831d1_ex99-xb.htm",
+  "file_date": "2026-11-30",
+  "form": "SC TO-I",
+  "name": "Eagle Point Institutional Income Fund",
+  "problems": [
+   "nav_pct: 100.0 not found verbatim"
+  ],
+  "query": "\"net asset value per share\"",
+  "status": "disputed",
+  "terms": {
+   "announce_date": "2026-11-30",
+   "conditions": [
+    "No minimum shares required to be tendered",
+    "Fund can cancel if unable to liquidate portfolio securities in orderly manner",
+    "Fund can cancel due to legal action or proceedings",
+    "Fund can cancel due to banking moratorium or bank suspension",
+    "Fund can cancel due to suspension of trading on exchanges",
+    "Fund can cancel due to war or armed hostilities",
+    "Fund can cancel if material decrease in net asset value from Commencement Date",
+    "Fund can cancel if other materially adverse event affecting Fund"
+   ],
+   "expiration_date": "2026-12-29",
+   "is_issuer_tender": true,
+   "max_shares_or_value": "$5,061,304",
+   "nav_pct": 100,
+   "odd_lot_priority": false,
+   "offer_type": "fixed",
+   "price_high": null,
+   "price_low": null
+  },
+  "ticker": "EIIA"
+ },
+ "GTE:0001193125-26-503422": {
+  "adsh": "0001193125-26-503422",
+  "check": {
+   "announce_date": "2026-12-18",
+   "conditions": [
+    "No legal action challenging or prohibiting the Offer",
+    "No violation of applicable law",
+    "No court or regulatory order making the Offer illegal or restricting it",
+    "No decrease of more than 10% in GTE share price on NYSE or TSX, or in major U.S. equity indices, from December 17, 2026 close",
+    "No general suspension of trading on U.S. or Canadian exchanges or banking moratorium",
+    "No commencement or escalation of war, armed hostilities, or act of terrorism involving the U.S. or Canada on or after December 17, 2026",
+    "No material adverse change in general political, market, economic, financial or industry conditions or in the Company's business, financial position, or prospects",
+    "No competing tender offer, merger, acquisition, or similar transaction proposed or announced",
+    "No person or group acquiring or proposing to acquire more than 5% of outstanding Common Stock (not previously disclosed)",
+    "No existing 13D/13G filer acquiring an additional 1% or more of outstanding Common Stock",
+    "Required governmental and third-party approvals obtained on satisfactory terms",
+    "Consummation of the Offer not likely to cause delisting from NYSE or TSX or deregistration under the Exchange Act"
+   ],
+   "expiration_date": "2027-01-19",
+   "is_issuer_tender": true,
+   "max_shares_or_value": "$80 million",
+   "nav_pct": null,
+   "odd_lot_priority": true,
+   "offer_type": "dutch",
+   "price_high": 10.95,
+   "price_low": 9.95
+  },
+  "checked": "2026-12-26",
+  "cik": 1273441,
+  "file": "d210275dex99a1a.htm",
+  "file_date": "2026-12-18",
+  "form": "SC TO-I",
+  "name": "GRAN TIERRA ENERGY INC.",
+  "problems": [],
+  "query": "\"odd lot\"",
+  "status": "verified",
+  "terms": {
+   "announce_date": "2026-12-18",
+   "conditions": [
+    "No legal action challenging the offer",
+    "Acceptance won't violate applicable law",
+    "No statute/rule/order making the offer illegal",
+    "No market price decrease greater than 10%",
+    "No suspension of trading on securities exchanges",
+    "No war or armed hostilities involving US or Canada",
+    "No material adverse business change",
+    "No competing tender offer or merger announcement",
+    "No third party acquisition of 5%+ ownership",
+    "Required governmental approvals obtained",
+    "Stock won't be delisted from NYSE or TSX"
+   ],
+   "expiration_date": "2027-01-19",
+   "is_issuer_tender": true,
+   "max_shares_or_value": "$80 million",
+   "nav_pct": null,
+   "odd_lot_priority": true,
+   "offer_type": "dutch",
+   "price_high": 10.95,
+   "price_low": 9.95
+  },
+  "ticker": "GTE"
+ },
+ "MYPS:0002077096-26-000313": {
+  "adsh": "0002077096-26-000313",
+  "check": {
+   "announce_date": "2026-11-12",
+   "conditions": [],
+   "expiration_date": "2026-12-10",
+   "is_issuer_tender": true,
+   "max_shares_or_value": "Up to $15,000,000",
+   "nav_pct": null,
+   "odd_lot_priority": true,
+   "offer_type": "dutch",
+   "price_high": 5.5,
+   "price_low": 4.3
+  },
+  "checked": "2026-12-26",
+  "cik": 1823878,
+  "file": "ea031178201ex99a1iii.htm",
+  "file_date": "2026-11-12",
+  "form": "SC TO-I",
+  "name": "PLAYSTUDIOS, Inc.",
+  "problems": [],
+  "query": "\"odd lot\"",
+  "status": "verified",
+  "terms": {
+   "announce_date": "2026-11-12",
+   "conditions": [
+    "Proration if shares tendered exceed $15,000,000 limit",
+    "Withdrawal rights available",
+    "Conditional tenders permitted with stockholder-specified minimums",
+    "Odd-lot holders (fewer than 100 shares) receive priority"
+   ],
+   "expiration_date": "2026-12-10",
+   "is_issuer_tender": true,
+   "max_shares_or_value": "Up to $15,000,000 of Shares of its Class A Common Stock",
+   "nav_pct": null,
+   "odd_lot_priority": true,
+   "offer_type": "dutch",
+   "price_high": 5.5,
+   "price_low": 4.3
+  },
+  "ticker": "MYPS"
+ },
+ "SEER:0001193125-26-480850": {
+  "adsh": "0001193125-26-480850",
+  "check": {
+   "announce_date": "2026-11-30",
+   "conditions": [
+    "No financing condition",
+    "No minimum tender condition",
+    "No legal or regulatory action challenging or restraining the offer",
+    "No general suspension of trading or limitation on prices on U.S. exchanges",
+    "No declaration of banking moratorium or suspension of payments",
+    "No commencement or material escalation of war, armed hostilities, pandemic, or terrorism on or after November 30, 2026",
+    "No decrease of more than 10% in the closing market price of Shares or major U.S. equity indices measured from close on November 27, 2026",
+    "No material adverse change in U.S. or foreign political, market, economic, or financial conditions",
+    "No pending legislation amending the Internal Revenue Code that would adversely affect tax consequences of the offer",
+    "No third-party tender offer, merger, acquisition, or business combination involving the Company",
+    "No acquisition of 5% or more of outstanding Shares by any undisclosed entity, group, or person",
+    "No HSR filing reflecting intent to acquire the Company",
+    "No statute, rule, regulation, judgment, or order making the offer illegal or materially impairing its benefits"
+   ],
+   "expiration_date": "2026-12-29",
+   "is_issuer_tender": true,
+   "max_shares_or_value": "$40,000,000",
+   "nav_pct": null,
+   "odd_lot_priority": true,
+   "offer_type": "dutch",
+   "price_high": 2.35,
+   "price_low": 2.05
+  },
+  "checked": "2026-12-26",
+  "cik": 1726445,
+  "file": "d76776dex99a1a.htm",
+  "file_date": "2026-11-30",
+  "form": "SC TO-I",
+  "name": "Seer, Inc.",
+  "problems": [],
+  "query": "\"odd lot\"",
+  "status": "verified",
+  "terms": {
+   "announce_date": "2026-11-30",
+   "conditions": [
+    "Legal or regulatory challenges or proceedings that could restrain or prohibit the offer",
+    "Material adverse change in general political, market, economic or financial conditions",
+    "Market decline exceeding 10% in major indices from November 27, 2026",
+    "Changes in tax legislation affecting the offer consequences",
+    "Competing tender offers, mergers, acquisitions or business combinations",
+    "5% or greater beneficial ownership acquisition by any person or group",
+    "Hart-Scott-Rodino notifications reflecting intent to acquire the company"
+   ],
+   "expiration_date": "2026-12-29",
+   "is_issuer_tender": true,
+   "max_shares_or_value": "Up to $40,000,000",
+   "nav_pct": null,
+   "odd_lot_priority": true,
+   "offer_type": "dutch",
+   "price_high": 2.35,
+   "price_low": 2.05
+  },
+  "ticker": "SEER"
+ }
+}
