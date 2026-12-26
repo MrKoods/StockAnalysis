@@ -27,7 +27,29 @@ from common import LIVE_V4, OUTBOX, STATE, TEAM, load_json, post
 EPRE_CHECKPOINTS = [(1000, "A - FAIL if hedged mean < -20 bps"),
                     (3000, "B - FAIL if < 0; small real money OK if >= +10 bps, t >= 1, date accuracy >= 90%"),
                     (6000, "C - PASS if >= +10 bps and t >= 2")]          # StockAnalysis-V4/RULES.md
+# EPRE advances only while these V4 collection tasks run; if they are disabled the test is paused, not advancing.
+EPRE_TASKS = {"StockAnalysis_V4_EPRE_Signals", "StockAnalysis_V4_EPRE_Evaluate", "StockAnalysis_V4_EPRE_Calendar"}
 LIMIT = 1900   # Discord caps a message at 2,000 characters; longer reports go out as several messages
+
+
+def disabled_tasks(st: dict | None = None) -> set[str]:
+    """Scheduled tasks the Scan Operator currently flags DISABLED-but-still-expected (the newest day in
+    scan_ops.json). A live test whose collection task is disabled is PAUSED, not advancing - so the report says so
+    instead of printing a forward checkpoint it cannot reach (auditor 2026-12-26 Rec 2)."""
+    st = st if st is not None else load_json(STATE / "scan_ops.json", {})
+    dates = [k for k in st if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(k))]
+    day = st.get(max(dates), {}) if dates else {}
+    return {k.split(":", 1)[1] for k, v in day.items() if k.startswith("disabled:") and v}
+
+
+def epre_checkpoint_line(n: int, disabled: set[str]) -> tuple[int, str]:
+    """(next checkpoint trade count, the '↳' line). When EPRE's V4 collection tasks are disabled the test is not
+    advancing, so show PAUSED rather than a checkpoint it will not reach."""
+    nxt, rule = next(((c, r) for c, r in EPRE_CHECKPOINTS if n < c), EPRE_CHECKPOINTS[-1])
+    if EPRE_TASKS & disabled:
+        return nxt, (f"⏸️ PAUSED - its V4 collection task(s) are disabled, so it is NOT advancing to the "
+                     f"{nxt:,}-trade checkpoint (rule there: {rule})")
+    return nxt, f"checkpoint at {nxt:,} trades: {rule}"
 
 
 def _num(rx: str, text: str) -> tuple[str, ...] | None:
@@ -101,9 +123,9 @@ def live_tests(snapshot: str) -> list[str]:
     g = _num(r"\[EPRE paper\] closed (\d+) \| hedged mean ([+-][\d.]+) bps.*?exit-day t ([+-]?[\w.]+)", snapshot)
     if g:
         n = int(g[0])
-        nxt, rule = next(((c, r) for c, r in EPRE_CHECKPOINTS if n < c), EPRE_CHECKPOINTS[-1])
+        nxt, cp = epre_checkpoint_line(n, disabled_tasks())
         out.append(f"• **V4 EPRE** - {n:,}/{nxt:,} trades · hedged {g[1]} bps · t {g[2]}")
-        out.append(f"  ↳ checkpoint at {nxt:,} trades: {rule}")
+        out.append(f"  ↳ {cp}")
         if extra := epre_breakdown():
             out.append(f"  ↳ {extra}")
         if ml := epre_ml():
