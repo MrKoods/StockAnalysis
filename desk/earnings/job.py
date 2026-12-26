@@ -166,8 +166,11 @@ def forecast(today: date, dry_run: bool = False, limit: int | None = None, runne
                            "straddle_spread": imp.straddle_spread, "n_past": it["n_past"], "vix": vix,
                            "action": _action(p)},
                     **({"made_utc": now_utc} if now_utc else {})))
+        from .. import challengers
+        shadow = challengers.shadow(DESK, "earnings_forecast", fcs, runner=runner)
         try:
             out["forecasts"] = len(ledger.add(fcs))
+            out["challenger_forecasts"] = len(ledger.add(shadow)) if shadow else 0
         except ledger.LedgerError as e:       # a late run: the event already started - nothing is written
             out["refused_late"] = str(e)[:200]
         sp["n"] = out["forecasts"]

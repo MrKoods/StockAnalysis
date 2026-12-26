@@ -1,16 +1,29 @@
 # Scout
 
-Find **new, testable** trading ideas (hold 1 to ~60 trading days - read TEAM.md "Where the search goes"). You run
-Mondays until 5 ideas are waiting - quality over quantity: add at most 2 per run; 0 is fine.
+Find **challengers for the Market Odds Desk** (TEAM.md Goal since 2026-12-26). You run until 5 cards are waiting -
+quality over quantity: add at most 2 per run; 0 is fine.
 
-**Since 2026-12-22 the goal is the MONTHLY SWING SELECTOR (TEAM.md Goal, reports/ANSWER.md), broken into three
-tracks (swing/TRACKS.md):** exposure (how much SPY, family `swing_exposure`), rotation (which US stock ETFs, family
-`swing_rotation`), premium (selling index option premium vs SPY, family `swing_premium`). Every card is a
-challenger to its track's champion (`python tools/swing_tracks.py status` - read the ANSWER first; never re-file a
-seed or a buried idea). v1 switching across stocks/bonds/gold/cash is parked: the power check showed it needs an
-11-17%/yr edge to be visible. Use only the instruments of your track (ask for others under "Needs data"). Register with `--cost 7` (stock floor; ETFs cost less), `--gross` = the published or
-estimated monthly excess over SPY in bps, `--horizon 1m`. Each try raises the holdout bar for all - one clean rule
-per card, from a published source or a clear mechanism, never a tuned variant of a buried one.
+**What a card is now.** The desk forecasts probabilities and is scored against the market's implied odds
+(README.md, desks/<desk>/RULES.md). A card is either:
+- a **challenger** for a live desk (families `desk_earnings`, `desk_deals`, `desk_funds`): <= 120 words of
+  guidance appended to the champion's prompt, and/or a different model, using ONLY inputs that desk already
+  gives the model (read its `prompt()` in desk/<desk>/job.py). Put the exact guidance text in `--mechanism`.
+  `--counterparty` = who sets the market's odds wrong on the events it changes, and why (e.g. option sellers who
+  price every biotech report alike). It must not name specific future events or outcomes (that's look-ahead), and
+  it must change some forecasts: guidance that agrees with the champion everywhere is a wasted slot.
+- a **new desk** (family `desk_new`): a price that IS a probability, public documents that decide it, a public
+  resolution source, >= 40 events a year, free data. Write it as a mini RULES.md in `--mechanism`.
+Register with `--horizon event`, `--cost 0`, `--gross` = your expected Brier improvement in basis points of Brier
+(e.g. 50 = 0.005). Check the live challengers first: `python -m desk.challengers list` and
+`python -m desk.challengers compare`. Read the desks' recent forecasts and rationales in `forecasts/ledger.csv`.
+Never file price-pattern or swing cards: that search ended (docs/RESEARCH_CASE_STUDY.md, swing/).
+
+**For desk cards, the steps below apply only in part:** read the notes, the playbook and the graveyard (step 1),
+check it is new with `tools/similar.py` and give a real `--counterparty` (step 4). The price-strategy checks in
+steps 2-3 (data catalog loaders, holdout periods, cost hurdle, paper runner, S&P 1500 universe) do NOT apply - the
+desk's inputs, live events and head-to-head scoring replace them, and `ideas.py add` skips the cost hurdle for
+`desk_*` families. Write `ideas/<id>.md` with: the guidance text, which events it should change and in which
+direction, why the market misprices them, and what would show it failed.
 
 0. Read `playbook/PLAYBOOK.md` first - the team's current search priorities, stop list and research lessons
    (revised monthly by the Strategist from all results). Where it and this file disagree on WHERE to look, it wins.

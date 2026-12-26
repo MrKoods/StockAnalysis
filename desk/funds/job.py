@@ -182,7 +182,10 @@ def forecast(today: date, runner=None, now_utc: datetime | None = None) -> dict:
                 opps.append({"offer": k, "ticker": v["ticker"], "price": price, "min_offer": low, "shares": ODD_LOT,
                              "payoff_if_completes_usd": payoff, "expiration": str(exp), "found": str(today)})
         if fcs:
+            from .. import challengers
             out["forecasts"] = len(ledger.add(fcs))
+            shadow = challengers.shadow(DESK, "fund_forecast", fcs, runner=runner)
+            out["challenger_forecasts"] = len(ledger.add(shadow)) if shadow else 0
         if opps:
             f = paths.desk_dir("funds") / "odd_lot_opportunities.csv"
             old = pd.read_csv(f) if f.exists() else pd.DataFrame()

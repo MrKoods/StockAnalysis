@@ -129,7 +129,8 @@ def add(a) -> None:
         raise SystemExit(f"refused: --differs-from needs --why (>= {MIN_COUNTERPARTY} chars): what is NEW - other data, "
                          f"other events, other timing - not a new name for the same trade")
     etfs = etf_list(getattr(a, "etf", ""))
-    if why := cost_hurdle(a.gross, a.cost, bool(etfs)):
+    # Market Odds Desk cards (families desk_*, 2026-12-26) never trade: a challenger is scored on Brier, not costs.
+    if not a.family.startswith("desk_") and (why := cost_hurdle(a.gross, a.cost, bool(etfs))):
         raise SystemExit(f"refused: {why}")
     # Three Scouts run in parallel since 2026-12-09: the read-check-write of ideas.csv must not interleave, and the
     # "5 waiting" target is enforced here, not only in the prompt.

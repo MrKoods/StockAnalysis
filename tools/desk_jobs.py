@@ -104,7 +104,8 @@ def after_close(today: date, dry_run: bool = False) -> dict:
     from desk.earnings import job as earnings
     from desk.funds import job as funds
     steps = [("earnings resolve", lambda: earnings.resolve(today)), ("deals resolve", lambda: deals.resolve(today)),
-             ("tenders resolve", lambda: funds.resolve(today)), ("deals read", lambda: deals.extract(today, 10)),
+             ("tenders resolve", lambda: funds.resolve(today)),
+             ("challengers resolve", lambda: __import__("desk.challengers", fromlist=["x"]).mirror_resolutions()), ("deals read", lambda: deals.extract(today, 10)),
              ("deals forecast", lambda: deals.forecast(today)), ("tenders read", lambda: funds.extract(today, 10)),
              ("tenders forecast", lambda: funds.forecast(today))]
     out = {}
@@ -156,6 +157,9 @@ def write_scores() -> dict:
                               "void": sum(r["status"] == "void" for r in mine), "rule": rule,
                               "verdict": frozen.get(desk, {}).get("verdict", v),
                               "score": s.as_dict() if s else None}
+    from desk import challengers
+    out["challengers"] = {f"{d}~{cid}": c | {"head_to_head": challengers.compare(rows).get(f"{d}~{cid}")}
+                          for d in RULES for cid, c in challengers.load(d).items()}
     save_json(TEAM / "reports" / "desk_scores.json", out)
     return out
 

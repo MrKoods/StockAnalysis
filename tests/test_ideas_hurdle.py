@@ -24,3 +24,14 @@ def test_add_refuses_thin_ideas_and_records_gross(tmp_path, monkeypatch):
     assert not (tmp_path / "ideas.csv").exists()
     ideas.main(base + ["--gross", "75"])
     assert ideas.get("abc")["est_gross_bps"] == "75"
+
+
+def test_desk_cards_skip_the_trading_cost_hurdle(tmp_path, monkeypatch):
+    """Market Odds Desk challengers never trade (2026-12-26): scored on Brier, so --cost 0 is fine for desk_*."""
+    monkeypatch.setattr(ideas, "IDEAS", tmp_path / "ideas.csv")
+    base = ["add", "--horizon", "event", "--summary", "s", "--mechanism", "m", "--data", "d", "--cost", "0",
+            "--gross", "50", "--counterparty", "option sellers price every biotech report alike and overcharge"]
+    with pytest.raises(SystemExit, match="refused"):
+        ideas.main(base + ["--id", "px-idea", "--family", "momentum"])          # a price idea still pays the hurdle
+    ideas.main(base + ["--id", "desk-card", "--family", "desk_earnings"])
+    assert ideas.get("desk-card")["family"] == "desk_earnings"

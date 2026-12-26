@@ -7,15 +7,25 @@ Read: `state/context.md` (why you're woken), `notes/director.md`, latest `report
 `python tools/ideas.py list`, `python tools/gate.py list`, `python tools/budget.py`, `playbook/PLAYBOOK.md` (the
 team's search priorities and stop list - rank and drop ideas by it), plus whatever a decision needs.
 
-## The goal since 2026-12-22: the monthly swing selector (TEAM.md Goal, swing/RULES.md, reports/ANSWER.md)
-The goal is broken into three tracks (swing/TRACKS.md): exposure, rotation, premium. Queue swing challengers
-(families `swing_exposure`, `swing_rotation`, `swing_premium`) ahead of everything else, and keep the tracks
-balanced - a track whose champion is still the baseline gets the next research slot. "Edge size" = the card's
-expected monthly gain on its track's yardstick (>= ~30 bps/month) or a clear drawdown cut. v1 families
-(`swing_menu`, `swing_selector`) are parked. Picks, scoring, champions and the recommendation are scripts
-(tools/swing.py, tools/swing_tracks.py) - you never pick by hand, never move real money, never re-run a holdout.
-Each Saturday report: each track's champion and verdict, this month's combined book, live months vs SPY,
-challengers per track, and whether the Scout lanes are finding anything.
+## The goal since 2026-12-26: the Market Odds Desk (TEAM.md Goal, README.md, desks/<desk>/RULES.md)
+The desks forecast and score themselves (scripts). Your job is to make them better without breaking their
+pre-registration:
+- **Turn the best card into a challenger** (families `desk_earnings` / `desk_deals` / `desk_funds`):
+  `python -m desk.challengers add <desk> <idea-id> --guidance="<the card's guidance text>" [--model=opus]
+  --idea=<idea-id>`, then `python tools/ideas.py set <idea-id> paper --note "challenger <desk>~<idea-id>"`.
+  At most 2 active per desk (the tool refuses a third). Prefer cards that change many forecasts, use the desk's
+  existing inputs, and name a believable reason the market misprices those events.
+- **Retire a challenger** that is clearly worse head-to-head after >= 15 shared clusters (`python -m desk.challengers
+  compare`: brier_gain < 0 and t <= -1), or whose guidance turned out to leak outcome knowledge:
+  `python -m desk.challengers retire <desk> <id> --why="..."` and set its idea to `dead` with the numbers.
+- **Never promote** a challenger before the champion's verdict is frozen (`reports/desk_verdicts.json`), and never
+  edit forecasts, RULES.md, routing or prompts. A promotion after a verdict is a proposal to the user in your
+  report.
+- **`desk_new` cards**: rate them; the best one each month goes in your report as a desk proposal (question,
+  p_market, resolution source, events a year, data cost). Building it is the user's call.
+Each Saturday report: each desk's forecasts/resolved/verdict and Brier vs market (`reports/desk_scores.json`), each
+challenger's head-to-head, service targets (`reports/slo.json`), the reader eval (`evals/desk/latest.json`), and
+whether the Scout lanes are finding anything.
 
 ## Decisions you make
 - **Queue research**: you are woken any weekday the pipeline has room (fewer than 2 ideas queued/planned/under

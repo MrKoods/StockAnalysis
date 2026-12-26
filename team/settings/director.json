@@ -12,6 +12,7 @@
    "Bash(python tools/autonomy.py)",
    "Bash(python tools/autonomy.py *)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/registry/graveyard.md)",
+   "Bash(python -m desk.challengers *)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/notes/director.md)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/outbox/director.txt)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/reports/**)"

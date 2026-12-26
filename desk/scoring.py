@@ -46,7 +46,7 @@ def resolved_frame(rows: list[dict] | None = None, desk: str | None = None) -> p
     df["day"] = df["event_utc"].str[:10] if len(df) else []
     # The independent unit: a reaction day for earnings (same-day reports share the market's move), a deal for
     # the deal desk (monthly re-forecasts of one deal are one piece of evidence) - RULES.md of each desk.
-    df["cluster"] = [e.rsplit(":", 1)[0] if d == "deals" else day
+    df["cluster"] = [e.rsplit(":", 1)[0] if d.split("~", 1)[0] == "deals" else day      # "deals~x" = a challenger
                      for d, e, day in zip(df["desk"], df["event_id"], df["day"])] if len(df) else []
     return df
 
@@ -55,7 +55,7 @@ def clustered_t(d: pd.Series, clusters: pd.Series) -> tuple[float, float, int]:
     """Mean of d and its t-statistic, with d averaged within each cluster first. Returns (mean, t, n_clusters)."""
     g = pd.Series(np.asarray(d, float), index=np.asarray(clusters)).groupby(level=0).mean()
     n = len(g)
-    if n < 2 or g.std(ddof=1) == 0:
+    if n < 2 or g.std(ddof=1) <= 1e-12 * max(1.0, abs(float(g.mean()))):   # float noise is not a spread
         return float(g.mean()) if n else float("nan"), float("nan"), n
     return float(g.mean()), float(g.mean() / (g.std(ddof=1) / math.sqrt(n))), n
 

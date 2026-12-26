@@ -61,10 +61,11 @@ def extract_json(text: str):
     """The first JSON object or array in a model answer (it may wrap it in prose or a ```json fence)."""
     m = re.search(r"```(?:json)?\s*([\[{].*?[\]}])\s*```", text, re.S)
     candidates = [m.group(1)] if m else []
-    for opener, closer in (("[", "]"), ("{", "}")):
-        i, j = text.find(opener), text.rfind(closer)
-        if 0 <= i < j:
-            candidates.append(text[i:j + 1])
+    # The outermost value is whichever bracket comes FIRST: an object holding a list ({"votes": ["target"]}) must
+    # not be read as that inner list (eval 2026-12-26: unfenced Opus answers came back all-null this way).
+    spans = [(text.find(o), text.rfind(c)) for o, c in (("{", "}"), ("[", "]"))]
+    for i, j in sorted((sp for sp in spans if 0 <= sp[0] < sp[1]), key=lambda sp: sp[0]):
+        candidates.append(text[i:j + 1])
     for c in candidates:
         try:
             return json.loads(c)

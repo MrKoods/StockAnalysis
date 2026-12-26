@@ -2,18 +2,18 @@
 
 <!-- FIXED BY THE USER - START (tools/playbook.py rewrites this; edits are undone) -->
 ## Fixed by the user (the Strategist cannot change this section)
-- GOAL SINCE 2026-12-22: the MONTHLY SWING SELECTOR (TEAM.md, swing/RULES.md, reports/ANSWER.md) - each month pick
-  the strategy most likely to beat holding SPY over the next month, from a tested ETF menu; challengers come
-  through the three tracks of swing/TRACKS.md (families swing_exposure / swing_rotation / swing_premium; v1
-  swing_menu / swing_selector parked). Every search priority below must serve this goal; older priorities are
-  lessons, not the plan. Track status: python tools/swing_tracks.py status and reports/ANSWER.md.
+- GOAL SINCE 2026-12-26: the MARKET ODDS DESK (TEAM.md, README.md, desks/<desk>/RULES.md) - read the documents
+  that decide outcomes, forecast calibrated probabilities, and beat the market's implied odds on live events.
+  The team improves the desks through challengers (desk/challengers.py; families desk_earnings / desk_deals /
+  desk_funds / desk_new). Price-pattern search and the swing selector are history (lessons, not the plan).
+  Desk status: reports/desk_scores.json, python -m desk.challengers compare, reports/slo.json.
 - Goal behind it: make money trading, reached through this team running and improving itself (2026-11-14), and a
   project worth showing (reliable, honest, cheap, public).
 - No real money until a pre-registered test passes its frozen rule. Agents never place orders.
 - Real money only for rules that hold overnight or longer (the user's account rule; never write the account size - the repo is public).
 - Options are allowed (defined-risk), forward-recorded only (paper/options) - no free option history.
-- Costs are real Webull spreads (team/fill_costs.json); an idea needs gross edge >= 3x its round-trip cost
-  (code-enforced in tools/ideas.py). Holdouts are used once; luck bars count every variant ever tried.
+- Costs are real Webull spreads (team/fill_costs.json); a TRADING idea needs gross edge >= 3x its round-trip cost
+  (code-enforced in tools/ideas.py; desk_* cards don't trade and are scored on Brier). Holdouts are used once; luck bars count every variant ever tried.
 - Ask the user before paying for any data or service. Cadence (Scout Mon+Thu to 5 ideas as 3 parallel lanes - one
   per search priority; 1 idea in research at a time; Skeptic = 3 independent lenses, all must PASS) is the user's
   setting in tools/dispatch.py + team/roles.json (2026-12-09, Claude Max) - propose changes, don't assume them.

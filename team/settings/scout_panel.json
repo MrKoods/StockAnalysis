@@ -12,6 +12,8 @@
    "Bash(python tools/ideas.py list)",
    "Bash(python tools/ideas.py list *)",
    "Bash(python tools/similar.py *)",
+   "Bash(python -m desk.challengers list)",
+   "Bash(python -m desk.challengers compare)",
    "Bash(python tools/budget.py)",
    "Bash(python tools/budget.py *)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/ideas/**)",

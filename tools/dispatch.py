@@ -374,17 +374,22 @@ PANELS = {
                     "(family honesty, hedge) only."),
     ],
     "scout": [
-        # Monthly swing goal (user 2026-12-22), broken into three tracks (swing/TRACKS.md): one lane per track,
-        # each proposing a CHALLENGER to that track's champion, judged on that track's own yardstick.
-        ("exposure", "LANE exposure (family swing_exposure, KIND exposure): HOW MUCH stock to hold this month - a rule "
-                     "giving 0-100% SPY (rest T-bills) from market state (trend, volatility, VIX term structure, "
-                     "credit, breadth, macro calendar). Judged on alpha vs SPY: being out in bad months counts."),
-        ("rotation", "LANE rotation (family swing_rotation, KIND rotation): WHICH stocks when holding stocks - a rule "
-                     "over the US stock ETFs in tools/swing_tracks.py EQUITY (sectors, size, style), always fully "
-                     "invested. Judged on excess return vs SPY (a ~5%/yr edge is visible here)."),
-        ("premium", "LANE premium (family swing_premium, KIND premium): WHEN selling index option premium beats "
-                    "holding SPY - rules on the CBOE indexes PUT, BXM, WPUT, CNDR, BFLY vs SPY (history 2007+). "
-                    "Judged on alpha vs SPY. Live use needs a defined-risk version measured on paper/options chains."),
+        # Market Odds Desk (user 2026-12-26): every card is a CHALLENGER for a live desk or a NEW desk. A challenger
+        # forecasts the same events as the champion and is scored head-to-head (desk/challengers.py, RULES.md
+        # Amendment 1). No price-pattern strategies - that search ended (docs/RESEARCH_CASE_STUDY.md).
+        ("earnings", "LANE earnings (family desk_earnings): a CHALLENGER for the earnings desk - guidance (<= 120 "
+                     "words, appended to the champion's prompt) or a different model that should forecast 'moves more "
+                     "than the straddle priced' better than the champion, using ONLY the inputs the desk already has "
+                     "(implied move, the name's past reactions, recent 8-K items, timing, VIX, base rate). Say which "
+                     "names it changes and why the option market misprices them (the counterparty)."),
+        ("deals", "LANE deals (family desk_deals or desk_funds): a CHALLENGER for the merger or tender desk - "
+                  "guidance on reading the extracted terms (regulators, financing, votes, outside date, buyer type, "
+                  "spread size) that should forecast closing better than the champion. Name who sets the spread wrong "
+                  "and why (forced sellers, index funds, risk limits)."),
+        ("new_desk", "LANE new_desk (family desk_new): a NEW market-odds question - a price that IS a probability "
+                     "(options, spreads, futures, prediction-market contracts, auction results), public documents that "
+                     "decide it, an outcome resolvable from a public source, >= 40 events a year, free data. Write the "
+                     "card as a mini RULES.md: question, p_market formula, resolution source, sample size."),
     ],
 }
 

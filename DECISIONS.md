@@ -1,0 +1,85 @@
+# Decisions
+
+Short records of the choices that shape the desk: the context, the decision, and what it cost. Newest last. A
+decision is changed by adding a new entry, never by editing an old one.
+
+---
+
+### D1. A new branch, not a rewrite in place (2026-12-26)
+**Context:** The research team's code (scheduling, ops monitoring, publishing, tests) was solid. Its strategies
+weren't.
+**Decision:** Build `market-odds-desk` from the team branch, strangler-style: keep the machinery, replace the goal.
+Old branches are retired with a summary in each, not deleted.
+**Cost:** Some research-era tools remain in the tree. In return, the scheduled tasks, the secret-scanned publish
+path and 340+ tests carried over working.
+
+### D2. The benchmark is the market's own probability (2026-12-26)
+**Context:** 50 ideas tested against "beats zero after costs" mostly failed. That bar ignores that the price
+already holds the public information.
+**Decision:** Every forecast is scored against the market-implied probability (straddle, deal spread, tender
+discount) and against a simple base rate.
+**Cost:** A desk can be "right" about outcomes and still score zero, if the market was right too. That is the
+point.
+
+### D3. Score forecasts, not trades (2026-12-26)
+**Context:** At a realistic Sharpe, per-trade P&L needs years to reach t = 2.
+**Decision:** The verdict is Brier skill per event, clustered by day or by deal. Paper trades are recorded
+alongside but don't decide the verdict.
+**Cost:** A desk could pass on calibration and still be hard to trade profitably after costs. The paper trades
+are there to show that.
+
+### D4. Judged once, at sizes fixed in advance (2026-12-26)
+**Decision:** Earnings at 30 reaction days (each day holds many names); mergers and tenders at 40 resolved
+events, clustered. PASS needs t ≥ 2 vs the market (earnings: also vs the base rate, plus a better log loss). The
+first verdict is frozen.
+**Why these sizes:** They are the smallest that give a modest true skill a fair chance (`scoring.days_needed`),
+fixed before any outcome so they can't be chosen to fit.
+
+### D5. A CSV ledger in git, not a database (2026-12-26)
+**Decision:** `forecasts/ledger.csv`, append-only, a SHA-256 per row, committed and pushed before each event.
+**Why:** GitHub's commit time is third-party proof of when a forecast existed. A database would need its own audit
+trail to say the same thing. At hundreds of rows a year, size doesn't matter.
+
+### D6. Cross-referencing instead of hand-labelling (owner decision, 2026-12-26)
+**Context:** Hand-checking every extracted deal term doesn't scale and depends on one tired person.
+**Decision:** Two different models read every filing. Key fields must agree, and every number must appear verbatim
+in the source. Disagreements are labelled *disputed*, shown, and never forecast. The readers themselves are graded
+against synthetic filings with known answers (D9).
+**Cost:** Some good deals are skipped as disputed. A wrong reading that both models share would pass, so the
+eval measures exactly that ("dangerous misses").
+
+### D7. Headless Claude Code on the subscription, an API key as the switch (2026-12-26)
+**Decision:** Model calls go through `claude -p` (one turn, no tools, JSON out) on the owner's plan login.
+`DESK_USE_PLAN=0` + an API key with a spend cap switches to metered billing without code changes. Traces record
+the API-equivalent dollars either way.
+**Why:** No new spend while the desk is unproven; the cost numbers stay honest.
+
+### D8. Free data only, for now (2026-12-26)
+**Decision:** CBOE's free delayed option chains (captured at 3:30 PM ET, while the market is open and quotes are
+two-sided), SEC EDGAR full-text search, and Yahoo daily prices. Paid data needs the owner's approval.
+**Cost:** Delayed chains are ~15 minutes old, and Yahoo has gaps. The implied-move capture refuses stale, crossed
+or wide quotes instead of guessing.
+
+### D9. Which model does which job: chosen by the eval (2026-12-26)
+EVAL_RESULT_PLACEHOLDER
+
+### D10. Not in the cloud yet (owner decision, 2026-12-26)
+**Decision:** Keep running under Windows Task Scheduler on the owner's PC. The Dockerfile, portable paths
+(`DESK_ROOT`, `DESK_PYTHON`, `DESK_ENV_FILE`) and CI make the move a configuration step.
+**Cost:** The PC must be on during market hours. Missed windows are logged as gaps, never back-filled.
+
+### D11. Retire the research-era strategies and tasks (owner decision, 2026-12-26)
+**Decision:** V1/V2 (swing scanner), V3 (intraday), the agent review and the swing selector stop. The EPRE
+earnings-premium book keeps running as the earnings desk's baseline, under its own pre-registered checkpoints.
+**Why:** None produced evidence of an edge. Keeping them running would cost attention and model budget.
+
+### D12. Odd-lot tenders, even though they are small (2026-12-26)
+**Decision:** The tender desk lists odd-lot payoffs (99 shares × (offer − price)) although each is worth a few
+dollars to tens of dollars.
+**Why:** It is a contractual payoff, not a prediction. It is real today, and it is an edge that exists *because*
+the account is small.
+
+### D13. The MCP server is read-only (2026-12-26)
+**Decision:** Seven tools, all annotated read-only and closed-world. Nothing over MCP can write a forecast, resolve
+one or change a rule.
+**Why:** The ledger's integrity is the product. An external client gets visibility, not write access.

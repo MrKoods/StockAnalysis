@@ -166,3 +166,30 @@ def test_desk_snapshot_feeds_the_epre_checkpoint(monkeypatch):
     snap = ops_monitor.desk_snapshot()
     assert "[EPRE paper] closed" in snap
     assert dispatch.metrics(snap)["EPRE (closed trades)"] > 1000
+
+
+def test_cli_runner_sends_long_prompts_on_stdin_not_the_command_line(monkeypatch):
+    """POSTMORTEMS #1: a ~45k-character filing excerpt broke Windows' 32,767-character command line."""
+    import json as _json
+    import subprocess as _sp
+    from desk import llm
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen["cmd"], seen["input"], seen["env"] = cmd, kw.get("input"), kw.get("env")
+        return _sp.CompletedProcess(cmd, 0, stdout=_json.dumps({"result": "{}"}), stderr="")
+    monkeypatch.setattr(llm.subprocess, "run", fake_run)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    prompt = "x" * 100_000
+    llm.cli_runner(prompt, "haiku", 10)
+    assert seen["input"] == prompt and len(" ".join(seen["cmd"])) < 2_000
+    assert "ANTHROPIC_API_KEY" not in seen["env"]            # the plan login by default, never a stray key
+
+
+def test_extract_json_keeps_an_object_that_contains_a_list():
+    """Eval 2026-12-26: unfenced answers like {"votes": ["target"], ...} were returned as the inner list."""
+    from desk import llm
+    got = llm.extract_json('{"is_target": true, "shareholder_votes": ["target"], "cash_per_share": 36.0}')
+    assert isinstance(got, dict) and got["cash_per_share"] == 36.0
+    assert llm.extract_json('[{"ticker": "A", "p": 0.4}, {"ticker": "B", "p": 0.5}]')[1]["ticker"] == "B"
+    assert llm.extract_json('Here you go: {"p": 0.9, "why": "x"} done')["p"] == 0.9

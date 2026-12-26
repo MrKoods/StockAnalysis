@@ -81,8 +81,10 @@ def extract(today: date, limit: int | None = None, runner=None, fetch_text=_fetc
     with trace.span("deals_extract_job", day=str(today)) as sp:
         deals = load_deals()
         found = discover(today)
-        retry = {"error", "no_text"}                  # a failed reading is retried; a disputed one is kept as is
-        new = [k for k in found if k not in deals or deals[k].get("status") in retry][:limit]
+        retry = {"error", "no_text"}                  # a failed reading is retried; a disputed one is kept as is,
+        # unless it was read by an older extraction version (a fix to the reading path gets one fresh look)
+        new = [k for k in found if k not in deals or deals[k].get("status") in retry
+               or (deals[k].get("status") == "disputed" and deals[k].get("version") != ex.EXTRACT_VERSION)][:limit]
         out = {"pending_found": len(found), "new": len(new), "verified": 0, "disputed": 0}
         for k in new:
             d = found[k]
@@ -190,7 +192,10 @@ def forecast(today: date, runner=None, dry_run=False, now_utc: datetime | None =
                        "action": "long_target" if p - odds["p_market"] >= LONG_EDGE else "none"},
                 **({"made_utc": now_utc} if now_utc else {})))
         if fcs:
+            from .. import challengers
             out["forecasts"] = len(ledger.add(fcs))
+            shadow = challengers.shadow(DESK, "deal_forecast", fcs, runner=runner)
+            out["challenger_forecasts"] = len(ledger.add(shadow)) if shadow else 0
         sp["n"] = out["forecasts"]
         return out
 

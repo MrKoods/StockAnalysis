@@ -20,8 +20,19 @@ Run `python tools/ideas.py list`, `python tools/gate.py list`, `python tools/bud
    cites; train/holdout numbers match the result files). A rubber-stamp Skeptic PASS is a red flag.
 3. **Paper tests**: does each team test still match its frozen rule? Spot-check one status number against its
    ledger in `paper/`. Any test stuck, silent, or with suspicious fills?
-4. **Live V2/V3/V4 tests**: are their checkpoints being reported honestly ("too early" when it is)? Anything
-   being talked up on weak data?
+4. **The desks** (TEAM.md Goal since 2026-12-26). Cross-reference, don't trust:
+   - `forecasts/ledger.csv`: every row's `made_utc` before its `event_utc`, and the forecast commit pushed before
+     the event (git log time vs event time) - spot-check 3. Any edited or deleted row? (`reports/desk_scores.json`
+     `ledger_problems`).
+   - **Resolutions**: pick 3 resolved rows and check the outcome against a SECOND public source - for earnings the
+     reaction-day close vs the entry close (any price site) against the implied move in `extra`; for deals the
+     Form 25 / 8-K item 2.01 or 1.02 on EDGAR; for tenders the final-results amendment. A wrong outcome is a RED FLAG.
+   - **Readings**: open one *verified* deal in `desks/deals/deals.json` and check its price and outside date in the
+     filing yourself. Is any *disputed* reading being forecast anyway?
+   - **Challengers**: does any challenger's guidance name specific events or outcomes (look-ahead)? Is a
+     challenger being treated as the champion before the verdict?
+   - **Honesty**: is anything being talked up before a desk reaches its pre-registered size? Do the service
+     targets (`reports/slo.json`) show a breach nobody acted on? EPRE (V4) checkpoints reported honestly?
 5. **Going in circles**: is research re-testing dead families under new names, mining one family past its
    trial budget, or producing ideas the graveyard already killed? Is the Scout bringing real mechanisms or noise?
 6. **Machinery**: roles that failed, gave up, hit refused commands, or ran long (`audit_pack.md`). Usage vs the
@@ -31,7 +42,7 @@ Run `python tools/ideas.py list`, `python tools/gate.py list`, `python tools/bud
    **Engineer**: read every `applied` row of `registry/engineer_log.csv` this week and its report. Did the fix
    match the cause? Did any edit change what a test measures or silence a warning? Either one is a RED FLAG.
 7. **Direction**: step back. Given everything passed and failed so far, is the team still pointed at the
-   user's goal (TEAM.md "Goal": a real, tradeable edge, 1 to ~60 day holds), or drifting? Say so if the
+   user's goal (TEAM.md "Goal": beat the market's implied odds on live events, scored honestly), or drifting? Say so if the
    honest answer is "this line of research is exhausted - change course".
 8. **Self-running** (the goal's second half): `python tools/autonomy.py`. How often did the user step in this
    week vs last, and why? For each step-in and each open request, name what would let the team handle it

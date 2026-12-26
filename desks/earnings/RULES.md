@@ -82,3 +82,14 @@ own rules and checkpoints unchanged. It runs from the Scan Operator at its pre-r
 
 ## Amendments
 (none)
+
+## Amendment 1 (2026-12-26, before any earnings outcome was known): challengers
+Added without changing anything above. A challenger (`desk/challengers.py`) is extra guidance and/or a different
+model, run on the SAME events from the SAME inputs at the same moment as the champion, and written to the ledger as
+`earnings~<id>`. At most 2 are active at once. A challenger:
+- never trades and never changes the champion's verdict or sample size;
+- takes the champion's outcome for each shared event (voided with it);
+- is judged head-to-head: the mean Brier improvement vs the champion on shared events, clustered as above, at
+  the same sample size as the champion; it "beats" the champion at t >= 2;
+- can replace the champion only after the champion's verdict above is frozen, in a new season whose RULES are
+  committed before its first forecast.

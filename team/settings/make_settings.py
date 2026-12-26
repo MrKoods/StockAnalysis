@@ -45,7 +45,7 @@ ROLES = {
                     "deny": ["Bash", "WebFetch", "WebSearch"]},
     "scout": {"allow": ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "ToolSearch",
                         "Bash(python tools/ideas.py add *)", "Bash(python tools/ideas.py list)", "Bash(python tools/ideas.py list *)",
-                        "Bash(python tools/similar.py *)",
+                        "Bash(python tools/similar.py *)", "Bash(python -m desk.challengers list)", "Bash(python -m desk.challengers compare)",
                         "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)",
                         f"Edit({T}/ideas/**)"] + own("scout") + WEBULL_READ,
               "deny": []},
@@ -68,14 +68,17 @@ ROLES = {
                           "Bash(python tools/ideas.py list)", "Bash(python tools/ideas.py list *)"] + own("skeptic"),
                 "deny": ["WebFetch"]},
     "director": {"allow": ["Read", "Glob", "Grep", "Bash(python tools/ideas.py *)", "Bash(python tools/gate.py *)",
-                           "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)", "Bash(python tools/autonomy.py)", "Bash(python tools/autonomy.py *)", f"Edit({T}/registry/graveyard.md)"] + own("director"),
+                           "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)", "Bash(python tools/autonomy.py)", "Bash(python tools/autonomy.py *)", f"Edit({T}/registry/graveyard.md)",
+                           "Bash(python -m desk.challengers *)"] + own("director"),
                  "deny": ["WebFetch", "WebSearch"]},
     # Read-only overseer: can run the read-only views of the tools, write only its own report/notes/outbox.
     "auditor": {"allow": ["Read", "Glob", "Grep", "Bash(python tools/ideas.py list)", "Bash(python tools/ideas.py list *)",
                           "Bash(python tools/gate.py list)", "Bash(python tools/gate.py check *)",
                           "Bash(python tools/jobs.py check *)",
-                          "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)", "Bash(python tools/autonomy.py)", "Bash(python tools/autonomy.py *)"] + own("auditor"),
+                          "Bash(python tools/budget.py)", "Bash(python tools/budget.py *)", "Bash(python tools/autonomy.py)", "Bash(python tools/autonomy.py *)",
+                          "Bash(python -m desk.challengers list)", "Bash(python -m desk.challengers compare)", "Bash(python tools/desk_evals.py report)"] + own("auditor"),
                 "deny": ["WebFetch", "WebSearch", "Bash(python tools/ideas.py set *)", "Bash(python tools/ideas.py add *)",
+                         "Bash(python -m desk.challengers add *)", "Bash(python -m desk.challengers retire *)",
                          "Bash(python tools/gate.py promote *)", "Bash(python tools/gate.py retire *)"]},
     # Fixes machinery. Editing is limited here AND re-checked by tools/engineer.py, which rolls back anything off its
     # list. It can't execute what it edits: `engineer.py check` runs the guard first and is its only command.

@@ -14,6 +14,9 @@
    "Bash(python tools/budget.py *)",
    "Bash(python tools/autonomy.py)",
    "Bash(python tools/autonomy.py *)",
+   "Bash(python -m desk.challengers list)",
+   "Bash(python -m desk.challengers compare)",
+   "Bash(python tools/desk_evals.py report)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/notes/auditor.md)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/outbox/auditor.txt)",
    "Edit(//c/Users/user/Documents/Git/StockAnalysis-Team/reports/**)"
@@ -81,6 +84,8 @@
    "WebSearch",
    "Bash(python tools/ideas.py set *)",
    "Bash(python tools/ideas.py add *)",
+   "Bash(python -m desk.challengers add *)",
+   "Bash(python -m desk.challengers retire *)",
    "Bash(python tools/gate.py promote *)",
    "Bash(python tools/gate.py retire *)"
   ]

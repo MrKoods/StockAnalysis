@@ -134,7 +134,9 @@ def run_extraction(models: list[str], k: int = 1, runner=None) -> dict:
                 sc = score_reading(r, case["truth"])
                 rows.append({"run": stamp, "case": case["id"], "kind": case["kind"], "model": m, "rep": i,
                              "all_correct": all(sc.values()), **{f"ok_{f}": v for f, v in sc.items()},
-                             "reading": json.dumps({f: (r.get(f) if isinstance(r, dict) else None) for f in CHECK})})
+                             "reading": json.dumps({f: (r.get(f) if isinstance(r, dict) else None) for f in CHECK}
+                                                   if isinstance(r, dict) and "_error" not in r
+                                                   else {"_raw": str(r)[:300]})})   # keep what went wrong
     f = OUT / "results.csv"
     new = not f.exists()
     with open(f, "a", newline="", encoding="utf-8") as fh:
