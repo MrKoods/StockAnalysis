@@ -1,5 +1,34 @@
 # Auditor notes
 
+## 2026-12-26 — 10th audit
+No red flags. All research/reporting honest. Spot-checks clean:
+- **Swing tracks** (holdouts spent 12-22): exposure trend_200 t 0.53 FAIL, rotation style_mom t −0.11 FAIL,
+  premium not spent — all match ANSWER.md; rules committed (b878608 11:32) before results (3d78c17 11:33).
+  Honest "hold SPY".
+- **put-write-contango-timed** (planned): dev failed on a GENUINE missing-feature blocker — candidate raises a
+  loud RuntimeError for feats['vix3m'] rather than substituting vrp (train_error.txt). Not a hidden result;
+  Director kept it planned + filed the VIX3M build request. Distinct (0.37). Correct.
+- **Engineer 12-19**: shipped the 3 lab 8-K classifiers (distress/guidance/restatement) in scope — the thing the
+  9th audit was waiting for. Good. Director recorded my 12-19 recs accepted/declined.
+
+### THE finding (CONCERN → user) — project superseded, team still running it
+- BRANCH_SUMMARY.md (committed 12-26, db04c60): `team` branch SUPERSEDED by `market-odds-desk`, "live folder now
+  runs market-odds-desk". scan_ops "2026-12-26" DISABLED V4_EPRE_Signals/_Evaluate/_Calendar + V3_IntradayFetch.
+- Yet the 12-26 dispatch ran the full swing cycle (Director/Researcher/Strategist, ~$12 Opus this wk incl 12-25
+  researcher $5.27); Strategist did a full playbook REWRITE for the swing tracks; Director left 2 open "apply
+  swing.py patch" asks (vix3m + credit) — all moot under the new branch.
+- Contradiction: Director calls EPRE "the one live hope, CONTINUE to cp B" but EPRE's collection tasks were
+  disabled today → won't reach cp B here. (Disable landed ~after the 15:01 Director run — timing, not a mistake.)
+- Only the user can stand down / repoint the dispatch or move EPRE (schedules+branch = hard-limit #4).
+- Minor: Director report says 10× step-ins; autonomy.py + scorecard say 11× (script wins; undercount of 1).
+
+### CHECK NEXT AUDIT
+- Did the user stand down / repoint the team dispatch, or is it STILL spending Opus on swing work? If still
+  running AND superseded → escalate: recommend the user disable the team dispatch task.
+- Are the 2 swing.py patch asks still open (now moot)? Did EPRE collection resume anywhere?
+- If the team branch is truly dead, future audits here are themselves waste — note if I'm being woken on a dead
+  branch and say so to the user.
+
 ## 2026-12-19 — 9th audit
 No red flags. Decision week, pipeline empty, nothing moved through the pipeline (researcher last 12-08,
 skeptic 12-01). Spot-checks clean:

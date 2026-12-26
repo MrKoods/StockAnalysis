@@ -32,76 +32,92 @@ writing a plan). Where this file and a role's prompt disagree on WHERE to look o
 on limits and rules, the prompt and TEAM.md win. The Strategist rewrites everything below the fixed section once a
 month from the evidence in state/review_pack.md, and logs each change at the bottom.
 
-## Search priorities (best first)
-1. **Risk premia and forced flows in index ETFs, held overnight or longer.** The only survivor in ~400,000 variants
-   (EPRE) is a risk premium, and its live hedged paper is +21.3 bps/trade over 19 exit days (~ its +19 bps backtest)
-   - holding, though exit-day t is only 0.71 (early, not proven). Sub-areas: overnight-vs-intraday ETF returns (ETF
-   spreads collecting from 2026-11-23 - `python tools/quotes.py etf`; decide at ~20 days ≈ mid-Dec whether the
-   ~7-10 bps unconditional / 15-25 bps down-day overnight premium clears the measured open spread), month-end /
-   rebalance flows, macro-announcement premia (FOMC: `rd.fomc()`).
-2. **Longer holds (10-60 days) at the close on slow mechanisms, whole S&P 1500.** Promoted above vol-timing this
-   review. Cost is the binding limit (2026-11-23 direction): a 20-60 day close-to-close hold makes the 7-22 bps
-   round-trip a rounding error, whereas every short single-stock hold the team tried earned ~ its cost. Least-explored
-   of the three fixed areas. For 'all'/sp400/sp600 universes with no free membership history, prefer recent train
-   windows and state in PLAN.md how much survivorship could inflate the result.
-3. **Volatility-premium timing with free CBOE data (`rd.cboe()`),** forward-recorded as option rules on paper/options.
-   Demoted this review: the first direct test (vrp-spy-long, cboe_vrp, 6 variants) died on train. Unconditional
-   option-selling ≈ equity beta (CBOE PUT/BXM 2007-17); only a *timed/selective* rule clears the hurdle. The untried
-   angle is the VIX term structure (see New areas) - vrp-spy-long lacked any regime timing.
+**This review (2026-12-26) is the first since the 2026-12-22 pivot.** The whole search is now the three swing tracks.
+First track results are in (reports/ANSWER.md): all three champions reverted to **Hold SPY** - every textbook seed
+failed. So the job below is to say which *challengers* are worth an Opus cycle and a holdout try, not to re-mine
+the pre-pivot families (those are lessons at the bottom).
+
+## Search priorities (best first) - all three are swing-track challengers
+1. **Exposure challengers built on a signal ORTHOGONAL to price-trend / realized-vol / breadth.** All three exposure
+   seeds (trend_200, vol_target, breadth) are price/vol/breadth rules and the best, trend_200 (Faber), collapsed
+   from dev t 3.49 to **holdout t 0.53** (FAIL, bar 2.13): the 2015-26 holdout had shallow drawdowns, so timing SPY
+   on its own price added nothing. The untried, orthogonal risk-off levers are **credit spreads (HYG/LQD)** and the
+   **VIX term structure (VIX3M/VIX)** - credit leads equity, term structure is forward-looking, and both are free
+   daily. Both are BLOCKED on a missing feature (build reqs below): queue a term-structure or credit exposure card
+   only AFTER the feature lands. Yardstick = alpha vs SPY (credits bad-month protection without demanding it beat a
+   bull market).
+2. **Premium track: VIX term-structure-timed option selling.** The premium holdout is the ONLY track holdout still
+   unspent, and put-write-contango-timed (sell CBOE PUT in contango, stand in SPY in backwardation) is already
+   written, mechanism-sound and distinct - it only failed dev because swing.features() has no vix3m (same gap as #1).
+   Unconditional put-writing has alpha ~0 (put_always confirmed it on dev); only a timed/selective rule can beat SPY.
+   The one vix3m feature unblocks both #1 and #2, so it is the highest-value single build.
+3. **Rotation challengers on a NON-momentum axis.** Rotation has the most statistical power of the three tracks
+   (within-stock spread sd ~2.3% => a ~5%/yr edge is visible), but all three seeds are price momentum and style_mom
+   failed holdout (dev t 1.08 -> **-0.11**). A new rotation edge must come from a different axis - e.g. the low-volatility
+   / defensive-sector anomaly (documented, free, monthly-rebalanced on the sector/style ETFs already in swing.EQUITY).
+   Don't re-propose a momentum re-parameterization: it only raises the Bonferroni bar for no new signal.
 
 ## New areas (added this review; one idea at a time, Scout -> queue as normal)
-- **VIX term-structure regime signal** (2026-11-28): VIX3M/VIX (and VIX9D/VIX) ratio as a contrarian equity-timing
-  filter for overnight-or-multiday SPY/ETF exposure (or a selective option rule under #3). Literature: the VIX term
-  structure gives no S&P timing edge in contango (~80% of days) but a contrarian long signal in backwardation; roll-
-  yield regimes drive 8-12%/yr in low-stress periods. Free data we hold: cboe() has VIX 1990+, VIX3M 2009+, VIX9D
-  2011+ - enough for a 2009-2019 train / 2020-2026 holdout. This is the timed/selective VRP angle #3 is missing.
+- **Low-volatility / defensive rotation** (2026-12-26): hold the lowest-trailing-vol (or lowest-beta) US stock ETFs
+  each month instead of the highest-momentum. The low-vol anomaly (Baker-Bradley-Wurgler 2011; Frazzini-Pedersen BAB)
+  is a documented monthly effect orthogonal to momentum, free on the ETFs we already hold. Rotation is the track with
+  power, and its two tested axes (6/12-mo and style momentum) both failed - this is the untried one.
+- **Credit-spread exposure** (2026-12-26): size SPY by the trend of HYG/LQD (or JNK/LQD) relative return; de-risk when
+  credit is widening. The canonical risk-off signal, orthogonal to all three exposure seeds, free daily. Needs build
+  req #2 first.
+- (VIX term-structure exposure/premium is covered by #1/#2 + build req #1, not a separate "new area".)
 
 ## Stop or deprioritize (evidence)
-- **Single corporate-event / single-8-K families, holds <= 5 trading days - HARD STOP, do not propose.** ~23 ideas
-  across ~26 families (8k_*, activist_13d, self_tender, proxy_contest, nt_filing, seo_offering, pre_earnings, insider,
-  analyst_ratings, 10k/10q_timing), mean chosen train t ≈ -0.2, zero survivors, zero paper promotions in 7+ weeks.
-  The day-0 entry fix did NOT rescue them - the move is priced by the day-0 close. Revive only with BOTH (a) a
-  specific mechanism for why drift persists past the day-0 close, AND (b) a hold long enough that cost is a rounding
-  error - in which case it belongs under priority #2, not here.
-- **Heavily-mined calendar anomalies** (january reversal, pre-holiday, quarter-end window-dressing, turn-of-month):
-  once-a-year / once-a-quarter = too few independent clusters for a powered holdout and can't build a 20-40 day
-  paper test; all dropped or dead. Don't propose more. turn-of-month was the last survivor and died on train.
-- **Small-cap-only longs**: five in a row (reg-fd, analyst-init, restructuring, activist-13d, proxy-contest) came out
-  the wrong direction.
-- **Re-tests of EPRE's announcement premium** (announcement_premium, earnings_events): holdout burned (EPRE + ESUR);
-  a re-test can't produce a new result. EPRE sizing/variants are a V4-folder job, never a pipeline idea.
-- **Families with no clean holdout left** (state/data_catalog.md): insider, corporate_events, earnings_events,
-  announcement_premium, 10q_timing - and every 8k_* item was searched 2005-2013 by the screen, so a holdout must
-  avoid that window.
+- **Pure price/realized-vol/breadth exposure timing** - trend_200 failed holdout (3.49 -> 0.53); the three seeds
+  already span this axis. An exposure challenger must ADD an orthogonal input (credit, term structure), not re-time
+  SPY on its own price.
+- **Price-momentum rotation** (6/12-mo sector, style momentum) - all three dev seeds; style_mom failed holdout
+  (1.08 -> -0.11). Don't re-propose momentum variants; bring a different axis (#3 / low-vol).
+- **Unconditional option selling** as a premium rule - put_always alpha ~0 on dev. Only a timed/selective rule clears.
+- **Asset-switch into bonds/gold/cash** (v1 swing_selector/swing_menu) - parked by TRACKS.md: our history can only see
+  an 11-17%/yr edge on those switches, which no realistic monthly rule earns. A challenger needs dev t >= 2.5 even to
+  buy a holdout look. Don't spend Scout cycles here.
+- **Pre-pivot families (lessons, not the plan):** single corporate-event / single-8-K / short-hold families
+  (~26 families, mean train t ~ -0.2, zero survivors), heavily-mined calendar anomalies, small-cap-only longs,
+  re-tests of EPRE's announcement premium. None are swing-track challengers; do not revive them against this goal.
+  EPRE (V4) and vix-ts-regime-long keep running as their own paper tests and MAY enter the menu later as a
+  challenger (TEAM.md) - that is a Director call when they have a track record, not a search priority now.
 
 ## Research methods (lessons)
-- **Winner's curse is large**: ideas that reached a holdout kept ~35% of their chosen train t (mean 3.0 -> 1.05).
-  Power for a holdout t of <= half the train t, use few variants, and state in PLAN.md the holdout t you expect.
-- **Cost is the binding limit, not idea supply.** Prefer mechanisms where cost is a rounding error - longer holds
-  (#2) and ~1 bp ETF spreads (#1) - over short single-stock holds (7-250 bps). An idea whose gross edge ≈ its cost
-  is dead on arrival (the 3x hurdle refuses it).
-- **Power before proposing**: count *independent clusters*, not trades. A once-a-year or 4-per-quarter event can't
-  fund a 20-40 day paper test - the Scout should drop it at proposal, not after an Opus research cycle.
-- Prefer a published, replicated effect with a **named payer** (who is on the other side and why).
-- **Day-0 entry** for any event idea; a day late, the move is usually priced.
+- **Winner's curse is real and now confirmed at the track level too**: exposure dev t 3.49 -> holdout 0.53, rotation
+  1.08 -> -0.11. These were already one-rule textbook seeds with no tuning and still collapsed. A challenger must beat
+  the champion's dev t AND clear the rising holdout bar - design for a holdout t <= half the dev t and state the
+  expected holdout t in PLAN.md (put-write-contango-timed's PLAN did this well).
+- **Confirm the signal is in swing.features()/closes (or swing.EQUITY for rotation) BEFORE queueing a swing
+  challenger.** put-write-contango-timed reached `planned` and burned a Researcher Opus cycle, then failed dev smoke
+  because vix3m isn't exposed. Scout/Director: check feats/closes first; if a feature is missing, file the build
+  request FIRST and queue the idea only once it lands. candidate.py may not read files.
+- **Don't spend a holdout look on a near-duplicate of a seed.** The rising Bonferroni bar punishes every try; a
+  challenger whose signal is a re-labelling of a seed (e.g. a richness *level* filter when put_when_rich already
+  exists) raises the bar for no new information. The Researcher correctly refused to swap vix3m for vrp - keep that.
+- **Respect which yardstick has power** (TRACKS.md power table): rotation sd ~2.3% => ~5%/yr visible; exposure-alpha
+  credits bad-month protection; asset-switch into bonds/cash needs 11-17%/yr (parked). Match the idea to the track
+  whose history can actually resolve it.
 
-## Open questions the team can't answer without new data
-- ETF overnight premium: decide at ~20 days of measured ETF spreads (paper/etf_fill_status.json) - promote if the
-  SPY open spread is <= ~1 bp/side so the ~7-10 bps overnight clears it, stop otherwise. Free, already collecting.
-- VRP timing rule: paper/options recorded from 2026-11-23; a forward paper rule needs enough days - revisit at
-  ~20 days. Free, collecting.
-- Morning/afternoon intraday momentum (first-30-min predicts next-day open/close): fits overnight, BUT 5-min history
-  only from 2026-07 = too thin for a powered holdout. Defer until more intraday history accrues, or forward-only.
-- Index add/remove announcement dates, Russell membership history, short interest, option IV history, delisted-stock
-  prices: PAID / not free -> a Proposal to the user, only once something is close (don't register against these).
+## Open questions the team can't answer without new data (Director -> Engineer build requests)
+- **Build req #1 (unblocks #1 term-structure + #2):** add a raw `vix3m` (and ideally `vix9d`) feature to
+  swing.features() from data/cboe/ (VIX3M 2009-09-18+, VIX9D 2011+), purely additive - do NOT add to FEATS, so no
+  seed/result changes. This is a patch to swing.py = SCORING CODE, so the user applies it (not AUTO_FILES, not
+  Engineer-editable). Flagged in put-write-contango-timed/PLAN.md.
+- **Build req #2 (unblocks #1 credit):** add free HYG + LQD (or JNK/LQD) daily bars to the swing universe + a credit
+  feature (e.g. 3-mo HYG/LQD relative return), additive only. Free via daily_bars (Yahoo).
+- Short term-structure dev window: VIX3M starts 2009-09-18, so a premium/exposure term-structure challenger has only
+  ~63 signal months in dev (exits 2007-14) - underpowered at the dev gate, but the 2015-26 holdout is fully covered.
 
 ## Change log (newest first; one line per change: date - what - evidence)
-- 2026-11-28 - first Strategist review (37 ideas since launch, 0 survivors). Promoted longer-holds to #2, demoted
-  vol-premium timing to #3 - evidence: vrp-spy-long died on train (cboe_vrp, 6 variants); longer holds least-tried
-  and shrink cost, the binding limit.
-- 2026-11-28 - hardened the single-event/short-hold entry to a HARD STOP - evidence: ~23 ideas, mean t -0.2, 0 paper
-  promotions in 7+ wks, day-0 fix didn't rescue them (review_pack.md 2026-11-28).
-- 2026-11-28 - added VIX term-structure regime signal as new area - evidence: cboe() holds VIX/VIX3M/VIX9D free
-  2009+; literature shows a contrarian backwardation timing edge; the untried timed-VRP angle #3 needs.
-- 2026-11-24 - first version, written in the user's session from the 2026-11-21 deep review and the 2026-11-23
-  direction (TEAM.md "Where the search goes").
+- 2026-12-26 - full rewrite for the 2026-12-22 swing-selector pivot: all 3 search priorities are now swing-track
+  challengers (orthogonal-signal exposure #1, term-structure premium #2, non-momentum rotation #3); pre-pivot ETF/
+  event/VRP priorities moved to lessons - evidence: reports/ANSWER.md (all 3 champions reverted to Hold SPY;
+  exposure 3.49->0.53, rotation 1.08->-0.11 holdout) and put-write-contango-timed blocked on missing vix3m feature.
+- 2026-12-26 - added low-volatility/defensive rotation + credit-spread exposure as new areas; stopped pure price/vol
+  exposure timing, momentum rotation, unconditional option selling, v1 asset-switch - evidence: every seed on those
+  axes failed (ANSWER.md); credit/term-structure/low-vol are the only untried orthogonal axes, all free.
+- 2026-12-26 - method: confirm a signal is in swing.features()/closes before queueing a swing challenger; file the
+  missing-feature build request first - evidence: put-write-contango-timed burned a Researcher cycle on a missing vix3m.
+- (pre-pivot entries retired 2026-12-26; the 2026-11-28 longer-holds / VRP-timing / hard-stop reasoning is preserved
+  as the "lessons" block above and in TEAM.md.)
