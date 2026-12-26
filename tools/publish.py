@@ -30,7 +30,7 @@ SECRET_RX = [re.compile(p) for p in (
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
     r"(?i)\b(api[_-]?key|secret|password|access[_-]?token)\b\s*[=:]\s*['\"]?[A-Za-z0-9_\-]{24,}",
 )]
-SECRET_FILE_RX = re.compile(r"(^|/)(\.env(\.\w+)?|id_rsa\w*|[^/]+\.(pem|key|p12|pfx))$")
+SECRET_FILE_RX = re.compile(r"(^|/)(\.env(?!\.example$)(\.\w+)?|id_rsa\w*|[^/]+\.(pem|key|p12|pfx))$")  # .env.example = the empty template
 MIN_ENV_VALUE = 12          # shorter .env values (flags, small numbers) are not secrets and would match anything
 
 

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "market-odds-desk": {
+      "command": "python",
+      "args": ["-m", "desk.mcp_server"]
+    }
+  }
+}

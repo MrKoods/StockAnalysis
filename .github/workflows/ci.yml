@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [market-odds-desk]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,mcp]"
+      - name: Ledger integrity (every forecast before its event, no row edited)
+        run: python -c "from desk import ledger; bad = ledger.verify(); print(bad or 'ledger clean'); raise SystemExit(1 if bad else 0)"
+      - name: Tests (no network, no Claude - every model call is faked)
+        run: pytest

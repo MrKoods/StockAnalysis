@@ -1,0 +1,35 @@
+[project]
+name = "market-odds-desk"
+version = "1.0.0"
+description = "An AI desk that reads the documents that decide market outcomes, forecasts calibrated probabilities, and is scored only against the market's own implied odds."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "requests>=2.31",
+    "yfinance>=0.2.40",
+    "pyarrow>=14",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.0"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["research", "strategies", "evals/skeptic"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B"]
+ignore = ["E501", "B008"]
+
+[tool.setuptools]
+packages = ["desk", "desk.earnings", "desk.deals", "desk.funds", "epre"]

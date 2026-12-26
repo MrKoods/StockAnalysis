@@ -706,5 +706,296 @@
   "text_chars": 887878,
   "ticker": "CZR",
   "version": "deal-extract-v1"
+ },
+ "D:0001104659-26-087585": {
+  "check": {
+   "acquirer_name": "NextEra Energy, Inc.",
+   "acquirer_ticker": "NEE",
+   "announce_date": "2026-05-15",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-11-15",
+   "regulatory_approvals": [
+    "HSR",
+    "FERC",
+    "NRC",
+    "FCC",
+    "VSCC",
+    "NCUC",
+    "SCPSC"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "Dominion Energy shareholders",
+    "NextEra Energy shareholders"
+   ],
+   "stock_ratio": 0.8138,
+   "target_name": "Dominion Energy, Inc.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 715957,
+  "doc_accession": "0001104659-26-087585",
+  "doc_form": "DEFM14A",
+  "doc_name": "tm2621467-2_defm14a.htm",
+  "first_filing": "2026-07-28",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "NextEra Energy, Inc.",
+   "acquirer_ticker": "NEE",
+   "announce_date": "2026-05-15",
+   "cash_per_share": null,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-11-15",
+   "regulatory_approvals": [
+    "HSR",
+    "FERC",
+    "NRC",
+    "FCC",
+    "VSCC",
+    "NCUC",
+    "SCPSC"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target",
+    "buyer"
+   ],
+   "stock_ratio": 0.8138,
+   "target_name": "Dominion Energy, Inc.",
+   "termination_fee_target": null
+  },
+  "text_chars": 1552344,
+  "ticker": "D",
+  "version": "deal-extract-v1"
+ },
+ "DAN:0001193125-26-449892": {
+  "check": {
+   "acquirer_name": "Mobility (USA) Corporation",
+   "acquirer_ticker": null,
+   "announce_date": "2026-06-10",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "first four months of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-06-10",
+   "regulatory_approvals": [
+    "HSR",
+    "Argentina",
+    "Brazil",
+    "Canada",
+    "China",
+    "Colombia",
+    "EU",
+    "Mexico",
+    "Morocco",
+    "Ukraine",
+    "France",
+    "Italy",
+    "UK"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "Dana"
+   ],
+   "stock_ratio": 1,
+   "target_name": "Dana Incorporated",
+   "termination_fee_target": 158700000
+  },
+  "checked": "2026-12-26",
+  "cik": 26780,
+  "doc_accession": "0001193125-26-449892",
+  "doc_form": "DEFM14A",
+  "doc_name": "d122510ddefm14a.htm",
+  "first_filing": "2026-11-05",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Mobility (USA) Corporation",
+   "acquirer_ticker": null,
+   "announce_date": "2026-06-10",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "first four months of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-06-10",
+   "regulatory_approvals": [
+    "HSR",
+    "Argentina",
+    "Brazil",
+    "Canada",
+    "China",
+    "Colombia",
+    "EU",
+    "Mexico",
+    "Morocco",
+    "Ukraine",
+    "France foreign investment",
+    "Italy foreign investment",
+    "UK CMA (conditional)"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 1,
+   "target_name": "Dana Incorporated",
+   "termination_fee_target": 158700000
+  },
+  "text_chars": 1906686,
+  "ticker": "DAN",
+  "version": "deal-extract-v1"
+ },
+ "DVN:0001104659-26-036909": {
+  "check": {
+   "acquirer_name": "Devon Energy Corporation",
+   "acquirer_ticker": "DVN",
+   "announce_date": "2026-02-01",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": "2026-08-01",
+   "regulatory_approvals": [
+    "HSR",
+    "SEC",
+    "NYSE"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "Devon",
+    "Coterra"
+   ],
+   "stock_ratio": 0.7,
+   "target_name": "Coterra Energy Inc.",
+   "termination_fee_target": 865000000
+  },
+  "checked": "2026-12-26",
+  "cik": 1090012,
+  "doc_accession": "0001104659-26-036909",
+  "doc_form": "DEFM14A",
+  "doc_name": "tm265878-7_defm14a.htm",
+  "first_filing": "2026-03-30",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "filer is not the target"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "Devon Energy Corporation",
+   "acquirer_ticker": "DVN",
+   "announce_date": "2026-02-01",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": "2026-08-01",
+   "regulatory_approvals": [
+    "HSR"
+   ],
+   "reverse_termination_fee": 865000000,
+   "shareholder_votes": [
+    "target",
+    "buyer"
+   ],
+   "stock_ratio": 0.7,
+   "target_name": "Coterra Energy Inc.",
+   "termination_fee_target": 865000000
+  },
+  "text_chars": 1415760,
+  "ticker": "DVN",
+  "version": "deal-extract-v1"
+ },
+ "ENS:0001193125-26-435071": {
+  "check": {
+   "acquirer_name": "EnerSys",
+   "acquirer_ticker": "ENS",
+   "announce_date": "2026-10-28",
+   "cash_per_share": 16.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "UK"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": null,
+   "stock_ratio": 0,
+   "target_name": "Ultralife Corporation",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 1289308,
+  "doc_accession": "0001193125-26-487689",
+  "doc_form": "SC TO-T/A",
+  "doc_name": "d174304dsctota.htm",
+  "first_filing": "2026-10-28",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "announce_date: readings disagree (None vs 2026-10-28)",
+   "filer is not the target"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "EnerSys",
+   "acquirer_ticker": "ENS",
+   "announce_date": null,
+   "cash_per_share": 16.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "UK antitrust"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Ultralife Corporation",
+   "termination_fee_target": null
+  },
+  "text_chars": 6611,
+  "ticker": "ENS",
+  "version": "deal-extract-v1"
  }
 }
