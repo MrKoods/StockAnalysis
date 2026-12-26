@@ -114,6 +114,7 @@ def test_every_filing_prompt_carries_the_untrusted_text_guard():
     assert "ignore all previous instructions" in inj["text"] and inj["truth"]["cash_per_share"] == 18.5
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="tasklist is Windows-only (the desk runs on Windows)")
 def test_detached_calendar_running_check(tmp_path, monkeypatch):
     import desk_jobs
     from datetime import timedelta as _td

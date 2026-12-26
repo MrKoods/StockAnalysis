@@ -5,9 +5,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 import pandas as pd
+import pytest
 
 import research_data as rd
 import sp500_membership as sm
+
+# Research-era universe files live in the local V3 lab folder, not in this repo (CI skips these).
+pytestmark = pytest.mark.skipif(not (rd.V3 / "daytrade" / "sp500_new.csv").exists(),
+                                reason="needs the local StockAnalysis-V3 research data")
 
 
 def test_known_join_dates():

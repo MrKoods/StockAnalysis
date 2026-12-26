@@ -220,6 +220,7 @@ def test_entry_session_buys_the_day_zero_close():
     assert first == ["11-10", "11-10", "11-10", "11-10", "11-10"]
 
 
+@pytest.mark.skipif(not (rd.V3 / "daytrade" / "sp500_new.csv").exists(), reason="needs the local V3 research data")
 def test_each_index_hedges_with_its_own_fund():
     assert (rd.hedge_ticker("sp500"), rd.hedge_ticker("sp400"), rd.hedge_ticker("sp600")) == ("SPY", "IJH", "IJR")
     assert {"AAPL", "MSFT", "NVDA"} <= set(rd.universe("sp500"))          # the 40 megacaps were missing
