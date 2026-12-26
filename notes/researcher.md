@@ -1,15 +1,17 @@
 # Researcher notes
 
-## 2026-12-25 — put-write-contango-timed (SWING premium; check OK, smoke BLOCKED by design) — 1st swing challenger
+## 2026-12-25/26 — put-write-contango-timed (SWING premium; check OK, smoke BLOCKED by design) — 1st swing challenger
 - Track-3 (swing_premium, KIND="premium"). Rule: contango VIX3M/VIX>=1.0 → 100% CBOE PUT, else SPY. Kept
   faithful; NOT swapped to put_when_rich's VIX-vs-rvol level filter (a seed → swap = near-dupe, wastes bar).
-- BLOCKER: a swing candidate gets ONLY closes (ETF + PUT/BXM/WPUT/CNDR/BFLY) + feats (spy_r*, spy_d200,
-  rvol, vix, vrp, breadth, tlt_r3) — NO VIX3M; candidate.py is pure (no file reads). VIX3M.csv exists but
-  only the EVENT rd.cboe() reads it. candidate.py RAISES until feats['vix3m'] exists (smoke fails loud).
-- SAFE blocked state (jobs.swing_step:473): dev crash → train_error.txt, STAYS planned, NO try booked, code
-  NOT frozen → nothing wasted, auto-resumes when feature lands. Do NOT degrade-to-SPY (books a try + brands
-  a blocked idea "refuted"). Build request (PLAN+outbox): add raw vix3m to swing.features() (mirror vix, NOT
-  in FEATS; user-applied patch — swing.py = scoring, not Engineer-editable). SWING = PLAN.md + candidate.py only.
+- BLOCKER: a swing candidate sees ONLY closes (ETF + PUT/BXM/WPUT/CNDR/BFLY) + feats (spy_r*, spy_d200, rvol,
+  vix, vrp, breadth, tlt_r3) — NO VIX3M; candidate.py is pure (no file reads). It RAISES until feats['vix3m']
+  exists (smoke fails loud, never degrades). SAFE: dev crash → train_error.txt, STAYS planned, NO try booked,
+  code NOT frozen → nothing wasted; auto-resumes when the feature lands.
+- 12-26 re-woken to "FIX" = EXPECTED, not a defect: jobs re-runs dev every dispatch (no train_result) →
+  candidate re-raises → Researcher woken. NO-OP is right; do NOT edit candidate.py/PLAN.md, do NOT degrade-to-
+  SPY (books a try + brands a blocked idea refuted). Fix = the swing.py vix3m patch (additive, NOT in FEATS;
+  scoring code = user-applied). Director filed build request #1 (12-26 report); Engineer builds it today (Sat),
+  user applies → idea re-runs dev. A future re-wake here = the SAME state: just confirm check OK/smoke blocked, no-op.
 
 ## 2026-12-08 — sp500-momentum-long (planned, check+smoke pass) — FIRST price_momentum, FIRST non-event
 - NEW family price_momentum (clean luck bar). Jegadeesh-Titman 12-1 momentum, LONG top-50 S&P 500,
@@ -81,10 +83,8 @@
   Train 2014-2019 / holdout 2020-2026-10-31, ratio 1.14. Paper sparsity caveat: backwardation bursty →
   verdict may take >40 cal days; spec min_days 10/max 60. ^VIX3M paper fetch = build request if runner can't.
 
-## 2026-11-24 — vrp-spy-long (cboe_vrp; DIED on 2020-26 holdout) — FIRST cboe()/ETF idea
-- VRP timing on SPY. Lessons (also in vix entry): SPY has no hedge → long-only "passes" on equity premium,
-  use beta-neutral long/short; cost trap univ `["sp500","sp400"]` (SPY not a member; `["sp500"]` alone forces
-  pit_filter → DELETES SPY); entry NEXT close (VIX 16:15 look-ahead). 6 variants, chosen k0_z126.
+## 2026-11-24 — vrp-spy-long (cboe_vrp; DIED 2020-26 holdout) — FIRST cboe()/ETF idea
+- Lessons now in the vix entry: SPY long-only "passes" on equity premium (beta-neutral fix); univ ["sp500"] forces pit_filter→DELETES SPY; entry NEXT close (VIX 16:15 look-ahead). 6 variants, chosen k0_z126.
 
 ## 2026-11-17 — special-dividend-drift-long (the TEXT-filter skeleton; check+smoke pass)
 - Family `8k_8_01`. LONG 8-K 8.01 matching FROZEN special-div regex. First idea using rd.filing_text to
