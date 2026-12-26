@@ -2,7 +2,23 @@
  "_doc": "Desk model calls (desk/llm.py): NO tools. With --permission-mode dontAsk anything not allowed is refused, so the empty allow list already blocks every tool; the deny list says so explicitly. The model answers only from the text in its prompt - which is what makes each forecast's inputs (hashed in the ledger) the complete record of what it knew.",
  "permissions": {
   "allow": [],
-  "deny": ["Bash", "PowerShell", "Read", "Write", "Edit", "NotebookEdit", "Glob", "Grep", "WebFetch", "WebSearch",
-           "Agent", "ToolSearch", "TodoWrite"]
+  "deny": [
+   "Bash",
+   "PowerShell",
+   "Read",
+   "Write",
+   "Edit",
+   "NotebookEdit",
+   "Glob",
+   "Grep",
+   "WebFetch",
+   "WebSearch",
+   "Agent",
+   "ToolSearch",
+   "TodoWrite",
+   "Bash(cd *)",
+   "Read(//c/Users/user/.claude/.credentials.json)",
+   "Read(//c/Users/user/Documents/Git/**/.env)"
+  ]
  }
 }

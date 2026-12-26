@@ -4,13 +4,13 @@
    "acquirer_name": "Abode Parent, LLC",
    "acquirer_ticker": null,
    "announce_date": "2026-10-29",
-   "cash_per_share": 10.0,
+   "cash_per_share": 10,
    "cvr": false,
    "expected_close": null,
    "financing_condition": false,
    "go_shop": true,
    "is_target": true,
-   "outside_date": null,
+   "outside_date": "2027-07-29",
    "regulatory_approvals": [
     "HSR"
    ],
@@ -44,7 +44,7 @@
    "financing_condition": false,
    "go_shop": true,
    "is_target": true,
-   "outside_date": null,
+   "outside_date": "2027-07-29",
    "regulatory_approvals": [
     "HSR"
    ],
@@ -67,12 +67,15 @@
    "announce_date": "2026-04-21",
    "cash_per_share": null,
    "cvr": null,
-   "expected_close": null,
-   "financing_condition": null,
-   "go_shop": null,
+   "expected_close": "second half of 2026",
+   "financing_condition": false,
+   "go_shop": false,
    "is_target": false,
-   "outside_date": null,
-   "regulatory_approvals": null,
+   "outside_date": "2026-11-17",
+   "regulatory_approvals": [
+    "HSR",
+    "Indian FEMA"
+   ],
    "reverse_termination_fee": null,
    "shareholder_votes": [
     "Amneal stockholders"
@@ -101,13 +104,15 @@
    "acquirer_ticker": "AMRX",
    "announce_date": "2026-04-21",
    "cash_per_share": null,
-   "cvr": true,
-   "expected_close": null,
+   "cvr": false,
+   "expected_close": "second half of 2026",
    "financing_condition": false,
    "go_shop": false,
    "is_target": false,
-   "outside_date": null,
+   "outside_date": "2026-11-17",
    "regulatory_approvals": [
+    "HSR",
+    "India FEMA (Department of Pharmaceuticals, Government of India)",
     "ISRA"
    ],
    "reverse_termination_fee": null,
@@ -120,6 +125,390 @@
   },
   "text_chars": 1303999,
   "ticker": "AMRX",
+  "version": "deal-extract-v1"
+ },
+ "AXTA:0001193125-26-280277": {
+  "check": {
+   "acquirer_name": "Akzo Nobel N.V.",
+   "acquirer_ticker": null,
+   "announce_date": "2025-11-18",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "late 2026 to early 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-05-18",
+   "regulatory_approvals": [
+    "HSR",
+    "foreign antitrust clearances"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "Axalta: majority if bye-laws amended, 3/4 majority if not",
+    "AkzoNobel"
+   ],
+   "stock_ratio": 0.6539,
+   "target_name": "Axalta Coating Systems Ltd.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 1616862,
+  "doc_accession": "0001193125-26-280277",
+  "doc_form": "DEFM14A",
+  "doc_name": "d107826ddefm14a.htm",
+  "first_filing": "2026-06-24",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Akzo Nobel N.V.",
+   "acquirer_ticker": null,
+   "announce_date": "2025-11-18",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "late 2026 to early 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2027-05-18",
+   "regulatory_approvals": [
+    "HSR",
+    "EU"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target",
+    "acquirer"
+   ],
+   "stock_ratio": 0.6539,
+   "target_name": "Axalta Coating Systems Ltd.",
+   "termination_fee_target": null
+  },
+  "text_chars": 2268122,
+  "ticker": "AXTA",
+  "version": "deal-extract-v1"
+ },
+ "BHF:0001140361-26-000522": {
+  "check": {
+   "acquirer_name": "Aquarian Holdings VI L.P.",
+   "acquirer_ticker": null,
+   "announce_date": "2025-11-06",
+   "cash_per_share": 70.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2026-09-06",
+   "regulatory_approvals": [
+    "HSR",
+    "Delaware insurance regulator",
+    "Massachusetts insurance regulator",
+    "New York insurance regulator",
+    "FINRA"
+   ],
+   "reverse_termination_fee": 225500000,
+   "shareholder_votes": [
+    "Brighthouse Financial (majority of outstanding shares)"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Brighthouse Financial, Inc.",
+   "termination_fee_target": 143500000
+  },
+  "checked": "2026-12-26",
+  "cik": 1685040,
+  "doc_accession": "0001140361-26-000522",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20060599x2_defm14a.htm",
+  "first_filing": "2026-01-07",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Aquarian Holdings VI L.P.",
+   "acquirer_ticker": null,
+   "announce_date": "2025-11-06",
+   "cash_per_share": 70.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": "2026-09-06",
+   "regulatory_approvals": [
+    "HSR",
+    "state insurance (Delaware)",
+    "state insurance (Massachusetts)",
+    "state insurance (New York)",
+    "FINRA"
+   ],
+   "reverse_termination_fee": 225500000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "Brighthouse Financial, Inc.",
+   "termination_fee_target": 143500000
+  },
+  "text_chars": 875534,
+  "ticker": "BHF",
+  "version": "deal-extract-v1"
+ },
+ "BIIB:0001193125-26-153814": {
+  "check": {
+   "acquirer_name": "Biogen Inc.",
+   "acquirer_ticker": "BIIB",
+   "announce_date": "2026-04-14",
+   "cash_per_share": 41.0,
+   "cvr": true,
+   "expected_close": "2026-05-14",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": null,
+   "reverse_termination_fee": null,
+   "shareholder_votes": [],
+   "stock_ratio": 0,
+   "target_name": "Apellis Pharmaceuticals, Inc.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 875045,
+  "doc_accession": "0001193125-26-222837",
+  "doc_form": "SC TO-T/A",
+  "doc_name": "d26694dsctota.htm",
+  "first_filing": "2026-04-14",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "announce_date: readings disagree (None vs 2026-04-14)",
+   "filer is not the target"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "Biogen Inc.",
+   "acquirer_ticker": "BIIB",
+   "announce_date": null,
+   "cash_per_share": 41.0,
+   "cvr": true,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": null,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": [],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [],
+   "stock_ratio": 0,
+   "target_name": "Apellis Pharmaceuticals, Inc.",
+   "termination_fee_target": null
+  },
+  "text_chars": 7363,
+  "ticker": "BIIB",
+  "version": "deal-extract-v1"
+ },
+ "BILL:0001193125-26-502188": {
+  "check": {
+   "acquirer_name": "Blizzard Borrower 2026, Inc.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-11-19",
+   "cash_per_share": 63.25,
+   "cvr": false,
+   "expected_close": "first half of 2027",
+   "financing_condition": false,
+   "go_shop": true,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "Financial Services Consents"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "BILL Holdings, Inc.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 1786352,
+  "doc_accession": "0001193125-26-502188",
+  "doc_form": "PREM14A",
+  "doc_name": "d194889dprem14a.htm",
+  "first_filing": "2026-12-18",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Blizzard Borrower 2026, Inc.",
+   "acquirer_ticker": null,
+   "announce_date": "2026-11-19",
+   "cash_per_share": 63.25,
+   "cvr": false,
+   "expected_close": "first half of 2027",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR",
+    "state Uniform Antitrust Premerger Notification Acts",
+    "foreign antitrust",
+    "Required Financial Services Consents (state money transmitter and financial services licenses)"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "BILL Holdings, Inc.",
+   "termination_fee_target": null
+  },
+  "text_chars": 1089816,
+  "ticker": "BILL",
+  "version": "deal-extract-v1"
+ },
+ "CCL:0001104659-26-021584": {
+  "check": {
+   "acquirer_name": "Carnival Corporation",
+   "acquirer_ticker": "CCL",
+   "announce_date": "2025-12-19",
+   "cash_per_share": 0,
+   "cvr": null,
+   "expected_close": "before the end of the second quarter of 2026",
+   "financing_condition": null,
+   "go_shop": null,
+   "is_target": false,
+   "outside_date": "2026-12-31",
+   "regulatory_approvals": [
+    "HSR",
+    "German Cartel Office",
+    "Germany FDI",
+    "Italy FDI",
+    "UK Court approval"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "Carnival plc shareholders",
+    "Carnival Corporation shareholders"
+   ],
+   "stock_ratio": 1,
+   "target_name": "Carnival plc",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 815097,
+  "doc_accession": "0001104659-26-021584",
+  "doc_form": "DEFM14A",
+  "doc_name": "tm2533375-38_defm14a.htm",
+  "first_filing": "2026-02-27",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "filer is not the target"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "Carnival Corporation",
+   "acquirer_ticker": "CCL",
+   "announce_date": "2025-12-19",
+   "cash_per_share": 0,
+   "cvr": false,
+   "expected_close": "before the end of the second quarter of 2026",
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": "2026-12-31",
+   "regulatory_approvals": [
+    "HSR",
+    "German antitrust (Bundeskartellamt)",
+    "German FDI (Bundesministerium f\u00fcr Wirtschaft und Energie)",
+    "Italian FDI (Presidency of the Council of Ministers)",
+    "UK Court sanction (Scheme of Arrangement)"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "Carnival plc (court meeting and general meeting)",
+    "Carnival Corporation (extraordinary general meeting)"
+   ],
+   "stock_ratio": 1,
+   "target_name": "Carnival plc",
+   "termination_fee_target": null
+  },
+  "text_chars": 1251023,
+  "ticker": "CCL",
+  "version": "deal-extract-v1"
+ },
+ "CPRT:0001193125-26-393827": {
+  "check": {
+   "acquirer_name": "Copart, Inc.",
+   "acquirer_ticker": "CPRT",
+   "announce_date": "2026-09-17",
+   "cash_per_share": 10.5,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": [],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [],
+   "stock_ratio": 0,
+   "target_name": "ACV Auctions Inc.",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 900075,
+  "doc_accession": "0001193125-26-423456",
+  "doc_form": "SC TO-T/A",
+  "doc_name": "d123963dsctota.htm",
+  "first_filing": "2026-09-17",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "announce_date: readings disagree (None vs 2026-09-17)",
+   "filer is not the target"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "Copart, Inc.",
+   "acquirer_ticker": "CPRT",
+   "announce_date": null,
+   "cash_per_share": 10.5,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": [],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [],
+   "stock_ratio": 0,
+   "target_name": "ACV Auctions Inc.",
+   "termination_fee_target": null
+  },
+  "text_chars": 7376,
+  "ticker": "CPRT",
   "version": "deal-extract-v1"
  }
 }
