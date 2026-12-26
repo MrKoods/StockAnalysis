@@ -13,6 +13,10 @@ import jobs  # noqa: E402
 import research_data as rd  # noqa: E402
 
 
+HAS_BARS = (Path(__file__).resolve().parents[1] / "data" / "daily").exists()
+
+
+@pytest.mark.skipif(not HAS_BARS, reason="needs the local daily-bar archive (data/ is git-ignored; CI has none)")
 def test_data_cutoff_is_enforced(monkeypatch):
     monkeypatch.delenv("TEAM_DATA_END", raising=False)
     with pytest.raises(RuntimeError):

@@ -31,6 +31,10 @@ def _isolate_engineer_state(monkeypatch, tmp_path_factory):
     monkeypatch.setattr(common, "LOGS", logs)
     # state_lock() takes STATE/<name>.lock: a test holding the REAL scan_ops lock makes a live 10-minute tick skip.
     monkeypatch.setattr(common, "STATE", d)
+    # remote.owner_login() caches the GitHub login in state/remote_seen.json: on a fresh clone (no cache yet) a test
+    # reaching it wrote the REAL file (found when the desk branch was first tested, 2026-12-26).
+    import remote
+    monkeypatch.setattr(remote, "SEEN", d / "remote_seen.json")
 
 
 # ---------- guard: no test may write the REAL state/ (user 2026-12-09) ----------

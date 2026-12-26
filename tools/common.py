@@ -11,12 +11,16 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
-TEAM = Path(__file__).resolve().parents[1]
-LIVE_V2 = Path(r"C:\Users\user\Documents\Git\StockAnalysis")
-LIVE_V3 = Path(r"C:\Users\user\Documents\Git\StockAnalysis-V3")
-LIVE_V4 = Path(r"C:\Users\user\Documents\Git\StockAnalysis-V4")
-SNAPSHOT = LIVE_V2 / "agent" / "tools" / "snapshot.py"   # authoritative V2/V3/V4 numbers (read-only)
-PYTHON = r"C:\Users\user\AppData\Local\Programs\Python\Python311\python.exe"
+TEAM = Path(__file__).resolve().parents[1]      # the Market Odds Desk repo root (folder name kept for the tasks)
+ROOT = TEAM
+# Retired models (archived branches Version-1/3/4). Read-only and optional: every reader must cope with a missing
+# folder. Override with DESK_LEGACY_DIR; the default is the folder next to this repo - no machine-specific paths.
+_LEGACY = Path(os.environ.get("DESK_LEGACY_DIR", str(TEAM.parent)))
+LIVE_V2 = _LEGACY / "StockAnalysis"
+LIVE_V3 = _LEGACY / "StockAnalysis-V3"
+LIVE_V4 = _LEGACY / "StockAnalysis-V4"
+SNAPSHOT = LIVE_V2 / "agent" / "tools" / "snapshot.py"   # retired V2/V3 numbers (read-only, optional)
+PYTHON = os.environ.get("DESK_PYTHON") or sys.executable  # the interpreter child jobs run with
 
 STATE = TEAM / "state"        # untracked: run state, caches, logs
 LOGS = STATE / "logs"
@@ -35,7 +39,7 @@ WEBULL_HELP = ("the Webull CONNECTOR is signed out - go to claude.ai -> Settings
 # NYSE 1 PM ET early closes. The QuoteClose task fires at 3:56 PM ET, so on these days its "close" quotes are
 # after-hours quotes, not the close: never captured, and ignored if already stored (2026-11-27 was captured before
 # this - 8 after-hours rows; user session 2026-11-29).
-# ONE calendar (user 2026-12-09): read from V4 epre/nyse.py (read-only), so extending the NYSE table there extends
+# ONE calendar (user 2026-12-09): read from the desk's epre/nyse.py (moved from Version-4), so extending the NYSE table there extends
 # it here. The copy below is only a fallback if that file can't be loaded. ops_monitor.check_calendar warns before
 # the table runs out (CALENDAR_LAST_COVERED).
 _EARLY_CLOSE_FALLBACK = {"2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24"}
@@ -44,7 +48,7 @@ _EARLY_CLOSE_FALLBACK = {"2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03",
 def _v4_calendar():
     import importlib.util
     try:
-        spec = importlib.util.spec_from_file_location("v4_nyse_calendar", LIVE_V4 / "epre" / "nyse.py")
+        spec = importlib.util.spec_from_file_location("desk_nyse_calendar", TEAM / "epre" / "nyse.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return {str(d) for d in mod.EARLY_CLOSE}, mod.LAST_COVERED
@@ -117,11 +121,20 @@ def log(msg: str, name: str = "team") -> None:
         f.write(line + "\n")
 
 
+def env_file() -> Path | None:
+    """The desk's secrets file: DESK_ENV_FILE, else <repo>/.env (git-ignored), else the retired V2 folder's .env
+    (where the webhooks have always lived). See .env.example for the keys."""
+    for p in (os.environ.get("DESK_ENV_FILE"), TEAM / ".env", LIVE_V2 / ".env"):
+        if p and Path(p).exists():
+            return Path(p)
+    return None
+
+
 def read_env() -> dict[str, str]:
-    """Webhooks live in the V2 .env (read-only). The team has no secrets of its own."""
+    """Webhooks and keys from env_file(). Values never go into the repo."""
     out: dict[str, str] = {}
-    env = LIVE_V2 / ".env"
-    if env.exists():
+    env = env_file()
+    if env:
         for raw in env.read_text(encoding="utf-8", errors="replace").splitlines():
             if "=" in raw and not raw.lstrip().startswith("#"):
                 k, v = raw.split("=", 1)
