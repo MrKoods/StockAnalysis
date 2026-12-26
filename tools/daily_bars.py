@@ -50,8 +50,16 @@ def tickers() -> list[str]:
 def fetch(batch: list[str]) -> dict[str, pd.DataFrame]:
     import yfinance as yf
     logging.getLogger("yfinance").setLevel(logging.CRITICAL)
-    raw = yf.download(batch, start=START, interval="1d", group_by="ticker", auto_adjust=True,
-                      progress=False, threads=True)
+    # yfinance prints "possibly delisted" straight to stderr (not via its logger). Under the dispatch task's
+    # PowerShell wrapper any stderr line becomes exit code 1, and the Scan Operator then re-runs the whole dispatch
+    # (2026-12-26: ^IRX twice). A ticker with no data is already handled below (skipped).
+    import contextlib
+    import io
+    with contextlib.redirect_stderr(io.StringIO()) as err:
+        raw = yf.download(batch, start=START, interval="1d", group_by="ticker", auto_adjust=True,
+                          progress=False, threads=True)
+    if err.getvalue().strip():
+        logging.getLogger(__name__).info("yfinance: %s", err.getvalue().strip()[:300])
     out = {}
     for t in batch:
         if t not in raw.columns.get_level_values(0):
