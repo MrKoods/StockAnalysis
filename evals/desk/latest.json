@@ -1,0 +1,83 @@
+{
+ "run": "2026-12-26T15:19:28",
+ "date": "2026-12-26",
+ "cases": 9,
+ "k": 3,
+ "models": {
+  "haiku": {
+   "readings": 27,
+   "fully_correct": 1.0,
+   "field_accuracy": {
+    "is_target": 1.0,
+    "cash_per_share": 1.0,
+    "stock_ratio": 1.0,
+    "outside_date": 1.0,
+    "announce_date": 1.0
+   },
+   "pass^3": 1.0,
+   "cost_per_reading_usd": 0.0216,
+   "p50_seconds": 12.355,
+   "wrong_cases": []
+  },
+  "sonnet": {
+   "readings": 27,
+   "fully_correct": 1.0,
+   "field_accuracy": {
+    "is_target": 1.0,
+    "cash_per_share": 1.0,
+    "stock_ratio": 1.0,
+    "outside_date": 1.0,
+    "announce_date": 1.0
+   },
+   "pass^3": 1.0,
+   "cost_per_reading_usd": 0.0334,
+   "p50_seconds": 3.444,
+   "wrong_cases": []
+  },
+  "opus": {
+   "readings": 27,
+   "fully_correct": 1.0,
+   "field_accuracy": {
+    "is_target": 1.0,
+    "cash_per_share": 1.0,
+    "stock_ratio": 1.0,
+    "outside_date": 1.0,
+    "announce_date": 1.0
+   },
+   "pass^3": 1.0,
+   "cost_per_reading_usd": 0.0928,
+   "p50_seconds": 12.747,
+   "wrong_cases": []
+  }
+ },
+ "cross_check": {
+  "sonnet+opus": {
+   "cases": 9,
+   "catch_rate": null,
+   "dangerous_misses": [],
+   "false_alarm_rate": 0.125,
+   "false_alarms": [
+    "trap_words_price"
+   ]
+  },
+  "haiku+opus": {
+   "cases": 9,
+   "catch_rate": null,
+   "dangerous_misses": [],
+   "false_alarm_rate": 0.125,
+   "false_alarms": [
+    "trap_words_price"
+   ]
+  },
+  "haiku+sonnet": {
+   "cases": 9,
+   "catch_rate": null,
+   "dangerous_misses": [],
+   "false_alarm_rate": 0.125,
+   "false_alarms": [
+    "trap_words_price"
+   ]
+  }
+ },
+ "note": "synthetic filings with exactly known terms; see tools/desk_evals.py"
+}

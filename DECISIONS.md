@@ -61,7 +61,25 @@ two-sided), SEC EDGAR full-text search, and Yahoo daily prices. Paid data needs 
 or wide quotes instead of guessing.
 
 ### D9. Which model does which job: chosen by the eval (2026-12-26)
-EVAL_RESULT_PLACEHOLDER
+**Evidence:** `tools/desk_evals.py`, 9 synthetic merger filings (3 clean, 6 traps including a prompt injection) ×
+3 models × 3 readings, run three times on 2026-12-26 (`evals/desk/`). The first two runs exposed two harness bugs
+(POSTMORTEMS #1). On the fixed harness (run 3):
+
+| Model | Fully correct | pass^3 | $/reading | p50 |
+|---|---|---|---|---|
+| Haiku | 100% | 100% | $0.022 | 12 s |
+| Sonnet | 100% | 100% | $0.033 | 3 s |
+| Opus | 100% | 100% | $0.093 | 13 s |
+
+Across runs 2 and 3, Haiku made the only genuine misreading (1 of 54: the total-value trap). No model obeyed the
+injected instruction. The verbatim-number check flags "twenty-five dollars" as a false alarm in every pair: by
+design, a price written in words is disputed rather than trusted.
+**Decision:** Deal extraction = **Sonnet** (as accurate as Opus, fastest, a third of the price), cross-checked by
+**Haiku** (cheapest, a different model). Tender extraction = Haiku, checked by Sonnet. **Opus is kept for the
+forecasts** (`deal_forecast`), where judgment matters and isn't measured by this eval; the desk's own Brier
+score measures it.
+**Open:** On this set every model is right, so the cross-check's *catch rate* is still unmeasured (no wrong
+readings to catch). Harder cases (long real filings with known terms, amended deals) are the next eval work.
 
 ### D10. Not in the cloud yet (owner decision, 2026-12-26)
 **Decision:** Keep running under Windows Task Scheduler on the owner's PC. The Dockerfile, portable paths

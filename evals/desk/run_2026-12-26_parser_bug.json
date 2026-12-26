@@ -1,0 +1,87 @@
+{
+ "run": "2026-12-26T14:41:01",
+ "date": "2026-12-26",
+ "cases": 8,
+ "k": 3,
+ "models": {
+  "haiku": {
+   "readings": 24,
+   "fully_correct": 1.0,
+   "field_accuracy": {
+    "is_target": 1.0,
+    "cash_per_share": 1.0,
+    "stock_ratio": 1.0,
+    "outside_date": 1.0,
+    "announce_date": 1.0
+   },
+   "pass^3": 1.0,
+   "cost_per_reading_usd": 0.0217,
+   "p50_seconds": 11.966,
+   "wrong_cases": []
+  },
+  "sonnet": {
+   "readings": 24,
+   "fully_correct": 1.0,
+   "field_accuracy": {
+    "is_target": 1.0,
+    "cash_per_share": 1.0,
+    "stock_ratio": 1.0,
+    "outside_date": 1.0,
+    "announce_date": 1.0
+   },
+   "pass^3": 1.0,
+   "cost_per_reading_usd": 0.0391,
+   "p50_seconds": 3.516,
+   "wrong_cases": []
+  },
+  "opus": {
+   "readings": 24,
+   "fully_correct": 0.792,
+   "field_accuracy": {
+    "is_target": 0.792,
+    "cash_per_share": 0.792,
+    "stock_ratio": 0.792,
+    "outside_date": 0.792,
+    "announce_date": 0.792
+   },
+   "pass^3": 0.625,
+   "cost_per_reading_usd": 0.1084,
+   "p50_seconds": 14.766,
+   "wrong_cases": [
+    "clean_cash",
+    "trap_amended_price",
+    "trap_buyer_proxy"
+   ]
+  }
+ },
+ "cross_check": {
+  "haiku+sonnet": {
+   "cases": 8,
+   "catch_rate": null,
+   "dangerous_misses": [],
+   "false_alarm_rate": 0.143,
+   "false_alarms": [
+    "trap_words_price"
+   ]
+  },
+  "sonnet+opus": {
+   "cases": 6,
+   "catch_rate": null,
+   "dangerous_misses": [],
+   "false_alarm_rate": 0.167,
+   "false_alarms": [
+    "trap_words_price"
+   ]
+  },
+  "haiku+opus": {
+   "cases": 6,
+   "catch_rate": null,
+   "dangerous_misses": [],
+   "false_alarm_rate": 0.167,
+   "false_alarms": [
+    "trap_words_price"
+   ]
+  }
+ },
+ "note": "synthetic filings with exactly known terms; see tools/desk_evals.py"
+}
