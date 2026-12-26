@@ -1,0 +1,125 @@
+{
+ "ADT:0001628280-26-075319": {
+  "check": {
+   "acquirer_name": "Abode Parent, LLC",
+   "acquirer_ticker": null,
+   "announce_date": "2026-10-29",
+   "cash_per_share": 10.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": true,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR"
+   ],
+   "reverse_termination_fee": 473000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "ADT Inc.",
+   "termination_fee_target": 227000000
+  },
+  "checked": "2026-12-26",
+  "cik": 1703056,
+  "doc_accession": "0001628280-26-076564",
+  "doc_form": "DEFM14A",
+  "doc_name": "adt-defm14a.htm",
+  "first_filing": "2026-11-20",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [],
+  "status": "verified",
+  "terms": {
+   "acquirer_name": "Abode Parent, LLC",
+   "acquirer_ticker": null,
+   "announce_date": "2026-10-29",
+   "cash_per_share": 10.0,
+   "cvr": false,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": true,
+   "is_target": true,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "HSR"
+   ],
+   "reverse_termination_fee": 473000000,
+   "shareholder_votes": [
+    "target"
+   ],
+   "stock_ratio": 0,
+   "target_name": "ADT Inc.",
+   "termination_fee_target": 227000000
+  },
+  "text_chars": 945206,
+  "ticker": "ADT",
+  "version": "deal-extract-v1"
+ },
+ "AMRX:0001140361-26-025784": {
+  "check": {
+   "acquirer_name": "Amneal Pharmaceuticals, Inc.",
+   "acquirer_ticker": "AMRX",
+   "announce_date": "2026-04-21",
+   "cash_per_share": null,
+   "cvr": null,
+   "expected_close": null,
+   "financing_condition": null,
+   "go_shop": null,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": null,
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "Amneal stockholders"
+   ],
+   "stock_ratio": null,
+   "target_name": "Kashiv BioSciences, LLC",
+   "termination_fee_target": null
+  },
+  "checked": "2026-12-26",
+  "cik": 1723128,
+  "doc_accession": "0001140361-26-026611",
+  "doc_form": "DEFM14A",
+  "doc_name": "ny20075452x2_defm14a.htm",
+  "first_filing": "2026-06-18",
+  "models": [
+   "sonnet",
+   "haiku"
+  ],
+  "problems": [
+   "no price per share found",
+   "filer is not the target"
+  ],
+  "status": "disputed",
+  "terms": {
+   "acquirer_name": "Amneal Pharmaceuticals, Inc.",
+   "acquirer_ticker": "AMRX",
+   "announce_date": "2026-04-21",
+   "cash_per_share": null,
+   "cvr": true,
+   "expected_close": null,
+   "financing_condition": false,
+   "go_shop": false,
+   "is_target": false,
+   "outside_date": null,
+   "regulatory_approvals": [
+    "ISRA"
+   ],
+   "reverse_termination_fee": null,
+   "shareholder_votes": [
+    "buyer"
+   ],
+   "stock_ratio": null,
+   "target_name": "Kashiv BioSciences, LLC",
+   "termination_fee_target": null
+  },
+  "text_chars": 1303999,
+  "ticker": "AMRX",
+  "version": "deal-extract-v1"
+ }
+}

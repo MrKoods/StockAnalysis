@@ -38,12 +38,13 @@ def model_for(task: str) -> str:
 def cli_runner(prompt: str, model: str, timeout_s: int) -> dict:
     """Headless Claude Code, one turn, no tools. Returns its --output-format json result."""
     settings = paths.root() / "team" / "settings" / "desk_llm.json"
-    cmd = [shutil.which("claude") or "claude", "-p", prompt, "--model", model, "--max-turns", "1",
+    # The prompt goes in on stdin: a filing excerpt is longer than Windows' 32k-character command line.
+    cmd = [shutil.which("claude") or "claude", "-p", "--model", model, "--max-turns", "1",
            "--output-format", "json", "--permission-mode", "dontAsk", "--settings", str(settings)]
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"} if os.environ.get(
         "DESK_USE_PLAN", "1") == "1" else dict(os.environ)       # the plan login by default, an API key if asked
-    r = subprocess.run(cmd, cwd=paths.root(), env=env, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", timeout=timeout_s)
+    r = subprocess.run(cmd, cwd=paths.root(), env=env, input=prompt, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=timeout_s)
     try:
         return json.loads(r.stdout)
     except json.JSONDecodeError as e:

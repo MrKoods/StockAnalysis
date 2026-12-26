@@ -44,6 +44,10 @@ def resolved_frame(rows: list[dict] | None = None, desk: str | None = None) -> p
         df[c] = pd.to_numeric(df.get(c), errors="coerce")
     df["y"] = df["outcome"].astype(int) if len(df) else []
     df["day"] = df["event_utc"].str[:10] if len(df) else []
+    # The independent unit: a reaction day for earnings (same-day reports share the market's move), a deal for
+    # the deal desk (monthly re-forecasts of one deal are one piece of evidence) - RULES.md of each desk.
+    df["cluster"] = [e.rsplit(":", 1)[0] if d == "deals" else day
+                     for d, e, day in zip(df["desk"], df["event_id"], df["day"])] if len(df) else []
     return df
 
 
@@ -98,7 +102,7 @@ def score(desk: str, rows: list[dict] | None = None) -> DeskScore | None:
     if df is None or df.empty:
         return None
     bm, bk = brier(df["p_model"], df["y"]), brier(df["p_market"], df["y"])
-    edge, t, nd = clustered_t(pd.Series(bk - bm), df["day"])
+    edge, t, nd = clustered_t(pd.Series(bk - bm), df["cluster"])
 
     def opt(col):
         s = df[col].notna()
@@ -108,7 +112,7 @@ def score(desk: str, rows: list[dict] | None = None) -> DeskScore | None:
     if df["p_base"].notna().any():
         s = df["p_base"].notna()
         d = brier(df.loc[s, "p_base"], df.loc[s, "y"]) - brier(df.loc[s, "p_model"], df.loc[s, "y"])
-        eb, tb, _ = clustered_t(pd.Series(d), df.loc[s, "day"])
+        eb, tb, _ = clustered_t(pd.Series(d), df.loc[s, "cluster"])
     return DeskScore(
         desk=desk, n=len(df), n_days=nd, brier_model=float(bm.mean()), brier_market=float(bk.mean()),
         brier_history=opt("p_history"), brier_base=opt("p_base"),
