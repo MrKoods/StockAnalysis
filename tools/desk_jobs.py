@@ -120,6 +120,12 @@ def after_close(today: date, dry_run: bool = False) -> dict:
     if not dry_run:
         write_scores()
         trace.publish()
+        from desk import slo
+        r = slo.publish()
+        bad = [c for c in r["checks"] if not c["ok"]]
+        if bad:
+            post("ops", "⚠️ Service target breached (SLO.md, last 30 days): " + "; ".join(
+                f"{c['slo']} {c['scope']} {c['actual']} vs {c['target']}" for c in bad)[:600], USER)
     log(f"desk after-close: {json.dumps(out, default=str)[:900]}", "desk")
     return out
 
@@ -164,6 +170,10 @@ def status_lines() -> list[str]:
                  if sc else "")
         lines.append(f"{desk}: {d['forecasts']} forecasts ({d['open']} open, {d['resolved']} resolved){extra} "
                      f"- {d['verdict']}")
+    slo = load_json(TEAM / "reports" / "slo.json", {})
+    if slo.get("checks"):
+        lines.append(f"service targets: {len(slo['checks']) - slo['breaches']} of {len(slo['checks'])} met "
+                     f"(last {slo['window_days']} days)")
     return lines
 
 

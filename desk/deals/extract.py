@@ -68,7 +68,8 @@ def prompt(ticker: str, form: str, text: str) -> str:
     schema = "\n".join(f'  "{k}": {v}' for k, v in FIELDS.items())
     return (f"Below is the start of a {form} filed by the company with ticker {ticker}. Extract the merger "
             f"terms into ONE JSON object with exactly these keys (use null when the text does not say):\n{schema}\n"
-            "Copy numbers exactly as written in the filing (no rounding). Answer ONLY the JSON object.\n\n"
+            "Copy numbers exactly as written in the filing (no rounding). Answer ONLY the JSON object.\n"
+            f"{llm.UNTRUSTED}\n\n"
             f"--- FILING TEXT ---\n{excerpt(text)}")
 
 

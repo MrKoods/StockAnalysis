@@ -74,7 +74,8 @@ def scan(today: date, days: int = 45, search=edgar.search) -> dict[str, dict]:
 def _prompt(ticker: str, text: str) -> str:
     schema = "\n".join(f'  "{k}": {v}' for k, v in FIELDS.items())
     return (f"Below is a tender-offer document (SC TO-I) about {ticker}. Extract ONE JSON object with exactly "
-            f"these keys (null when not stated):\n{schema}\nCopy numbers exactly as written. Answer ONLY the JSON."
+            f"these keys (null when not stated):\n{schema}\nCopy numbers exactly as written. Answer ONLY the JSON.\n"
+            f"{llm.UNTRUSTED}"
             f"\n\n--- DOCUMENT ---\n{text[:40_000]}")
 
 

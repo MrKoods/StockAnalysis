@@ -879,15 +879,17 @@ def main(argv: list[str]) -> int:
 
 
 def _dashboard_and_evals(today: date, dry_run: bool) -> None:
-    """Rebuild docs/index.html (tools/dashboard.py) and, once a month on a Saturday, start the Skeptic panel's
+    """Rebuild docs/index.html (the desk, tools/desk_dashboard.py), docs/research.html (tools/dashboard.py) and, once a month on a Saturday, start the Skeptic panel's
     agent test (tools/evals.py) in the background - it takes ~1 hour and runs in its own git worktree, so the
     dispatch doesn't wait for it; its results are committed by the next dispatch. Never fatal (user 2026-12-15)."""
     if dry_run:
         return
     try:
         import dashboard
+        import desk_dashboard
         import metrics
         dashboard.write()
+        desk_dashboard.write()
         metrics.write(today)                         # CASE_STUDY.md's generated numbers (user 2026-12-16)
         commit(f"team-runner: dashboard {today}")
     except Exception as e:  # noqa: BLE001

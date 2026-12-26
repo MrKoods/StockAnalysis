@@ -1,0 +1,159 @@
+{
+ "generated_utc": "2026-12-26T22:49:25Z",
+ "window_days": 30,
+ "breaches": 1,
+ "checks": [
+  {
+   "slo": "call success",
+   "scope": "deal_extract",
+   "target": ">= 95%",
+   "actual": "84.6%",
+   "ok": false,
+   "n": 26
+  },
+  {
+   "slo": "latency p95",
+   "scope": "deal_extract",
+   "target": "<= 120s",
+   "actual": "49s",
+   "ok": true,
+   "n": 22
+  },
+  {
+   "slo": "cost per item",
+   "scope": "deal_extract",
+   "target": "<= $0.30",
+   "actual": "$0.181",
+   "ok": true,
+   "n": 22
+  },
+  {
+   "slo": "call success",
+   "scope": "deal_extract_check",
+   "target": ">= 95%",
+   "actual": "100.0%",
+   "ok": true,
+   "n": 21
+  },
+  {
+   "slo": "latency p95",
+   "scope": "deal_extract_check",
+   "target": "<= 120s",
+   "actual": "77s",
+   "ok": true,
+   "n": 21
+  },
+  {
+   "slo": "cost per item",
+   "scope": "deal_extract_check",
+   "target": "<= $0.30",
+   "actual": "$0.086",
+   "ok": true,
+   "n": 21
+  },
+  {
+   "slo": "call success",
+   "scope": "eval_extract",
+   "target": ">= 95%",
+   "actual": "97.9%",
+   "ok": true,
+   "n": 47
+  },
+  {
+   "slo": "latency p95",
+   "scope": "eval_extract",
+   "target": "<= 120s",
+   "actual": "20s",
+   "ok": true,
+   "n": 46
+  },
+  {
+   "slo": "call success",
+   "scope": "fund_extract",
+   "target": ">= 95%",
+   "actual": "100.0%",
+   "ok": true,
+   "n": 5
+  },
+  {
+   "slo": "latency p95",
+   "scope": "fund_extract",
+   "target": "<= 120s",
+   "actual": "28s",
+   "ok": true,
+   "n": 5
+  },
+  {
+   "slo": "cost per item",
+   "scope": "fund_extract",
+   "target": "<= $0.30",
+   "actual": "$0.051",
+   "ok": true,
+   "n": 5
+  },
+  {
+   "slo": "call success",
+   "scope": "fund_extract_check",
+   "target": ">= 95%",
+   "actual": "100.0%",
+   "ok": true,
+   "n": 5
+  },
+  {
+   "slo": "latency p95",
+   "scope": "fund_extract_check",
+   "target": "<= 120s",
+   "actual": "37s",
+   "ok": true,
+   "n": 5
+  },
+  {
+   "slo": "cost per item",
+   "scope": "fund_extract_check",
+   "target": "<= $0.30",
+   "actual": "$0.116",
+   "ok": true,
+   "n": 5
+  },
+  {
+   "slo": "call success",
+   "scope": "fund_forecast",
+   "target": ">= 95%",
+   "actual": "100.0%",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "slo": "latency p95",
+   "scope": "fund_forecast",
+   "target": "<= 120s",
+   "actual": "21s",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "slo": "cost per item",
+   "scope": "fund_forecast",
+   "target": "<= $0.30",
+   "actual": "$0.061",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "slo": "forecast lead time",
+   "scope": "all desks",
+   "target": ">= 30 min before event",
+   "actual": "min 2396 min",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "slo": "ledger integrity",
+   "scope": "forecasts/ledger.csv",
+   "target": "0 problems",
+   "actual": "0 problems",
+   "ok": true,
+   "n": 3
+  }
+ ]
+}

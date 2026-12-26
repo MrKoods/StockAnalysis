@@ -251,15 +251,16 @@ def test_case_study_metrics_block_is_generated_and_dollar_free():
     import metrics
     b = metrics.block()
     assert b.startswith(metrics.START) and b.endswith(metrics.END) and "$" not in b
-    s = (TEAM / "CASE_STUDY.md").read_text(encoding="utf-8")
+    s = (TEAM / "docs" / "RESEARCH_CASE_STUDY.md").read_text(encoding="utf-8")
     assert metrics.START in s and metrics.END in s and "```mermaid" in s
 
 
 def test_public_docs_never_state_the_account_size():
     import re as _re
     rx = _re.compile(r"\$\s?20\s?k\b|\$20,000|account is \$|pattern-day-trader line", _re.I)
-    for name in ("README.md", "TEAM.md", "CASE_STUDY.md", "playbook/PLAYBOOK.md", "tools/playbook.py",
-                 "paper/epre_book_status.json", "docs/index.html"):
+    for name in ("README.md", "TEAM.md", "CASE_STUDY.md", "docs/RESEARCH_CASE_STUDY.md", "docs/OPERATIONS.md",
+                 "ARCHITECTURE.md", "PORTFOLIO.md", "DECISIONS.md", "POSTMORTEMS.md", "SLO.md", "playbook/PLAYBOOK.md", "tools/playbook.py",
+                 "paper/epre_book_status.json", "docs/index.html", "docs/research.html"):
         p = TEAM / name
         if p.exists():
             assert not rx.search(p.read_text(encoding="utf-8")), name

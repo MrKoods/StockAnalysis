@@ -1,126 +1,86 @@
-# StockAnalysis agent team
+# Market Odds Desk
 
-An automated research team that monitors the live paper tests, looks for new short-horizon strategies, tests
-them under pre-registered rules, and runs promising ones as paper tests. **It never places orders.**
-Charter, roles and hard limits: [TEAM.md](TEAM.md). **Overview for visitors: [CASE_STUDY.md](CASE_STUDY.md)**
-(what it does, architecture diagram, live metrics) and the **[live dashboard](https://mrkoods.github.io/StockAnalysis/)**.
+**An AI desk that reads the documents that decide market outcomes, turns them into probabilities, and is scored only
+against the market's own odds.**
 
-## How it runs
-One scheduled task, `StockAnalysis_Team_Dispatch` (Mon-Sat, shortly after the US close), runs `python tools/dispatch.py`:
+Every price that matters already contains a forecast. An option straddle says how far a stock is expected to move
+on earnings. A merger spread says how likely the deal is to close. A tender offer's discount says how likely the
+buyback is to complete. This project asks one honest question: **can an AI that reads the primary documents
+(8-Ks, merger agreements, tender offer filings, option chains) beat those market-implied odds, on events that happen
+after every forecast is written?**
 
-1. **Paper runner** (script): trades the team's active strategies on paper, scores them.
-2. **Ops Monitor** (script): every StockAnalysis_* task ran? data fresh? ledgers intact (tools/integrity.py)?
-   A problem is posted to #agent-ops at once.
-3. **Triggers** (script): decides which Claude roles have a reason to run. Quiet day = **zero Claude usage**.
-4. **Roles** (Claude headless): each with its own model, effort, turn cap, timeout and permission file
-   (`team/roles.json`, `team/settings/<role>.json`). Output in `outbox/<role>.txt` is posted to its channel.
-5. **Commit**: only the dispatcher commits (agents have no git), so commit times prove plan-before-results.
-6. **Daily report** (script, Mon-Fri, last): the user's end-of-day report in #agent-ops (tools/daily_report.py).
+- **Live page:** [mrkoods.github.io/StockAnalysis](https://mrkoods.github.io/StockAnalysis/). The scoreboard,
+  calibration, readings, evals, costs and service targets, regenerated from the records after every run.
+- **Read next:** [CASE_STUDY.md](CASE_STUDY.md) (the why and what was learned) ·
+  [ARCHITECTURE.md](ARCHITECTURE.md) · [PORTFOLIO.md](PORTFOLIO.md) (what was built, skill by skill) ·
+  [DECISIONS.md](DECISIONS.md) · [SLO.md](SLO.md) · [POSTMORTEMS.md](POSTMORTEMS.md)
 
-**What the user reads - #agent-ops, Mon-Fri:**
-- After the close: **Daily report** (later on a busy research day): ✅/🛑 jobs, ⚠️ needs you, 📈 live tests, 💵 real
-  prices, 🔁 V2 trades, 🤖 team today, ℹ️ notes. Replaced the old review agent (retired 2026-11-01).
-- Evening: **Evening check** (tools/evening_check.py, run by an evening Scan Operator tick): jobs since the report
-  + the EPRE calendar is fresh and sane. 🌙 = ready for tomorrow.
-- 🛑 any time: a problem found (Ops Monitor, Scan Operator, Quote Clerk).
-- No daily report by ~4 PM PT on a weekday = the computer was off or the dispatcher failed.
+> **Status:** paper only. Agents never place orders. No result is claimed until a desk reaches the sample size fixed
+> in its pre-registered rules, and then it is judged exactly once.
 
+## The three desks
 
-## Usage controls
-- Roles launch only on triggers (see "When each role runs" below).
-- `weekly_claude_run_cap` in `team/roles.json` (40 since 2026-12-09) - past it, roles are skipped and #agent-ops
-  is told. The Auditor and the Saturday reviews are exempt so a busy week can't crowd them out.
-- Cheap models for routine roles; Opus only for Researcher/Skeptic/Director/Auditor. Backtests run as plain Python.
-- `state/usage.csv`: every Claude run - turns, minutes, API-equivalent cost.
+| Desk | The question | The market's odds | Judged once at |
+|---|---|---|---|
+| **Earnings moves** ([rules](desks/earnings/RULES.md)) | Will the stock move more than the options priced in? | ATM straddle ÷ spot (free CBOE chains, captured live before the close) | 30 reaction days |
+| **Mergers** ([rules](desks/deals/RULES.md)) | Will the deal close by its outside date? | (price − pre-deal close) ÷ (offer − pre-deal close) | 40 resolved deals |
+| **Tender offers** ([rules](desks/funds/RULES.md)) | Will the issuer tender complete? | price vs offer; odd-lot holders are paid without proration | 40 resolved offers |
 
-## Discord channels (webhooks in the V2 `.env`)
-| Key | Channel | Posts |
-|---|---|---|
-| `DISCORD_OPS_WEBHOOK_URL` | #agent-ops | heartbeat, alerts, diagnoses (scripts only, no Claude usage) |
-| `DISCORD_RESEARCH_WEBHOOK_URL` | #agent-research | Scout ideas, research results, Skeptic verdicts |
-| `DISCORD_DIRECTOR_WEBHOOK_URL` | #agent-director | decisions, tests started/stopped, scorecards, what you need to know |
+## What makes it trustworthy
 
-Missing keys fall back to `DISCORD_AGENT_WEBHOOK_URL` (never the general scan channel).
+1. **Forecasts can't be backdated.** [forecasts/ledger.csv](forecasts/ledger.csv) is append-only. Every row
+   carries a SHA-256 hash, and a forecast made after its event is refused in code. Forecasts are committed and
+   pushed before the event, so GitHub's timestamp is the proof.
+2. **The benchmark is the market, not zero.** The score is Brier skill vs the market-implied probability (and vs a
+   simple base rate), with a paired t-test clustered by day or by deal. Beating zero is easy; beating the price is
+   the whole game.
+3. **Two models cross-check every reading.** Each filing is read by two different Claude models. Key fields must
+   agree, and every number must appear verbatim in the filing. Disagreements are kept and shown, never forecast and
+   never fixed by hand.
+4. **The readers are tested.** [tools/desk_evals.py](tools/desk_evals.py) feeds every model synthetic filings
+   with planted traps (amended prices, the buyer's own proxy, a total value next to the per-share price) and
+   measures accuracy, consistency (pass^k), cost and how often the cross-check catches a wrong reading.
+5. **Rules are fixed before the data.** Each desk's RULES.md was committed before its first forecast. The verdict
+   rule, sample size and paper-trade rules can't be changed afterwards without it showing in git history.
 
-## Controls
-- **Pause everything**: create an empty file `STOP` in this folder (paper exits still evaluate; no new signals,
-  no Claude roles). Delete it to resume.
-- **Run by hand**: `python tools/dispatch.py --dry-run` (prints, sends nothing) | `--force <role>` |
-  `--no-claude`.
-- **Gate**: `python tools/gate.py list | check <id>`. **Budget**: `python tools/budget.py`.
-- **Turn a role on/off**: `enabled` in `team/roles.json`.
-- **From your phone** (2026-12-15, `tools/remote.py`): type `approve <patch-id>`, `reject <patch-id> <why>`,
-  `stop team` or `resume team` in the Discord command channel (a bot reads it; only the owner's Discord account is
-  obeyed and it replies under the message), or open an issue on this repo titled `approve <patch-id>`,
-  `reject <patch-id> <why>`, `stop team` or `resume team` - the daily report's patch line has one-tap links. The
-  Scan Operator acts within ~10 minutes, comments the result and closes the issue. Only issues opened by the repo
-  owner's account are obeyed; everyone else's are ignored.
-- **Dashboard** (`tools/dashboard.py` -> `docs/index.html`, rebuilt and pushed every dispatch, served by GitHub
-  Pages at https://mrkoods.github.io/StockAnalysis/): run success rate, cost, architecture, incident log
-  (`registry/incidents.csv` - add a line when a new class of failure is fixed), self-repairs, agent-test scores,
-  where every idea ended up, live paper tests.
+## Run it
 
-## Permission files - note
-`Edit(...)` rules govern the Write tool too; `Write(...)` allow rules alone are ignored (verified 2026-10-27).
-Every role denies all Webull order/revoke/post tools; unlisted tools are refused (dontAsk mode).
+```bash
+pip install -e ".[dev,mcp]"          # Python 3.11
+pytest -q                            # the test suite (no network, no model calls)
+python -m desk.earnings.job candidates          # tomorrow's earnings names + live implied moves
+python -m desk.deals.job status                 # merger readings: verified / disputed
+python tools/desk_jobs.py status                # every desk's score and verdict
+python -m desk.slo                              # service targets vs the traces
+python tools/desk_evals.py extraction --models=haiku,sonnet,opus --k=3   # live reader eval (uses Claude)
+python -m desk.mcp_server                       # the desk as an MCP server (stdio), see .mcp.json
+```
 
-## When each role runs
-| Role | Trigger |
-|---|---|
-| Scorekeeper | retired 2026-11-13 (`enabled: false`); scripts and the daily report took over its checks |
-| Scout | Mon and Thu, until 10 ideas are waiting |
-| Director | Saturday review; any weekday the pipeline has room (< 2 ideas in research) and ideas wait; any paper verdict or holdout pass |
-| Researcher | an idea was queued (or its script needs fixing) - same dispatch as the Director, up to 2 ideas a day |
-| Skeptic | a train result is waiting for review - same dispatch, up to 2 a day |
-| Holdout Keeper | (script) right after a Skeptic PASS - same dispatch, exactly once per idea |
-| Auditor | Saturday, after everyone else (exempt from the weekly cap; read-only; posts to #agent-director) |
-A role that already finished today is not relaunched (except Researcher/Skeptic, which work per idea).
+Model calls go through the headless Claude Code CLI (`claude -p`) with every tool denied
+([desk/llm.py](desk/llm.py)). Which model does which job is set in [desk/routing.json](desk/routing.json) and
+justified by the eval. Configuration: [.env.example](.env.example).
 
-## Scans (the team runs them)
-- `team/schedule.json` is the master schedule of every scan (V2/V3/V4 + team): time, days, how late a re-run is
-  still valid (`retry_until`), and `frozen` (the time is part of a running test's rule).
-- **Scan Operator** (`tools/scan_ops.py`, task `StockAnalysis_Team_ScanOps`, every 10 min 05:00-18:50 Mon-Sat,
-  plus once in each dispatch): checks each job really worked (ran, exit 0, no new Traceback in its log), re-runs
-  it while valid (max 2), reports recovery or a clear "results missing today", flags schedule drift. It only
-  re-runs existing tasks; changing a time is proposed by the Director and made by the user.
-- `python tools/scan_ops.py status` shows the whole schedule and today's state.
+## Layout
 
-## Real prices (Quote Clerk)
-- `tools/quotes.py capture open|close` (tasks `StockAnalysis_Team_QuoteOpen` just after the open / `_QuoteClose` just before the close):
-  Claude Haiku whose only tool is Webull's read-only snapshot fetches bid/ask for every paper trade filling at
-  that moment (team strategies, V3 ON1, V4 EPRE). A script parses the tool results; `paper/quotes.csv`.
-- Webull's connector takes LIMIT orders only (no market-on-open/close), so real fills pay the spread. Team paper
-  tests are judged on `real_bps`/`real_hedged_bps` (the gate requires it); ON1/EPRE get real-price status files.
-- Register the three team tasks once: `powershell -ExecutionPolicy Bypass -File team\register_team_tasks.ps1`.
+```
+desk/            the engine: ledger, scoring, llm door, tracing, SLOs, EDGAR client, MCP server
+  earnings/      implied moves, history, forecast + resolve jobs
+  deals/         discovery, two-model extraction, market odds, forecast + resolve
+  funds/         issuer tender scan, extraction, odd-lot payoffs
+desks/<desk>/    each desk's pre-registered RULES.md and its records
+forecasts/       the ledger (append-only, hashed)
+evals/desk/      reader eval results
+reports/         scores, verdicts, traces, SLOs (generated)
+tools/           scheduling (desk_jobs, dispatch, scan_ops), dashboards, evals, publishing, ops monitoring
+epre/            the earnings-premium paper book kept as the earnings desk's baseline
+team/, prompts/  the agent team (roles, sandboxes, prompts) that runs and reviews the desk
+docs/            the public page, the research history, the operations manual
+```
 
-## Research data
-- V3 archives (prices, earnings, insider, ratings) + the team's own SEC archive in `data/edgar/` (git-ignored):
-  every filing for the S&P 1500 with acceptance times and 8-K item codes, and stock splits with announcement dates.
-- `tools/edgar.py`: `backfill` once; the dispatcher runs `update` every run (EDGAR's daily index -> re-fetch only
-  companies that filed) and `splits` on Saturdays. Plain Python - no Claude usage. Needs `SEC_EDGAR_USER_AGENT`.
-- `tools/daily_bars.py` (Saturday dispatch): the team's own daily-bar archive `data/daily` (~1,510 S&P 1500 names,
-  1999+, adjusted), a full yfinance re-download, never overwriting a file with a shorter or older pull. Replaced
-  reading V3's `daily_max`, a one-off pull from 2026-10-06 that nothing refreshed.
-- `tools/catalog.py` writes `state/data_catalog.md` every run: what exists, its dates, what's NOT available, and
-  each family's used periods. The Scout may only register ideas whose data is in it.
-- `tools/screen.py` (free, re-runs every 4 weeks): every 8-K event type, 2005-2013 only, buy after the filing,
-  1/3/5 days vs SPY and the stock's own drift -> `state/screen.md`, which aims the Scout. Each type is logged as a
-  search in its family (`8k_<item>`) in trials.csv, so 2014-2026 stays the clean holdout. Not a test.
+## Where this came from
 
-## Research safeguards
-- Research scripts load data only via `tools/research_data.py`, which cuts at the plan's train end; a static
-  scan rejects scripts that import yfinance/requests, read files, or touch the cutoff variable.
-- The harness, not the script, computes stats: subtracts the plan's cost, clusters by day/week, reports the
-  best-of-N luck t. `plan.lock` kills an idea whose plan changes after commit. Holdouts run once, ever.
-- Promotion fingerprints the strategy; the paper runner refuses a strategy whose files changed.
-- **Agent tests** (2026-12-15, `tools/evals.py`): once a month the real 3-lens Skeptic panel reviews 7 research
-  folders - 6 with one planted flaw (look-ahead, a paper rule that differs from the test, wrong fill times, a
-  best-of-56 data-mined pick, market beta sold as an edge, a dead idea renamed) and a clean control - in a throwaway
-  git worktree with the answer key hidden. Train results are real harness runs. Scores: `evals/results.csv`.
-- **Near-duplicate ideas** (2026-12-15, `tools/similar.py`): `ideas.py add` refuses an idea too similar to one
-  already filed (TF-IDF cosine >= 0.50, calibrated on the real idea list) unless `--differs-from <id> --why` says
-  what is new.
-
-## Status
-2026-10-27: phases 1 + 2 built, all roles enabled. Permissions probed per role. 17 tests.
-Workspace: worktree `C:\Users\user\Documents\Git\StockAnalysis-Team`, orphan branch `team` (local, not pushed).
+Before the desk, the same automated agent team spent three months testing 50 trading ideas (~380,000 variants)
+under pre-registered rules and real bid/ask costs. Almost everything failed. That history, and why it led here, is in
+[docs/RESEARCH_CASE_STUDY.md](docs/RESEARCH_CASE_STUDY.md) and on the
+[research page](https://mrkoods.github.io/StockAnalysis/research.html). How the daily automation runs:
+[docs/OPERATIONS.md](docs/OPERATIONS.md).

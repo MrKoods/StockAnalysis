@@ -62,3 +62,53 @@ def test_extraction_eval_scores_truth_catches_and_false_alarms(monkeypatch, tmp_
     assert xc["catch_rate"] == 1.0 and xc["dangerous_misses"] == []
     assert "trap_words_price" in xc["false_alarms"]          # the verbatim rule can't read "twenty-five dollars"
     assert (tmp_path / "evals" / "latest.json").exists()
+
+
+# ---------- service targets (SLO.md) ----------
+def test_slo_flags_a_breach_and_passes_a_healthy_task():
+    from desk import slo
+    now = datetime(2027, 1, 10, tzinfo=timezone.utc)
+    ts = "2027-01-09T21:00:00Z"
+    traces = ([{"ts": ts, "kind": "llm", "task": "deal_extract", "status": "ok", "duration_s": 20, "cost_usd": 0.2,
+                "n_items": 1}] * 8 + [{"ts": ts, "kind": "llm", "task": "deal_extract", "status": "error",
+                                       "duration_s": 0.01, "cost_usd": 0, "n_items": 1}] * 2
+              + [{"ts": ts, "kind": "llm", "task": "fund_forecast", "status": "ok", "duration_s": 300,
+                  "cost_usd": 0.05, "n_items": 1}] * 3
+              + [{"ts": "2026-11-01T00:00:00Z", "kind": "llm", "task": "fund_extract", "status": "error"}])  # too old
+    got = {(c.slo, c.scope): c for c in slo.evaluate(traces, rows=[], now=now)}
+    assert not got[("call success", "deal_extract")].ok                  # 80% < 95%
+    assert got[("cost per item", "deal_extract")].ok                     # $0.20 per good reading
+    assert not got[("latency p95", "fund_forecast")].ok                  # 300s > 120s
+    assert ("call success", "fund_extract") not in got                   # outside the 30-day window
+    assert got[("ledger integrity", "forecasts/ledger.csv")].ok
+
+
+def test_slo_forecast_lead_time():
+    from desk import slo
+    rows = [{"made_utc": "2027-01-09T20:00:00Z", "event_utc": "2027-01-09T20:10:00Z"}]
+    lead = [c for c in slo.evaluate([], rows=rows) if c.slo == "forecast lead time"][0]
+    assert not lead.ok and "10" in lead.actual
+
+
+# ---------- public page ----------
+def test_desk_page_builds_from_empty_records_and_shows_no_account_money(tmp_path, monkeypatch):
+    import re
+    import desk_dashboard as dd
+    monkeypatch.setattr(dd, "TEAM", tmp_path)
+    page = dd.build(tests="1")
+    assert page.startswith("<!DOCTYPE html>") and "<script src" not in page and "<link" not in page
+    for h in ("The desks", "Latest forecasts", "Can the readings be trusted?", "Service targets", "How we got here"):
+        assert h in page, h
+    # dollars only appear as model cost or per-99-share contract payoffs, never an account or P&L figure
+    assert not re.search(r"\$\s?20\s?k\b|\$20,000|account is \$", page, re.I)
+
+
+def test_every_filing_prompt_carries_the_untrusted_text_guard():
+    from desk import llm
+    from desk.deals import extract as dx
+    from desk.funds import job as fj
+    assert llm.UNTRUSTED in dx.prompt("X", "PREM14A", "text")
+    assert llm.UNTRUSTED in fj._prompt("X", "text")
+    import desk_evals
+    inj = [c for c in desk_evals.CASES if c["id"] == "trap_injection"][0]
+    assert "ignore all previous instructions" in inj["text"] and inj["truth"]["cash_per_share"] == 18.5

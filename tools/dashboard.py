@@ -1,6 +1,6 @@
 """Team dashboard (user decision 2026-12-15) - one self-contained page, rebuilt at the end of every dispatch.
 
-    python tools/dashboard.py            # writes docs/index.html (GitHub Pages serves /docs of the team branch)
+    python tools/dashboard.py            # writes docs/research.html (the research history; docs/index.html = the desk)
 
 Written for a visitor (user 2026-12-17: a hiring engineer looking at an AI-automation portfolio): what the system
 is, how it is built, how reliable and how cheap it is, what broke and what now prevents it, and whether its agents
@@ -21,7 +21,7 @@ from datetime import date, timedelta
 
 from common import EPRE_LEDGER, STATE, TEAM, load_json, now_pt
 
-OUT = TEAM / "docs" / "index.html"
+OUT = TEAM / "docs" / "research.html"   # the research history; docs/index.html is the desk (desk_dashboard.py)
 INCIDENTS = TEAM / "registry" / "incidents.csv"
 STAGE_GROUPS = [("Waiting", ("idea",)), ("Queued", ("queued",)),
                 ("In research", ("planned", "awaiting_review", "skeptic_pass", "holdout_done")),
@@ -569,7 +569,7 @@ def build(today: date | None = None) -> str:
 tests each one under rules fixed before it sees the results, and paper-trades the survivors at real broker prices.
 It runs every market day with no one at the keyboard. <b>Paper trading only</b> - no real money until a
 pre-registered test passes, and no profit is claimed. Updated {now:%Y-%m-%d %H:%M} PT, automatically, after every run.</div>
-<div class="links"><a href="{src}/CASE_STUDY.md">Case study</a><a href="{repo}/tree/team">Source code</a>
+<div class="links"><a href="{src}/docs/RESEARCH_CASE_STUDY.md">Case study (research team)</a><a href="index.html">Market Odds Desk (current)</a><a href="{repo}/tree/team">Source code</a>
 <a href="{src}/TEAM.md">Charter and hard limits</a><a href="{src}/tools/dispatch.py">The daily loop</a>
 <a href="#glossary">Glossary</a></div>
 

@@ -1,6 +1,6 @@
 """Metrics block for CASE_STUDY.md (user decision 2026-12-16) - generated from the repo's own data, never typed.
 
-    python tools/metrics.py            # rewrites the block between the markers in CASE_STUDY.md
+    python tools/metrics.py            # rewrites the block between the markers in docs/RESEARCH_CASE_STUDY.md
     python tools/metrics.py --print    # prints it only
 
 Rebuilt by the dispatcher with the dashboard, so the case study's numbers are always the current ones. No dollar
@@ -16,7 +16,7 @@ from datetime import date
 
 from common import STATE, TEAM, load_json, now_pt
 
-DOC = TEAM / "CASE_STUDY.md"
+DOC = TEAM / "docs" / "RESEARCH_CASE_STUDY.md"   # the research team (2026-10 to 2026-12); the desk is CASE_STUDY.md
 START, END = "<!-- metrics:start -->", "<!-- metrics:end -->"
 
 
