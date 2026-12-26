@@ -1,34 +1,40 @@
-# StockAnalysis
+# StockAnalysis → Market Odds Desk
 
-**A self-running team of Claude agents that researches stock-trading strategies - and is built to say "no".**
+**An AI desk that reads the documents that decide market outcomes, turns them into probabilities, and is scored
+only against the market's own odds.**
 
-Plain Python runs the day on a schedule and wakes headless Claude agents only when there is work. The agents
-propose ideas, write locked research plans, review each other's work for leaks and luck, and paper-trade the
-few survivors against real broker bid/ask quotes. A human approves patches and is the only one who could ever
-decide on real money. Nothing here places orders.
+Every price that matters already contains a forecast: an option straddle prices the expected earnings move, a merger
+spread prices the chance the deal closes, a tender-offer discount prices the chance the buyback completes. The
+desk reads the primary documents (8-Ks, merger agreements, tender filings, option chains), forecasts calibrated
+probabilities, writes them to an append-only hashed ledger *before* each event, and is judged against those
+market-implied odds, once, at a sample size fixed in advance.
 
 | Start here | |
 |---|---|
-| **[Live dashboard](https://mrkoods.github.io/StockAnalysis/)** | Reliability, cost, architecture, incident log, agent-test results, research status - regenerated after every daily run |
-| **[Case study](../../blob/team/CASE_STUDY.md)** | The problem, how it works, the rules that keep it honest, what it found |
-| **[Agent team code](../../tree/team)** | `tools/dispatch.py` (the daily loop), `team/` (roles and permission files), `tools/evals.py` (agent tests) |
+| **[Live page](https://mrkoods.github.io/StockAnalysis/)** | Scoreboard, calibration, deal readings, reader evals, model costs, service targets, regenerated after every run |
+| **[The code: `market-odds-desk`](../../tree/market-odds-desk)** | README, architecture, the three desks and their pre-registered rules |
+| **[Case study](../../blob/market-odds-desk/CASE_STUDY.md)** | Why the market is the benchmark, how it can't be gamed, what three months of failed ideas taught |
+| **[Portfolio notes](../../blob/market-odds-desk/PORTFOLIO.md)** | What was built, skill by skill, with the file to open |
 
-**Status:** paper trading only - no real money until a test written in advance is passed. No profit is claimed.
+**Status:** live on paper since 2026-12-26. Agents never place orders. No result is claimed before a desk reaches
+its pre-registered sample size.
 
 ---
 
 ## Branches
 
-**This `main` branch is only the map.** Each branch below is a separate project with its own README, checked out
-in its own folder (a git worktree) on the machine that runs it.
+**This `main` branch is only the map.** Each branch is its own project with its own README.
 
-| Branch | What it is | Status (2026-12-17) |
+| Branch | What it is | Status |
 |---|---|---|
-| [`team`](../../tree/team) | **The agent team**: Scout, Director, Researcher, a 3-lens Skeptic panel, Auditor, Engineer, Strategist and Quote Clerk, run by `tools/dispatch.py`. Also runs and checks every other scan below. | Running every market day. |
-| [`Version-4`](../../tree/Version-4) | **EPRE, the earnings-announcement premium** - the only idea so far to pass a pre-registered out-of-sample test. Also holds `MODULES.md`, the pass/fail rule of every running test. | Live paper test; passed checkpoint A (1,000 trades), next checkpoint at 3,000. |
-| [`Version-3`](../../tree/Version-3) | **Research lab** and day-trading paper tests (G2 gap fade, ON1 overnight). | Both tests retired by their own rules (ON1 lost money at real bid/ask quotes). Lab data still collected. |
-| [`Version-1`](../../tree/Version-1) | **V2 swing model** (the branch name is historical): multi-sector 1-15-day swing signals scored on technicals, sentiment, news, fundamentals. | Retired 2026-11-24 when its pre-registered go/no-go said NO-GO. |
-| [`agent`](../../tree/agent) | The old single review agent's reports (2026-10-13 to 10-31). | Replaced by the team; frozen. |
+| [`market-odds-desk`](../../tree/market-odds-desk) | **The current project.** Earnings, merger and tender desks scored against market-implied odds; champion/challenger improvement by an agent team; evals, SLOs, MCP server. | **Active**: runs every market day. |
+| [`team`](../../tree/team) | The self-running research team the desk was built from: Claude agents that proposed, tested and paper-traded 50 strategy ideas under pre-registered rules. | Superseded 2026-12-26. See its `BRANCH_SUMMARY.md`. |
+| [`Version-4`](../../tree/Version-4) | EPRE, the earnings-announcement premium: the one research idea to pass a pre-registered holdout. Now runs inside the desk as the earnings desk's baseline. | Moved into `market-odds-desk` 2026-12-26. |
+| [`Version-3`](../../tree/Version-3) | The research lab: ~380k configurations over seven rounds, intraday paper tests. | Retired. |
+| [`Version-1`](../../tree/Version-1) | The V2 multi-sector swing-signal model (the branch name is historical). | Retired 2026-11-24 by its own pre-registered NO-GO. |
+| [`agent`](../../tree/agent) | The first single review agent. | Replaced by the team 2026-11-01. |
+
+Every retired branch has a `BRANCH_SUMMARY.md`: what it was, what it found, what it shows.
 
 ## Archived
 
