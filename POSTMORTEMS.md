@@ -37,6 +37,23 @@ in all 3 tries.
 **Lesson:** An eval measures the whole path, harness included. Before concluding "model X is worse", look at
 *how* it fails: correlated failures across unrelated fields are a harness signature.
 
+## 1b. A merger forecast against "1% market odds" that were really noise (2026-12-26)
+
+**Impact:** On the first live run, LCII (an all-stock deal) was forecast against a market probability of 0.01.
+
+**Detection:** Reading the first 17 forecasts by hand before they went out. 0.01 for a live deal with votes
+scheduled is implausible.
+
+**Cause:** The offer was only 0.9% above the pre-deal price, so (offer - pre-deal) was about $0.90 and a $0.60 move
+in either stock sent the "probability" anywhere from 0 to 1. LNTH (2.8%) had the same problem.
+
+**Fix:** The spread's odds are defined only when the offer is at least 5% above the pre-deal price
+(`market.MIN_PREMIUM`). Both forecasts were **voided before their event** with the reason in the ledger, not
+deleted: the file is append-only, and the void is visible (deals RULES.md Amendment 2).
+
+**Lesson:** A formula that is right on average can be meaningless at the edges. Check where the denominator can
+get small.
+
 ## 2. Model calls failed: "The filename or extension is too long" (2026-12-26)
 
 **Impact:** 4 of the first 26 deal-extraction calls failed instantly; those deals stayed unread until the retry.
