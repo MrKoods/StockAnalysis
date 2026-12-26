@@ -92,10 +92,16 @@ every weekday. Every drop note states the reason (the Scout reads state/dropped_
   gate. Chains keep recording (free). Revisit once vix-ts gives a verdict. Don't let it silently drift - it's decided, not deferred.
 - **8-K build requests filed 12-19** (3): confirm the Engineer picks them up (Saturday run, after me) and builds in
   tools/lab/ with precision samples. Then an idea on each needs a PLAN pre-registering the classifier + settings.
-- Pipeline: queued put-write-contango-timed (swing_premium) on 12-25 - premium track's champion is still SPY, and this
-  is the term-structure timing rule the track was missing. Watch the Researcher pre-registers the contango threshold +
-  the holdout split (CBOE PUT 2007+, VIX3M 2009+), and that premium's single holdout look isn't wasted. Keep checking
-  Scout swing lanes stay on-priority and aren't all-FAIL at the panel Skeptic.
+- **put-write-contango-timed (swing_premium, planned) is BLOCKED on a missing feature, 12-26.** Dev run failed:
+  swing.features() has no VIX3M / no term-structure feature; VIX3M.csv is on disk (2009-09-18+) but only rd.cboe()
+  reaches it. The candidate raises a loud error rather than substitute vrp (would collapse into put_when_rich). Correct.
+  **Filed build request #1 in reports/2026-12-26-director.md**: add additive `vix3m` to swing.py features() (NOT to
+  FEATS). swing.py is scoring code -> Engineer builds it as a tools/patches.py patch the USER applies (no 24h auto).
+  NEXT RUN: confirm the Engineer (ran after me 12-26) posted the patch; once the user applies it, the idea re-runs dev.
+  Keep the idea planned meanwhile. Premium holds the research slot correctly (only track with an unspent holdout look).
+- Scout swing lanes on-priority (premium lane -> this idea, distinct 0.37, cleared panel Skeptic). exposure needs a
+  faster/vol-based challenger (trend_200 was too slow); rotation off momentum lookbacks (bar now ~2.24).
+- New auditor report (2026-12-26) lands after me today - read & respond next run.
 - Autonomy: 3 logged-out days 12-14/15/16 (from the 12-12 run) broke the streak (now 0/1, best 4). User must keep Claude
   logged in - already alerted; it's the main autonomy drag this week, not a team defect.
 - New auditor report lands after me today (12-19) - read & respond next run.
