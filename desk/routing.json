@@ -2,11 +2,33 @@
   "_doc": "Which model each desk task uses (desk/llm.py). Chosen by the cost-vs-quality comparison in evals/models (tools/desk_evals.py models); change a route only with a new comparison row that justifies it. Cross-checks always use a DIFFERENT model than the task they check, so the two readings are independent.",
   "default_model": "sonnet",
   "tasks": {
-    "earnings_forecast": {"model": "sonnet", "why": "batch of ~20 events per call; Opus costs ~5x for an untested gain - revisit after the first resolved season"},
-    "deal_extract": {"model": "sonnet", "why": "structured extraction from a merger filing"},
-    "deal_extract_check": {"model": "haiku", "why": "independent second reading for the cross-reference; a different model on purpose"},
-    "deal_forecast": {"model": "opus", "why": "few deals a week; the judgement is the product"},
-    "fund_extract": {"model": "haiku", "why": "short tender-offer terms"},
-    "fund_extract_check": {"model": "sonnet", "why": "independent second reading"}
+    "earnings_forecast": {
+      "model": "sonnet",
+      "why": "batch of ~20 events per call; Opus costs ~5x for an untested gain - revisit after the first resolved season"
+    },
+    "deal_extract": {
+      "model": "sonnet",
+      "why": "structured extraction from a merger filing"
+    },
+    "deal_extract_check": {
+      "model": "haiku",
+      "why": "independent second reading for the cross-reference; a different model on purpose"
+    },
+    "deal_forecast": {
+      "model": "opus",
+      "why": "few deals a week; the judgement is the product"
+    },
+    "fund_extract": {
+      "model": "haiku",
+      "why": "short tender-offer terms"
+    },
+    "fund_extract_check": {
+      "model": "sonnet",
+      "why": "independent second reading"
+    },
+    "fund_forecast": {
+      "model": "sonnet",
+      "why": "short completion judgement on cross-checked terms"
+    }
   }
 }
