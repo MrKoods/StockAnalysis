@@ -2,7 +2,7 @@
 
 **In one line:** after three months of an automated agent team failing to find a trading edge in prices, I rebuilt
 the project around a sharper question. Can an AI that *reads the documents* beat the probability the market has
-already priced in? I built it so the answer can't be faked, in either direction.
+already priced in? I built it to make fooling myself hard, in either direction.
 
 **Status:** live on paper since 2026-12-26. Each desk is judged once, at a sample size fixed before its first
 forecast. No result is claimed before then. The live page shows where each desk stands:
@@ -59,7 +59,8 @@ flowchart LR
 ```
 
 - **No backdating.** The ledger refuses a forecast written after its event. Every row is hashed, edits are
-  detected, and resolution happens once. Pushing before the event makes GitHub's timestamp the proof.
+  detected, and resolution happens once. Pushing before the event leaves a dated public copy. (The hashes catch
+  accidental edits, not a determined owner: see DECISIONS D15.)
 - **No moving the goalposts.** Each desk's verdict rule (sample size, t-bar, base-rate condition) was committed
   before its first forecast, and the verdict is frozen the first time the sample is reached.
 - **No look-ahead.** Only events after the model's training cutoff are scored. An LLM that "remembers" the outcome

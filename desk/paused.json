@@ -1,0 +1,14 @@
+{
+ "deals": {
+  "read": "2026-12-28: the reader is being rebuilt (POSTMORTEMS 7)",
+  "forecast": "2026-12-28: 7 of 15 live forecasts had wrong market odds or deadlines (POSTMORTEMS 7)",
+  "resolve": "2026-12-28: grading must match a filing to the deal first; the new check is not yet proven on real filings"
+ },
+ "earnings": {
+  "forecast": "2026-12-28: desk closed before its first forecast; the project now covers mergers only (DECISIONS D14)"
+ },
+ "funds": {
+  "read": "2026-12-28: desk closing; the 3 open forecasts run to their end (DECISIONS D14)",
+  "forecast": "2026-12-28: desk closing; the 3 open forecasts run to their end (DECISIONS D14)"
+ }
+}

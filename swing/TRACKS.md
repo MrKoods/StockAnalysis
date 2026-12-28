@@ -58,7 +58,7 @@ Track 2 rotation (always fully in stocks):
 
 Track 3 premium:
 - `put_always` - 100% CBOE PUT (sell a 1-month at-the-money S&P put each month, cash-secured).
-- `condor_always` - 100% CBOE CNDR (monthly S&P iron condor - defined risk, the kind a $20k account can run).
+- `condor_always` - 100% CBOE CNDR (monthly S&P iron condor - defined risk, the kind a small account can run).
 - `put_when_rich` - PUT when VIX is above SPY's 21-day realized vol (insurance priced rich), else SPY.
 
 ## Per track: champion, one look, verdict

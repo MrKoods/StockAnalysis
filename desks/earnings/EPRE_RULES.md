@@ -70,9 +70,10 @@ If checkpoint B (EPRE or EPRE-ML) allows small real money, this is how it would 
 real money, so the choice is not made under pressure or from results:
 - Which trades: exactly the N_POSTED (20) names posted to Discord each day - already drawn at random, seeded by the
   date, before any outcome is known. EPRE-ML: only its S&P 500/400 posted names. No picking by hand.
-- Size: equal slots of account x 0.9 / 40 (20 a day, 2-session hold => up to 40 open): $450 at $20k, 2.25% each.
+(2026-12-28: dollar amounts replaced with shares of the account; the plan is unchanged.)
+- Size: equal slots of account x 0.9 / 40 (20 a day, 2-session hold => up to 40 open): 2.25% of the account each.
 - Hedge: each position shorted against the same dollars split equally across SPY/IJH/IJR (= the ledger's hedge
-  leg). Long $18k + short $18k needs $18k Reg-T margin on $20k - the 0.9 leaves the cushion. Unhedged, the live
+  leg). Long 0.9x + short 0.9x of the account needs 0.9x Reg-T margin - the 0.9 leaves the cushion. Unhedged, the live
   trades lost money: the hedge is part of the trade, not an extra.
 - Orders: limit at the ask ~3:55 PM ET to buy, at the bid ~3:55 PM ET to sell (no retail market-on-close).
 - Tracking: StockAnalysis-Team tools/epre_book.py prints this book in dollars next to holding SPY (real Webull

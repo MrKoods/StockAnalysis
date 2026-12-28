@@ -118,3 +118,46 @@ clone).
 
 **Fix / guard:** `tests/conftest.py` redirects every state path to a temp folder and fails a test that touches real
 state. The desk's own paths honour `DESK_ROOT`, so every desk test runs in its own temp root.
+
+## 7. Seven of fifteen live merger forecasts were built on wrong facts (found 2026-12-28)
+
+**Impact:** 7 of the 15 open merger forecasts from 2026-12-26 are voided. No money was involved and none had been graded.
+Three of them (CRBG, CZR, PAYO) had been marked as paper buys.
+
+| Deal | What was wrong | Market odds used | Corrected |
+|---|---|---|---|
+| PEN | A cash **or** stock choice was added together: $556 instead of about $323 | 10% | about 99% |
+| CRBG | Shares of a **new** parent priced as the buyer's shares: $51.15 instead of $32.89. Deadline invented | 34% | about 99% |
+| CZR | "Price before the deal" was taken after a press leak: $28.38 instead of $20.77 | 50% | about 87% |
+| PAYO | Same leak problem ($6.75 instead of about $5.14). Deadline invented | 69% | about 91% |
+| D | $0.41 of cash missed; pre-deal price from the wrong day and dividend-adjusted | 81% | about 75% |
+| NATL | Deadline invented (Dec 26, 2027; the filing says Feb 26, 2027) | unchanged | |
+| PTC | Deadline invented (Dec 26, 2027; the filing says Apr 4, 2027) | unchanged | |
+
+**The standard used:** every open forecast was checked against its filing. It was voided if the market odds were off by more
+than 5 points or the deadline was wrong. ADT, CSR, OPCH, PAG, RXO, SAFT, SLAB and WTRG passed and stay open.
+
+**Timing, stated openly:** CRBG was voided after its approvals were announced (Dec 21) and before its expected closing
+(Jan 1). Voiding removes a forecast that would have scored badly, but it is voided for its inputs, like the others.
+
+**Detection:** Not by the system. All 15 were marked "verified". An AI-assisted design review noticed a stock at
+$32.95 with a $51.15 offer, and every deal was then checked against its filing.
+
+**Causes:**
+1. The reading form had no way to say "cash or stock", or whose shares are received. Both models copied real numbers from
+   the filing, so they agreed, and every number passed the word-for-word check.
+2. Two empty answers counted as agreement. Code then replaced the missing deadline with "today + 365 days".
+3. The readers **did** disagree on who was buying Corebridge. That field was never compared.
+4. Nothing asked whether the result made sense next to the market price.
+5. Grading had a separate flaw, found before it graded anything: any 8-K about any terminated contract would have marked the
+   deal as broken.
+
+**Fix:** One pricing formula per kind of deal, and a refusal for anything else ([desk/deals/market.py](desk/deals/market.py)).
+The pre-deal price comes from the filing, before any leak. A missing deadline is a dispute. Buyer, kind of deal and share
+issuer must match between readers. A gap over 20%, or odds under 60%, is held for a person. A filing grades a deal only if
+it names the buyer.
+
+**Guard:** The real terms of PEN, CRBG, CZR, D and RXO are now tests. Merger reading, forecasting and grading stay paused
+([desk/paused.json](desk/paused.json)) until the new reader is measured on real filings.
+
+**Lesson:** Two models agreeing shows that they read the same words. It doesn't show that the question was right.

@@ -65,3 +65,6 @@ model, run on the SAME events from the SAME inputs at the same moment as the cha
   the same sample size as the champion; it "beats" the champion at t >= 2;
 - can replace the champion only after the champion's verdict above is frozen, in a new season whose RULES are
   committed before its first forecast.
+
+## No new forecasts (2026-12-28)
+The three open forecasts (BARK, GTE, SEER) run to their end under the rules above. See DECISIONS D14.

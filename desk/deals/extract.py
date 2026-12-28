@@ -14,15 +14,24 @@ from __future__ import annotations
 import re
 
 from .. import llm
-from . import EXTRACT_VERSION
+from . import EXTRACT_VERSION, market
 
 FIELDS = {
     "is_target": "true if THIS filer is the company being acquired, false if it is the buyer",
     "target_name": "legal name of the company being acquired",
     "acquirer_name": "legal name of the buyer",
     "acquirer_ticker": "buyer's US ticker if listed, else null",
-    "cash_per_share": "cash paid per target share (number, 0 if none)",
-    "stock_ratio": "buyer shares per target share (number, 0 if none)",
+    "consideration": ("what ONE target share receives: 'cash' | 'stock' | 'cash_and_stock' (every share gets both; also "
+                      "use this when holders may choose but the default/standard package is both) | 'election' "
+                      "(holders choose cash OR stock, prorated to a fixed overall mix)"),
+    "cash_per_share": "cash paid per target share (number, 0 if none; for an election, the cash choice)",
+    "stock_ratio": "shares received per target share (number, 0 if none; for an election, the stock choice)",
+    "cash_fraction": "election only: share of target stock converted to cash after proration, 0-1 (e.g. 0.6), else null",
+    "stock_issuer": ("whose shares are received: 'acquirer' (the buyer's existing listed stock) | 'new_parent' (a new "
+                     "holding company that BOTH companies' holders receive shares of), null if no stock"),
+    "acquirer_ratio": "new_parent only: new-parent shares received per share of the OTHER company, else null",
+    "unaffected_price": ("target's closing price on the last trading day before the market knew: before a press leak "
+                         "or public proposal if the filing names such a date, else before the announcement"),
     "cvr": "true if a contingent value right is part of the price",
     "announce_date": "date the merger agreement was announced/signed, YYYY-MM-DD",
     "outside_date": "the agreement's outside/end date before extensions, YYYY-MM-DD",
@@ -34,13 +43,16 @@ FIELDS = {
     "shareholder_votes": "list of votes required (target, buyer)",
     "go_shop": "true if there is a go-shop period",
 }
-KEY_NUMBERS = ("cash_per_share", "stock_ratio")
-KEY_TEXT = ("is_target", "outside_date", "announce_date")
+KEY_NUMBERS = ("cash_per_share", "stock_ratio", "acquirer_ratio", "unaffected_price")
+KEY_TEXT = ("is_target", "outside_date", "announce_date", "consideration", "stock_issuer", "acquirer_ticker")
+NOT_VERBATIM = ("cash_fraction",)       # written as a percentage or a formula, so agreement only
 MAX_CHARS = 60_000
 
 
 KEY_PHRASES = (r"Outside Date", r"End Date", r"Termination Date", r"Termination Fee", r"Regulatory Approval",
-               r"HSR Act", r"CFIUS", r"Financing", r"Go-Shop", r"Expected Timing")
+               r"HSR Act", r"CFIUS", r"Financing", r"Go-Shop", r"Expected Timing", r"unaffected",
+               r"last (?:full )?trading day (?:prior to|before)", r"proration", r"initial end date",
+               r"(?:on or before|on or prior to|by) [A-Z][a-z]+ \d{1,2}, 20\d\d")
 WINDOW = 1500
 
 
@@ -93,17 +105,25 @@ def appears(value: float, text: str) -> bool:
 
 def cross_reference(a: dict, b: dict, text: str) -> list[str]:
     problems = []
-    for k in KEY_NUMBERS:
+    for k in KEY_NUMBERS + NOT_VERBATIM:
         x, y = _num(a.get(k)), _num(b.get(k))
         if (x or 0) == 0 and (y or 0) == 0:
             continue
         if x is None or y is None or abs(x - y) > 0.005 * max(abs(x), abs(y)):
             problems.append(f"{k}: readings disagree ({a.get(k)} vs {b.get(k)})")
-        elif not appears(x, text):
+        elif k not in NOT_VERBATIM and not appears(x, text):
             problems.append(f"{k}: {x} not found verbatim in the filing")
     for k in KEY_TEXT:
         if str(a.get(k)).strip().lower() != str(b.get(k)).strip().lower():
             problems.append(f"{k}: readings disagree ({a.get(k)} vs {b.get(k)})")
+    # Two readings that both found nothing AGREE, but that is not a finding (CRBG, NATL, PAYO, PTC: a missing deadline
+    # passed as verified and was then replaced by "today + 365 days"; 2026-12-28).
+    if not re.fullmatch(r"20\d\d-\d\d-\d\d", str(a.get("outside_date"))):
+        problems.append("no outside date found")
+    if a.get("consideration") not in market.KINDS:
+        problems.append(f"consideration: unknown kind {a.get('consideration')!r}")
+    if not _num(a.get("unaffected_price")):
+        problems.append("no pre-deal price found")
     if not ((_num(a.get("cash_per_share")) or 0) > 0 or (_num(a.get("stock_ratio")) or 0) > 0):
         problems.append("no price per share found")
     if a.get("is_target") is not True:

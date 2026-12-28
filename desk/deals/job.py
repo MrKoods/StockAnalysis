@@ -6,8 +6,8 @@
                  Records live in desks/deals/deals.json (tracked) with their status and problems.
     forecast()   each verified, pending deal is forecast once per calendar month: P(closes by its outside date)
                  vs the spread's implied odds.
-    resolve()    closed (Form 25/25-NSE or 8-K item 2.01) -> 1; terminated (8-K item 1.02) -> 0; still pending 60
-                 days after its outside date -> 0. A pre-registered long-target paper trade is booked at resolution.
+    resolve()    an 8-K that names the buyer and says the merger closed (item 2.01) -> 1 or its agreement ended
+                 (item 1.02) -> 0; still pending 60 days after its outside date -> 0; anything unclear -> review. A pre-registered long-target paper trade is booked at resolution.
 
 CLI: python -m desk.deals.job {discover|extract|forecast|resolve|status} [--dry-run] [--limit=N]
 """
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -109,29 +110,28 @@ def extract(today: date, limit: int | None = None, runner=None, fetch_text=_fetc
 
 
 def prices(tickers: list[str], start: date) -> dict[str, pd.Series]:
+    """Closes as traded, NOT dividend-adjusted: an offer is in dollars of the day, and adjusting shrinks the pre-deal
+    price of every dividend payer (D: $62.97 became $61.13; fixed 2026-12-28)."""
     from ..earnings.history import closes
-    return closes(tickers, start)
+    return closes(tickers, start, adjusted=False)
 
 
-def market_odds(d: dict, px: dict[str, pd.Series], today: date) -> dict | None:
+def market_odds(d: dict, px: dict[str, pd.Series], today: date) -> dict:
+    """The spread's odds for one deal, or market.Refused with the reason."""
     t = d["terms"]
     s = px.get(d["ticker"])
     if s is None or s.empty:
-        return None
-    try:
-        ann = date.fromisoformat(str(t.get("announce_date")))
-    except ValueError:
-        return None
-    before = s[s.index < ann]
-    if before.empty:
-        return None
+        raise market.Refused("no price for the target")
+    downside = ex._num(t.get("unaffected_price"))
+    if not downside:
+        raise market.Refused("no pre-deal price from the filing")
     acq = px.get(str(t.get("acquirer_ticker") or "").upper())
     acq_px = float(acq.iloc[-1]) if acq is not None and len(acq) else None
-    offer = market.offer_value(ex._num(t.get("cash_per_share")) or 0, ex._num(t.get("stock_ratio")) or 0, acq_px)
-    price, downside = float(s.iloc[-1]), float(before.iloc[-1])
+    offer, price = market.offer_value(t, acq_px), float(s.iloc[-1])
     p = market.implied_p(price, offer, downside)
     if p is None:
-        return None
+        raise market.Refused(f"odds undefined: price {price:.2f}, offer {offer:.2f}, pre-deal {downside:.2f}")
+    market.check_plausible(price, offer, p)
     return {"price": round(price, 4), "offer": round(offer, 4), "downside": round(downside, 4), "p_market": round(p, 4),
             "price_day": str(s.index[-1]), "acquirer_price": acq_px}
 
@@ -163,12 +163,19 @@ def forecast(today: date, runner=None, dry_run=False, now_utc: datetime | None =
         tick = sorted({v["ticker"] for v in todo.values()} |
                       {str(v["terms"].get("acquirer_ticker") or "").upper() for v in todo.values()} - {""})
         px = prices(tick, today - timedelta(days=500)) if tick else {}
-        out = {"verified": len(deals), "due": len(todo), "forecasts": 0, "no_market_odds": 0}
+        out = {"verified": len(deals), "due": len(todo), "forecasts": 0, "no_market_odds": 0, "refused": {}}
         fcs = []
         for k, d in todo.items():
-            odds = market_odds(d, px, today)
-            if odds is None:
+            try:
+                outside = date.fromisoformat(str(d["terms"].get("outside_date")))
+            except ValueError:                          # never invent a deadline: the question is about this date
+                out["refused"][d["ticker"]] = "no outside date"
+                continue
+            try:
+                odds = market_odds(d, px, today)
+            except market.Refused as e:
                 out["no_market_odds"] += 1
+                out["refused"][d["ticker"]] = str(e)
                 continue
             if dry_run:
                 continue
@@ -178,10 +185,6 @@ def forecast(today: date, runner=None, dry_run=False, now_utc: datetime | None =
                 p = min(0.98, max(0.02, float(a["p"])))
             except (llm.LLMError, TypeError, ValueError, KeyError):
                 continue
-            try:
-                outside = date.fromisoformat(str(d["terms"].get("outside_date")))
-            except ValueError:
-                outside = today + timedelta(days=365)
             nxt = datetime.combine(nyse.next_session(today), time(9, 30), ET)
             fcs.append(ledger.Forecast(
                 desk=DESK, event_id=f"{k}:{today:%Y-%m}", ticker=d["ticker"], question=QUESTION,
@@ -200,12 +203,43 @@ def forecast(today: date, runner=None, dry_run=False, now_utc: datetime | None =
         return out
 
 
-def outcome_of(ticker: str, since: date, outside: date, today: date, df: pd.DataFrame) -> tuple[int | None, str]:
+def _core_name(name: str) -> str:
+    """"The Brink's Company" -> "brink's": the word that identifies a company in running text."""
+    skip = {"the", "inc", "corp", "corporation", "company", "co", "llc", "ltd", "plc", "holdings", "holding", "group",
+            "parent", "new", "u.s.a", "usa"}
+    words = [w.strip(".,").lower().replace("\u2019", "'") for w in str(name).split()]
+    return next((w for w in words if w and w not in skip), "")
+
+
+def filing_matches(text: str, terms: dict, kind: str) -> bool:
+    """Is this 8-K about THIS merger? It must name the buyer and say the merger closed / the merger agreement ended.
+    Most 8-K items 1.02 and 2.01 are about something else (a credit line, an unrelated purchase)."""
+    x = " ".join(text.lower().replace("\u2019", "'").split())
+    buyer = _core_name(terms.get("acquirer_name"))
+    if not buyer or buyer not in x:
+        return False
+    if kind == "closed":
+        return bool(re.search(r"(complet|consummat)\w* (of )?(the |its )?(previously announced )?(\w+ ){0,4}(merger|acquisition)|"
+                              r"(merger|acquisition) (was|were|has been|became) (completed|consummated|effective)", x))
+    return bool(re.search(r"terminat\w*[^.]{0,120}merger agreement|merger agreement[^.]{0,120}terminat", x))
+
+
+def outcome_of(ticker: str, since: date, outside: date, today: date, df: pd.DataFrame, terms: dict | None = None,
+               text_of=None) -> tuple[int | None, str]:
+    """1 closed / 0 broke or late / None not known. A filing counts only when its text matches the deal; a filing that
+    can't be matched is reported ("review: ...") and grades nothing."""
     g = df[(df["ticker"] == ticker) & (df["filing_date"] >= since)]
-    if g["form"].isin(CLOSE_FORMS).any() or g["items"].astype(str).str.contains(r"\b2\.01\b").any():
-        return 1, "closed (Form 25 or 8-K item 2.01)"
-    if g["items"].astype(str).str.contains(r"\b1\.02\b").any():
-        return 0, "terminated (8-K item 1.02)"
+    items = g["items"].astype(str)
+    review = []
+    for code, kind, y in (("2.01", "closed", 1), ("1.02", "terminated", 0)):
+        for _, r in g[items.str.contains(rf"\b{re.escape(code)}\b")].iterrows():
+            if text_of is not None and terms and filing_matches(text_of(r) or "", terms, kind):
+                return y, f"{kind} (8-K item {code}, {r['filing_date']}, names the buyer)"
+            review.append(f"8-K item {code} on {r['filing_date']}")
+    if g["form"].isin(CLOSE_FORMS).any():
+        review.append("Form 25")                     # also filed for one class of notes or a change of exchange
+    if review:
+        return None, "review: " + "; ".join(review)
     if today > outside + timedelta(days=GRACE_DAYS):
         return 0, f"still pending {GRACE_DAYS} days after the outside date"
     return None, ""
@@ -218,12 +252,16 @@ def resolve(today: date, df: pd.DataFrame | None = None, dry_run=False) -> dict:
     with trace.span("deals_resolve_job", day=str(today)) as sp:
         df = filings() if df is None else df
         rows = [r for r in ledger.read() if r["desk"] == DESK and r["status"] == "open"]
-        done, pnl = 0, []
+        done, pnl, review, deals = 0, [], {}, load_deals()
         for r in rows:
             e = json.loads(r["extra"])
             y, note = outcome_of(r["ticker"], date.fromisoformat(r["made_utc"][:10]),
-                                 date.fromisoformat(e["outside_date"]), today, df)
+                                 date.fromisoformat(e["outside_date"]), today, df,
+                                 terms=deals.get(e.get("deal"), {}).get("terms"),
+                                 text_of=lambda f: _fetch_text(f["cik"], f["accession"], f["primary_doc"]))
             if y is None:
+                if note:
+                    review[r["ticker"]] = note
                 continue
             if not dry_run:
                 ledger.resolve(r["forecast_id"], y, note)
@@ -243,7 +281,7 @@ def resolve(today: date, df: pd.DataFrame | None = None, dry_run=False) -> dict:
                     w.writeheader()
                 w.writerows(pnl)
         sp["n"] = done
-        return {"resolved": done, "paper_trades": len(pnl)}
+        return {"resolved": done, "paper_trades": len(pnl), "review": review}
 
 
 def status() -> dict:

@@ -15,6 +15,11 @@ after every forecast is written?**
   [ARCHITECTURE.md](ARCHITECTURE.md) · [PORTFOLIO.md](PORTFOLIO.md) (what was built, skill by skill) ·
   [DECISIONS.md](DECISIONS.md) · [SLO.md](SLO.md) · [POSTMORTEMS.md](POSTMORTEMS.md)
 
+> **Correction, 2026-12-28.** A review found that 7 of the 15 live merger forecasts had wrong market odds or a wrong
+> deadline. They are voided with the reason in the ledger, new merger forecasts and grading are paused, and the full
+> account is in [POSTMORTEMS.md](POSTMORTEMS.md) #7. The project is narrowing to mergers only
+> ([DECISIONS.md](DECISIONS.md) D14).
+>
 > **Status:** paper only. Agents never place orders. No result is claimed until a desk reaches the sample size fixed
 > in its pre-registered rules, and then it is judged exactly once.
 
@@ -28,9 +33,11 @@ after every forecast is written?**
 
 ## What makes it trustworthy
 
-1. **Forecasts can't be backdated.** [forecasts/ledger.csv](forecasts/ledger.csv) is append-only. Every row
+1. **Forecasts are recorded before the event.** [forecasts/ledger.csv](forecasts/ledger.csv) is append-only. Every row
    carries a SHA-256 hash, and a forecast made after its event is refused in code. Forecasts are committed and
-   pushed before the event, so GitHub's timestamp is the proof.
+   pushed before the event, so the push time on GitHub is evidence
+   of when they existed. It is not proof against the repo's owner, who could rewrite the file and its hashes; an
+   outside timestamp is planned (DECISIONS D15).
 2. **The benchmark is the market, not zero.** The score is Brier skill vs the market-implied probability (and vs a
    simple base rate), with a paired t-test clustered by day or by deal. Beating zero is easy; beating the price is
    the whole game.

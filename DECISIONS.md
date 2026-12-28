@@ -101,3 +101,21 @@ the account is small.
 **Decision:** Seven tools, all annotated read-only and closed-world. Nothing over MCP can write a forecast, resolve
 one or change a rule.
 **Why:** The ledger's integrity is the product. An external client gets visibility, not write access.
+
+### D14. Mergers only (owner decision, 2026-12-28)
+**Context:** A three-way review (stock, AI, software) of the desk. The earnings desk compared every stock with the same
+fixed 42% and read no documents. The deals desk's test (40 deals) had roughly a 0-5% chance of passing even with a
+skilled model, because only a few deals in 40 fail.
+**Decision:** The project covers mergers only. The earnings desk closes before its first forecast. The tender desk makes
+no new forecasts; its three open ones run to their end. The EPRE baseline keeps running until the switch to the new
+project.
+**Next:** test on past deals, against market odds that are first corrected for their known bias. Beating the raw formula
+is not evidence: in a simulation, a model with no insight passed that test in most runs of 1,000 deals.
+
+### D15. The ledger's hashes are not proof against its owner (2026-12-28, corrects D5)
+**Context:** D5 called GitHub's commit time "third-party proof". Commit dates are set by the committer's computer. The row
+hash has no key and doesn't cover the status or outcome, so an owner could edit or delete a row and recompute it. A
+reviewer did exactly that on a copy and `verify()` found nothing.
+**Decision:** Say plainly what it does today: it catches accidental edits, and the push leaves a dated public copy. The new
+project's ledger will chain each batch to the one before it, log voids and outcomes as new entries, and add an outside
+timestamp.

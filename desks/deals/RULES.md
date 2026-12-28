@@ -81,3 +81,17 @@ price D: the denominator is tiny and a few cents of noise move it from 0 to 1. F
 forecast) require K - D >= 5% of K. The first live run (2026-12-26) had written two such forecasts, **LCII**
 (premium 0.9%, p_market 0.01) and **LNTH** (2.8%). Both are **voided** in the ledger with this reason, before
 their event and with no outcome known. They stay in the file and are never scored.
+
+## Amendment 3 (2026-12-28, no deal had been graded): corrected inputs, and a pause
+- **Voided:** PEN, CRBG, CZR, D, NATL, PAYO and PTC, for wrong market odds (more than 5 points) or a wrong deadline. Each
+  reason is in the ledger. CRBG's approvals were already public when it was voided. Details: POSTMORTEMS 7.
+- **K** depends on the kind of deal: cash; stock; cash and stock; or an election at its prorated mix. New-parent shares are
+  priced at the buyer's price divided by the buyer's own exchange ratio.
+- **D** is the filing's price before the market knew, including before a leak. Prices are not dividend-adjusted.
+- **No forecast** without a deadline from the filing, or when the gap to the offer is over 20% or the odds are under 60%
+  (held for a person to check).
+- **Grading** needs an 8-K that names the buyer and says the merger closed or its agreement was terminated. Form 25 alone
+  no longer grades a deal.
+- **Paused:** reading, forecasting and grading of deals. The 8 open forecasts stay as written.
+- The 40-deal verdict above is unlikely to detect real skill (DECISIONS D14). It is kept as registered and will not be used
+  as evidence for the new project.

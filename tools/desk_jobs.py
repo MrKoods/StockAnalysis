@@ -83,6 +83,9 @@ def _epre(cmd: str, detached: bool = False) -> str:
 
 
 def earnings_forecast(now: datetime) -> str:
+    from desk import pause
+    if why := pause.reason("earnings", "forecast"):
+        return f"paused: {why}"
     from desk.earnings import job
     from epre import nyse
     out = job.forecast(now.date())
@@ -140,7 +143,7 @@ def missed(now: datetime, done: dict) -> list[str]:
 
 
 def after_close(today: date, dry_run: bool = False) -> dict:
-    from desk import trace
+    from desk import pause, trace
     from desk.deals import job as deals
     from desk.earnings import job as earnings
     from desk.funds import job as funds
@@ -150,7 +153,12 @@ def after_close(today: date, dry_run: bool = False) -> dict:
              ("deals forecast", lambda: deals.forecast(today)), ("tenders read", lambda: funds.extract(today, 10)),
              ("tenders forecast", lambda: funds.forecast(today))]
     out = {}
+    paused = {"deals resolve": ("deals", "resolve"), "deals read": ("deals", "read"), "deals forecast": ("deals", "forecast"),
+              "tenders read": ("funds", "read"), "tenders forecast": ("funds", "forecast")}
     for name, fn in steps:
+        if name in paused and (why := pause.reason(*paused[name])):
+            out[name] = f"paused: {why}"
+            continue
         if dry_run:
             out[name] = "dry run"
             continue

@@ -7,7 +7,7 @@ commit order is the evidence. Changing a rule below after a result exists makes 
 
 ## Why this design (an automation engineer and a profitable swing trader, working together)
 - **ETFs only.** Survivorship-free with free data (no delisted stocks missing), liquid at the user's broker,
-  costs ~0.5-3 bps a round trip, fits a $20k account, no day-trade limits (monthly holds).
+  costs ~0.5-3 bps a round trip, fits a small account, no day-trade limits (monthly holds).
 - **A small fixed menu, a rule that picks from it.** Inventing a new strategy each month is guessing; a menu tested
   on 20 years, plus a selection rule, is something that can be checked.
 - **Benchmark = holding SPY.** SPY is up in ~60% of months. "Likely to make money" means nothing unless it is
@@ -24,7 +24,7 @@ later). Every period is charged a full round trip: 2 bps for SPY/QQQ/IWM/DIA, 5 
 ## Menu v1 (8 items)
 spy, qqq, iwm, sector_top3 (3 of 9 sector SPDRs with the best 6-month return skipping the last month, equal
 weight), tlt, ief, gld, cash (SHY). Options are NOT in v1: a cash-secured put on SPY/XSP needs ~$68k, and the CBOE
-option indexes are mid-priced with no capital basis a $20k account can match. Defined-risk option sleeves may
+option indexes are mid-priced with no capital basis a small account can match. Defined-risk option sleeves may
 enter later as challengers, using the team's own recorded chains (paper/options).
 
 ## Market-state features (at the decision close)

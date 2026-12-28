@@ -33,11 +33,11 @@ def past_reaction_days(ticker: str, today: date, frame_fn=earnings_frame) -> lis
     return sorted(set(out))[-MAX_PAST:]
 
 
-def closes(tickers: list[str], start: date) -> dict[str, pd.Series]:
+def closes(tickers: list[str], start: date, adjusted: bool = True) -> dict[str, pd.Series]:
     import yfinance as yf
     if not tickers:
         return {}
-    raw = yf.download([t.replace(".", "-") for t in tickers], start=str(start), auto_adjust=True,
+    raw = yf.download([t.replace(".", "-") for t in tickers], start=str(start), auto_adjust=adjusted,
                       progress=False, group_by="ticker", threads=True)
     out = {}
     for t in tickers:

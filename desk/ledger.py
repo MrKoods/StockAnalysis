@@ -7,7 +7,7 @@ Rules the code enforces (they are what makes the record believable):
 4. Every row carries the market's probability and at least one baseline, so the score is always "vs the market",
    never "vs zero".
 5. `inputs_sha256` fingerprints exactly what the model was shown, and `row_sha256` fingerprints the row itself:
-   the git commit that adds the row (pushed before the event) is the timestamp anyone can check.
+   the git commit that adds the row (pushed before the event) is dated evidence. The hashes catch accidental edits, not an owner who recomputes them.
 """
 from __future__ import annotations
 

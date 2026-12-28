@@ -101,12 +101,14 @@ def test_late_forecast_writes_nothing(tmp_path, monkeypatch):
     assert out["forecasts"] == 0 and "refused_late" in out and ledger.read() == []
 
 
-TEXT = "The Merger Consideration is $36.00 in cash per share. Outside Date: 2027-09-30."
+TEXT = ("The Merger Consideration is $36.00 in cash per share. Outside Date: 2027-09-30. The closing price on the last "
+        "trading day before the announcement was $26.10.")
+CASH = {"is_target": True, "consideration": "cash", "cash_per_share": 36.0, "stock_ratio": 0, "stock_issuer": None,
+        "acquirer_ticker": None, "unaffected_price": 26.1, "outside_date": "2027-09-30", "announce_date": "2026-11-02"}
 
 
 def test_cross_reference_passes_only_agreeing_verbatim_readings():
-    a = {"is_target": True, "cash_per_share": 36.0, "stock_ratio": 0, "outside_date": "2027-09-30",
-         "announce_date": "2026-11-02"}
+    a = dict(CASH)
     assert dx.cross_reference(a, dict(a), TEXT) == []
     assert any("disagree" in p for p in dx.cross_reference(a, a | {"cash_per_share": 35.0}, TEXT))
     assert any("verbatim" in p for p in dx.cross_reference(a | {"cash_per_share": 37.0},
@@ -123,25 +125,36 @@ def test_appears_handles_money_formats():
 def test_deal_market_odds():
     assert market.implied_p(price=34.0, offer=36.0, downside=26.0) == pytest.approx(0.8)
     assert market.implied_p(price=40.0, offer=36.0, downside=26.0) is None
-    assert market.offer_value(10.0, 0.5, None) is None and market.offer_value(10.0, 0.5, 20.0) == 20.0
 
 
 def test_deal_extract_dispute_is_kept_not_fixed():
-    reading = {"is_target": True, "cash_per_share": 36.0, "stock_ratio": 0, "outside_date": "2027-09-30",
-               "announce_date": "2026-11-02"}
+    reading = dict(CASH)
     other = reading | {"cash_per_share": 38.0}
     answers = iter([json.dumps(reading), json.dumps(other)])
     res = dx.extract("ABC", "DEFM14A", TEXT, runner=lambda *a: {"result": next(answers)})
     assert res["status"] == "disputed" and res["terms"]["cash_per_share"] == 36.0
 
 
-def test_deal_outcomes_from_filings():
-    df = pd.DataFrame([{"ticker": "ABC", "form": "8-K", "filing_date": date(2027, 3, 1), "items": "2.01,9.01"},
-                       {"ticker": "DEF", "form": "8-K", "filing_date": date(2027, 3, 1), "items": "1.02"}])
-    assert djob.outcome_of("ABC", date(2027, 1, 1), date(2027, 9, 1), date(2027, 3, 2), df)[0] == 1
-    assert djob.outcome_of("DEF", date(2027, 1, 1), date(2027, 9, 1), date(2027, 3, 2), df)[0] == 0
-    assert djob.outcome_of("GHI", date(2027, 1, 1), date(2027, 9, 1), date(2027, 3, 2), df)[0] is None
-    assert djob.outcome_of("GHI", date(2027, 1, 1), date(2027, 1, 2), date(2027, 3, 15), df)[0] == 0
+def _8k(ticker, items, form="8-K"):
+    return {"ticker": ticker, "form": form, "filing_date": date(2027, 3, 1), "items": items, "cik": 1,
+            "accession": "a", "primary_doc": "d.htm"}
+
+
+def _outcome(df, text, outside=date(2027, 9, 1), today=date(2027, 3, 2)):
+    return djob.outcome_of("ABC", date(2027, 1, 1), outside, today, pd.DataFrame(df),
+                           terms={"acquirer_name": "The Brink's Company"}, text_of=lambda r: text)
+
+
+def test_deal_outcomes_need_a_filing_about_this_deal():
+    assert _outcome([_8k("ABC", "2.01,9.01")], "On March 1, Brink\u2019s completed the previously announced merger.")[0] == 1
+    assert _outcome([_8k("ABC", "1.02")], "ABC and Brink's agreed to terminate the Merger Agreement.")[0] == 0
+    # The bug (2026-12-28): any item 1.02 graded the deal as broken, any 2.01 as closed, whatever they were about.
+    y, note = _outcome([_8k("ABC", "1.02")], "ABC repaid and terminated its revolving credit facility.")
+    assert y is None and note.startswith("review")
+    assert _outcome([_8k("ABC", "2.01")], "ABC completed the acquisition of a warehouse in Ohio.")[0] is None
+    assert _outcome([_8k("ABC", "", form="25-NSE")], "")[0] is None             # Form 25 alone may be a note delisting
+    assert _outcome([_8k("XYZ", "2.01")], "")[0] is None
+    assert _outcome([_8k("XYZ", "2.01")], "", outside=date(2027, 1, 2), today=date(2027, 3, 15))[0] == 0
 
 
 def test_deal_discovery_skips_delisted():
@@ -168,3 +181,67 @@ def test_market_odds_refused_when_the_premium_is_tiny():
     from desk.deals import market
     assert market.implied_p(97.32, 98.86, 97.95) is None                 # 0.9% premium
     assert market.implied_p(28.0, 31.0, 26.0) == pytest.approx(0.4)      # 16% premium: fine
+
+
+# ---------- the live misreadings of 2026-12-26, with the filings' real terms (POSTMORTEMS 7) ----------
+REAL = [  # ticker, terms, buyer price, offer per share, target price, pre-deal price, market odds
+    ("PEN", {"consideration": "election", "cash_per_share": 374.0, "stock_ratio": 3.8721, "cash_fraction": 0.7326,
+             "stock_issuer": "acquirer"}, 47.05, 322.71, 327.23, 300.97, 0.99),
+    ("CRBG", {"consideration": "stock", "cash_per_share": 0, "stock_ratio": 1.0, "stock_issuer": "new_parent",
+              "acquirer_ratio": 1.55516}, 51.15, 32.89, 32.95, 23.60, 0.99),
+    ("CZR", {"consideration": "cash", "cash_per_share": 31.0, "stock_ratio": 0}, None, 31.0, 29.70, 20.77, 0.873),
+    ("D", {"consideration": "cash_and_stock", "cash_per_share": 0.4082, "stock_ratio": 0.8138,
+           "stock_issuer": "acquirer"}, 83.95, 68.73, 66.98, 61.73, 0.750),
+    ("RXO", {"consideration": "cash_and_stock", "cash_per_share": 17.25, "stock_ratio": 0.0856,
+             "stock_issuer": "acquirer"}, 147.33, 29.86, 29.73, 23.38, 0.98),
+]
+
+
+@pytest.mark.parametrize("tk,terms,buyer,offer,price,before,odds", REAL, ids=[r[0] for r in REAL])
+def test_real_deals_price_correctly(tk, terms, buyer, offer, price, before, odds):
+    k = market.offer_value(terms, buyer)
+    assert k == pytest.approx(offer, abs=0.01)
+    p = market.implied_p(price, k, before)
+    assert p == pytest.approx(odds, abs=0.003)
+    market.check_plausible(price, k, p)
+
+
+@pytest.mark.parametrize("terms,why", [
+    ({"cash_per_share": 374.0, "stock_ratio": 3.8721}, "unknown kind"),
+    ({"consideration": "election", "cash_per_share": 374.0, "stock_ratio": 3.8721, "stock_issuer": "acquirer"}, "cash share"),
+    ({"consideration": "stock", "stock_ratio": 1.0}, "issuer"),
+    ({"consideration": "stock", "stock_ratio": 1.0, "stock_issuer": "new_parent"}, "exchange ratio"),
+    ({"consideration": "stock", "stock_ratio": 1.0, "cash_per_share": 5, "stock_issuer": "acquirer"}, "election")])
+def test_offers_we_cannot_price_are_refused(terms, why):
+    with pytest.raises(market.Refused, match=why):
+        market.offer_value(terms, 50.0)
+
+
+def test_implausible_spread_is_held_for_review():
+    with pytest.raises(market.Refused, match="held for review"):
+        market.check_plausible(327.23, 556.18, 0.10)            # what PEN looked like on 2026-12-26
+
+
+def test_two_empty_deadlines_are_not_agreement():
+    a = CASH | {"outside_date": None}
+    assert "no outside date found" in dx.cross_reference(a, dict(a), TEXT)
+
+
+def test_readers_naming_different_buyers_is_a_dispute():
+    assert any("acquirer_ticker" in p for p in dx.cross_reference(CASH | {"acquirer_ticker": "EQH"}, CASH, TEXT))
+
+
+def test_forecast_never_invents_a_deadline(tmp_path, monkeypatch):
+    djob.deals_file().write_text(json.dumps({"ABC:1": {"ticker": "ABC", "status": "verified",
+                                                       "terms": CASH | {"outside_date": None}}}), encoding="utf-8")
+    monkeypatch.setattr(djob, "prices", lambda t, s: {"ABC": pd.Series([34.0], index=[date(2027, 1, 4)])})
+    out = djob.forecast(date(2027, 1, 4), runner=lambda *a: pytest.fail("the model must not be called"))
+    assert out["refused"] == {"ABC": "no outside date"} and ledger.read() == []
+
+
+def test_pause_switch(tmp_path):
+    from desk import pause
+    f = tmp_path / "paused.json"
+    assert pause.reason("deals", "resolve", f) is None
+    f.write_text('{"deals": {"resolve": "why"}}', encoding="utf-8")
+    assert pause.reason("deals", "resolve", f) == "why" and pause.reason("deals", "read", f) is None

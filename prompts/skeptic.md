@@ -47,7 +47,7 @@ excess vs SPY), its own champion and its own rising bar (`python tools/swing_tra
 challenger, also check: exposure - is the alpha just from holding T-bills in one crash (look at how many months it
 was out, and whether it was out in more than one bad period)? rotation - is it SPY with a sector bet that only paid
 in one era (e.g. tech 2010s)? premium - CBOE indexes are mid-priced and PUT is cash-secured: is the idea something
-a $20k account could run as a defined-risk spread? The files are `research/<id>/PLAN.md`, `candidate.py`,
+a small account could run as a defined-risk spread? The files are `research/<id>/PLAN.md`, `candidate.py`,
 `train_result.json` (development walk-forward vs the track champion on the same months) - no plan.json/test.py/strategy.py; the live picks are made by tools/swing.py
 itself. Apply the checklist this way: (1) look-ahead: `weights` may use only the closes it is given (up to the
 decision close), `select` only the rows it is given - flag any full-history normalisation or hard-coded dates/

@@ -50,14 +50,14 @@ sequenceDiagram
         J->>A: forecast P(closes by outside date) from terms + filings
         J->>L: append row (made_utc < event_utc, sha256), commit
     end
-    Note over J,L: later: Form 25 / item 2.01 = closed (1), item 1.02 = terminated (0),<br/>outside date + 60 days = 0. Resolved once, hash checked.
+    Note over J,L: later: an 8-K naming the buyer: item 2.01 = closed (1), item 1.02 = terminated (0),<br/>outside date + 60 days = 0. Resolved once, hash checked.
 ```
 
 ## Components
 
 | Part | File(s) | Job |
 |---|---|---|
-| Ledger | [desk/ledger.py](desk/ledger.py) | Append-only forecasts with a SHA-256 hash per row. Refuses late forecasts and p outside (0,1). Resolve once, tamper detection, `verify()` |
+| Ledger | [desk/ledger.py](desk/ledger.py) | Append-only forecasts with a SHA-256 hash per row. Refuses late forecasts and p outside (0,1). Resolve once, accidental-edit detection, `verify()` |
 | Scoring | [desk/scoring.py](desk/scoring.py) | Brier, log loss, skill vs market and vs base rate, paired t clustered by day/deal, calibration bins, power (`days_needed`), verdict rule |
 | LLM door | [desk/llm.py](desk/llm.py), [desk/routing.json](desk/routing.json), [team/settings/desk_llm.json](team/settings/desk_llm.json) | `claude -p` with the prompt on stdin, JSON output, 1 turn, no tools. Model per task from routing; the cross-check is always a different model |
 | Tracing | [desk/trace.py](desk/trace.py) | One JSON line per call: task, model, status, attempt, seconds, tokens, dollars. Summary to `reports/traces.json` |
