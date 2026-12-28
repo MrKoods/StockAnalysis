@@ -1,6 +1,16 @@
 # Engineer notes
 
-## Weekly review 2026-12-26 (branch declared SUPERSEDED today)
+## 2026-12-28 - EPRE stale-ledger ticket + a patch-workflow deadlock (patch READY)
+- Ticket cause: EPRE's 3 V4 tasks (Signals/Evaluate/Calendar) were DISABLED 2026-12-26 (branch superseded);
+  the ledger is intentionally frozen at 12-21. integrity.scan() had no paused-EPRE guard (unlike v2_rank_retired
+  / on1_retired), and the stale message embeds the bday count so the string changes daily -> re-tickets me every
+  day. Fix is a PATCH (integrity.py off-list): state/patches/2026-12-28-epre-stale-integrity.json = READY. Adds
+  _epre_paused() + a scan() guard + tests/test_eng_epre_paused_integrity.py.
+- SURFACED to user: TEAM.md says EPRE "keeps running" but its tasks are disabled - asked whether to re-enable
+  (user-only, schedules). If re-enabled, _epre_paused()=False and the alert fires again (correct scoping).
+- DO NOT re-diagnose the EPRE stale alert while those tasks stay disabled - it's expected, the patch handles it.
+
+## 2026-12-26 (branch declared SUPERSEDED)
 - Baseline `engineer.py check` clean (298 pass) before edits. BRANCH_SUMMARY.md (db04c60) marks the `team`
   branch superseded by `market-odds-desk`; auditor CONCERN 1 (USER): the dispatch kept spending ~$10-12/wk
   Opus on swing, a direction only the user can resolve. Not mine to fix - schedules + branch checkout are
@@ -23,6 +33,13 @@
   Don't re-raise; leave it out of the request list.
 
 ## Resolved - don't repeat (settled; TEAM.md "Settled facts" has detail)
+- PATCH DEADLOCK (found 2026-12-28, fix in the 12-28 patch's conftest edit): while a patch is PENDING in
+  state/patches, `python tools/engineer.py check` / the live `tests/` suite go RED - run_roles tests + test_team
+  daily_report write real state/patches because patches.DIR is import-bound and conftest only redirected
+  common.STATE. The 12-28 patch adds `monkeypatch.setattr(patches, "DIR", ...)` to conftest. So: (a) a red LIVE
+  suite while your own patch is pending is EXPECTED, not your bug - the patch is proven on a GREEN scratch copy
+  (check the patch's _status == "ready", not engineer.py's exit code); (b) once that 12-28 patch is applied this
+  stops. If it's still pending next run, the suite will still be red for this reason alone - don't re-diagnose.
 - 2026-11-10 was a POWER LOSS (09:52-15:23), not sleep - a gap, nothing to fix. Gaps are notes, not tickets.
 - quotes.py late-run guard (too_late) exists since 2026-11-11; don't propose it again.
 - G2 retired + tasks off; ON1 auto-retires on real-price FAIL. V2 auto-retires on rank NO-GO. Don't ask the user.
