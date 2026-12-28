@@ -1,15 +1,15 @@
 {
- "generated_utc": "2026-12-26T22:49:25Z",
+ "generated_utc": "2026-12-28T22:50:20Z",
  "window_days": 30,
- "breaches": 1,
+ "breaches": 2,
  "checks": [
   {
    "slo": "call success",
    "scope": "deal_extract",
    "target": ">= 95%",
-   "actual": "84.6%",
+   "actual": "92.9%",
    "ok": false,
-   "n": 26
+   "n": 56
   },
   {
    "slo": "latency p95",
@@ -17,15 +17,15 @@
    "target": "<= 120s",
    "actual": "49s",
    "ok": true,
-   "n": 22
+   "n": 52
   },
   {
    "slo": "cost per item",
    "scope": "deal_extract",
    "target": "<= $0.30",
-   "actual": "$0.181",
+   "actual": "$0.171",
    "ok": true,
-   "n": 22
+   "n": 52
   },
   {
    "slo": "call success",
@@ -33,39 +33,63 @@
    "target": ">= 95%",
    "actual": "100.0%",
    "ok": true,
-   "n": 21
+   "n": 52
   },
   {
    "slo": "latency p95",
    "scope": "deal_extract_check",
    "target": "<= 120s",
-   "actual": "77s",
+   "actual": "72s",
    "ok": true,
-   "n": 21
+   "n": 52
   },
   {
    "slo": "cost per item",
    "scope": "deal_extract_check",
    "target": "<= $0.30",
-   "actual": "$0.086",
+   "actual": "$0.081",
    "ok": true,
-   "n": 21
+   "n": 52
+  },
+  {
+   "slo": "call success",
+   "scope": "deal_forecast",
+   "target": ">= 95%",
+   "actual": "100.0%",
+   "ok": true,
+   "n": 17
+  },
+  {
+   "slo": "latency p95",
+   "scope": "deal_forecast",
+   "target": "<= 120s",
+   "actual": "15s",
+   "ok": true,
+   "n": 17
+  },
+  {
+   "slo": "cost per item",
+   "scope": "deal_forecast",
+   "target": "<= $0.50",
+   "actual": "$0.088",
+   "ok": true,
+   "n": 17
   },
   {
    "slo": "call success",
    "scope": "eval_extract",
    "target": ">= 95%",
-   "actual": "97.9%",
-   "ok": true,
-   "n": 47
+   "actual": "94.7%",
+   "ok": false,
+   "n": 244
   },
   {
    "slo": "latency p95",
    "scope": "eval_extract",
    "target": "<= 120s",
-   "actual": "20s",
+   "actual": "24s",
    "ok": true,
-   "n": 46
+   "n": 231
   },
   {
    "slo": "call success",
@@ -143,9 +167,9 @@
    "slo": "forecast lead time",
    "scope": "all desks",
    "target": ">= 30 min before event",
-   "actual": "min 2396 min",
+   "actual": "min 2348 min",
    "ok": true,
-   "n": 3
+   "n": 20
   },
   {
    "slo": "ledger integrity",
@@ -153,7 +177,7 @@
    "target": "0 problems",
    "actual": "0 problems",
    "ok": true,
-   "n": 3
+   "n": 20
   }
  ]
 }
