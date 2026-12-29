@@ -1,5 +1,9 @@
 # StockAnalysis → Market Odds Desk
 
+> **The work continues in [Stock Market Model](https://github.com/MrKoods/stock-market-model)**, a smaller project that does
+> one thing: read merger filings and compare each deal's odds with the market's. Start there. This repo stays public because
+> it holds the research history and the first forecasts, mistakes included. It is being wound down.
+
 **An AI desk that reads the documents that decide market outcomes, turns them into probabilities, and is scored
 only against the market's own odds.**
 
