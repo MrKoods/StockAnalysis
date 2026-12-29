@@ -1,5 +1,20 @@
 # Engineer notes
 
+## 2026-12-29 - no edits; 2 build requests triaged, EPRE patch still waiting
+- EPRE stale ticket: SAME as 12-28, patch still READY/waiting for the user (integrity.py not in AUTO_FILES).
+  Don't re-diagnose. Daily re-wake is self-limiting (engineer.py normalises the digit -> MAX_ATTEMPTS=2 then
+  Ops Monitor posts "needs you" and stops waking me).
+- Build request #1 (sync challenger's linked idea -> paper in desk/challengers.add/retire): CANNOT DO.
+  desk/ is NOT on EDITABLE and NOT in patches.PATCHABLE (team allows only tools/*.py, tests/*.py, prompts/*.md).
+  A desk/ patch comes back `invalid` from patches.allowed(). -> PROPOSAL in reports/2026-12-29-engineer.md with
+  the exact add()/retire() edits + the real obstacle (desk runs as `python -m desk.challengers` from repo root,
+  so tools/ is NOT on its import path -> bare `import ideas` fails; implementer must add tools/ to sys.path).
+  Systemic ask to the user: add "desk/*.py" to patches.PATCHABLE["team"] + EDITABLE so I can patch desk/ going
+  forward. DON'T re-attempt as an editable edit or a patch until the user widens the lists - it will just roll back.
+- Build request #2 (live test "paused" when collection tasks disabled, auditor Rec 2): ALREADY SHIPPED 12-26 in
+  daily_report.py (disabled_tasks + epre_checkpoint_line, :30-52,:126-128). EPRE forward-checkpoint text is in NO
+  other surface (outlook.py = V2/V3 only). Reported as done; nothing to code. Don't rebuild it.
+
 ## 2026-12-28 - EPRE stale-ledger ticket + a patch-workflow deadlock (patch READY)
 - Ticket cause: EPRE's 3 V4 tasks (Signals/Evaluate/Calendar) were DISABLED 2026-12-26 (branch superseded);
   the ledger is intentionally frozen at 12-21. integrity.scan() had no paused-EPRE guard (unlike v2_rank_retired
