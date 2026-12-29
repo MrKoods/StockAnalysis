@@ -17,9 +17,9 @@
     },
     "deals": {
       "forecasts": 17,
-      "open": 15,
+      "open": 8,
       "resolved": 0,
-      "void": 2,
+      "void": 9,
       "rule": {
         "min_days": 40,
         "t_bar": 2.0,

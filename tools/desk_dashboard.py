@@ -96,6 +96,14 @@ DESK_NAMES = {"earnings": ("Earnings moves", "Will the stock move more than the 
               "funds": ("Tender offers", "Will the buyback tender complete? (vs the price's odds)")}
 
 
+CORRECTION = """<div class="correction" style="border-left:4px solid #b45309;padding:.6rem 1rem;margin:1rem 0">
+<b>Correction, 2026-12-28.</b> A review found that 7 of the 15 live merger forecasts had wrong market odds or a wrong
+deadline. They are marked "void" below, each with its reason in the ledger. New merger forecasts and grading are
+paused. The merger readings on this page were made by the old reader: "verified" means two readings agreed, not that
+the terms are right.
+<a href="https://github.com/MrKoods/StockAnalysis/blob/market-odds-desk/POSTMORTEMS.md">What went wrong</a></div>"""
+
+
 def build(tests: str | None = None) -> str:
     scores_all = _j(TEAM / "reports" / "desk_scores.json", {})
     scores = scores_all.get("desks", {})
@@ -190,7 +198,7 @@ def build(tests: str | None = None) -> str:
 
     ledger_ok = not _j(TEAM / "reports" / "desk_scores.json", {}).get("ledger_problems")
     gen = datetime.now().strftime("%Y-%m-%d %H:%M PT")
-    return PAGE.format(
+    return PAGE.format(CORRECTION=CORRECTION, 
         gen=e(gen), repo=REPO, cards="".join(cards), n_fc=len(ledger),
         forecasts=table(frows, ["made", "desk", "ticker", "model", "market", "why (model's words)", "status"]),
         deal_counts=e(", ".join(f"{v} {k}" for k, v in sorted(by.items())) or "none yet"),
@@ -258,13 +266,14 @@ on events that happen after every forecast is written. Money follows only a pre-
 <div><b>4. Score</b>Brier score vs the market's implied odds and a base rate, clustered, judged once.</div>
 </div>
 
+{CORRECTION}
 <h2>The desks</h2>
 <div class="grid3">{cards}</div>
 
 <h2>Latest forecasts <span class="muted small">({n_fc} in the ledger, integrity check: {ledger_ok})</span></h2>
 {forecasts}
 
-<h2>Mergers being read <span class="muted small">({deal_counts})</span></h2>
+<h2>Mergers read by the old reader (paused) <span class="muted small">({deal_counts})</span></h2>
 <p class="muted small">"Disputed" means the two readings disagreed or a number wasn't found in the filing - it is kept
 and shown, never forecast and never fixed by hand.</p>
 {deals}
