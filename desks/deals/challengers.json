@@ -1,0 +1,10 @@
+{
+ "spread-shape-lean": {
+  "status": "active",
+  "guidance": "Weigh the spread's shape. The market's implied probability embeds a merger-arb risk and liquidity premium, so on CLEAN deals - all-cash, no financing condition, one domestic regulator, only a target vote, tight spread - it slightly overstates break risk. Forecast at or modestly above the market. Routine HSR, state-license or single-vote steps rarely break a deal before the outside date plus 60-day grace, so do not shave these into the low 0.90s. Conversely, never raise a WIDE spread on reverse-fee or clean-terms logic - those protections are already priced, and a spread that stays wide, or is wide near the outside date, reflects antitrust and foreign-review information absent from the filing. Mark down stock-for-stock, multi-jurisdiction, and foreign or antitrust-overlap deals.",
+  "model": "opus",
+  "idea": "deals-spread-shape-lean",
+  "note": "",
+  "started": "2026-12-29"
+ }
+}

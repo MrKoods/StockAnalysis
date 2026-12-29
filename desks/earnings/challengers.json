@@ -1,0 +1,10 @@
+{
+ "size-vrp-tilt": {
+  "status": "active",
+  "guidance": "The earnings volatility premium is not uniform. It is largest in big, liquid, heavily-optioned names where retail crowds into lottery straddles, and smallest or absent in small caps whose options are thin and whose reaction gaps are lumpier. So tilt off the base rate by size. For an S and P 600 name add about 0.08 to p, for S and P 400 add about 0.04, for S and P 500 subtract about 0.05. Then tilt by richness. When today's implied move is clearly below the stock's median past move the straddle looks cheap, so add up to 0.08. When it is clearly above, subtract up to 0.08. Keep p between 0.15 and 0.75.",
+  "model": "opus",
+  "idea": "earnings-size-vrp-tilt",
+  "note": "",
+  "started": "2026-12-29"
+ }
+}

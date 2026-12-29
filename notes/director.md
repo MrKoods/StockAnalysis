@@ -1,5 +1,31 @@
 # Director notes
 
+## GOAL NOW: the Market Odds Desk (user cutover 2026-12-26; we are on branch market-odds-desk)
+TEAM.md top is the authority. Three desks (earnings/deals/funds) forecast live events vs the market's implied odds;
+scripts forecast/resolve/score - no role ever forecasts or edits a forecast. MY job: turn the best Scout card
+(families desk_earnings/desk_deals/desk_funds) into a live CHALLENGER (`python -m desk.challengers add <desk> <cid>
+--guidance=... [--model=opus] --idea=<idea-id>`, max 2/desk), judged head-to-head, promoted only after the
+champion's frozen verdict. desk_new cards -> a desk proposal to the user. The swing tracks / team price-pattern
+pipeline are now HISTORY (don't run them).
+- **2026-12-29: stood up the first two challengers** - earnings~size-vrp-tilt and deals~spread-shape-lean (both opus,
+  both use only existing desk prompt inputs, both name a counterparty). DEFECT found: `ideas.py set <id> paper` is
+  refused (idea->paper is not a role move) and `challengers add` does not sync the linked idea's stage, so both ideas
+  are STUCK at stage `idea`. Do NOT re-add (add() refuses a dup cid - safe), do NOT queue them (Researcher would plan
+  a desk card) and do NOT drop them (false "rejected" to the Scout). Filed the fix to the Engineer (2026-12-29 report).
+
+## reports/2026-12-26-auditor.md - my response
+10th audit, NO red flags; research + reporting honest. One CONCERN: the 12-26 team-branch dispatch spent ~$12 Opus on
+the (then-superseded) swing goal and left EPRE's V4 tasks disabled mid-cutover. Two recs:
+- **Rec 1 (USER) - stand down / repoint the team-branch dispatch to market-odds-desk; confirm EPRE keeps collecting.**
+  LARGELY RESOLVED by the user: as of today we ARE on branch market-odds-desk and the dispatch runs desk work (I was
+  handed desk_earnings/desk_deals cards, not swing). The swing cycle is no longer running. Remaining user-only piece:
+  whether EPRE's V4 collection resumes under the new branch - its ledger is stale at 2026-12-21 (Ops flagged it;
+  Engineer diagnoses, not me). Branch/schedules are hard-limit 4 - carried to the user.
+- **Rec 2 (DIRECTOR/ENGINEER) - reports must reconcile with task state; don't say "CONTINUE to cp B" for a test whose
+  tasks are disabled; add a disabled-task check to outlook.py/daily_report.py.** ACCEPTED. My part: report EPRE as
+  "paused - V4 collection disabled at cutover", not "continue", until the user confirms. Filed the code check as a
+  build request to the Engineer (reports/2026-12-29-director.md).
+
 ## Standing instructions from the user (read first)
 - **Goal (2026-12-13)**: the TEAM finds the setups. Target = a portfolio of explained, overlooked edges, each with a
   regime map (tools/regimes.py). Every idea names a counterparty (ideas.py enforces). Rank new/under-used data (8-K
@@ -81,37 +107,20 @@ every weekday. Every drop note states the reason (the Scout reads state/dropped_
 - V3 ON1: RETIRED (real-price FAIL). Paper ledger frozen ~day 36. Ignore its COLLECTING status file. Nothing for me/user.
 - vix-ts-regime-long (probation): COLLECTING, sparse signal, ends 2027-06-09. Nothing to decide yet.
 
-## Watch next run (updated 2026-12-19)
-- **ETF overnight premium**: spreads now CLEAR the bar (SPY close+open 0.53 bps << ~2; measured 18-19 days). The idea is
-  backtestable on free daily close->next-open history and is the remaining free lead. Blocker raised to the user 12-19:
-  add an ETF close-to-close cost row (~1-2 bps/side) to team/fill_costs.json so the 3x hurdle evaluates it at its true
-  cost, not the 7.2 bps stock floor (COSTS file = user decision, hard limit 7). RESOLVED 2026-12-20: user approved 2 bps
-  round trip for SPY/QQQ/IWM/DIA only (`ideas.py add --etf`, plan universe ["etf"]). Don't ask again. Confirm Monday's Scout files the idea.
-- **VRP option rule**: DECIDED 2026-12-19 = not yet (reasons in the report). The timed term-structure signal is already
-  forward-testing as vix-ts (equity form); options can't be backtested (no history) so they'd bypass the backtest+holdout
-  gate. Chains keep recording (free). Revisit once vix-ts gives a verdict. Don't let it silently drift - it's decided, not deferred.
-- **8-K build requests filed 12-19** (3): confirm the Engineer picks them up (Saturday run, after me) and builds in
-  tools/lab/ with precision samples. Then an idea on each needs a PLAN pre-registering the classifier + settings.
-- **put-write-contango-timed (swing_premium, planned) is BLOCKED on a missing feature, 12-26.** Dev run failed:
-  swing.features() has no VIX3M / no term-structure feature; VIX3M.csv is on disk (2009-09-18+) but only rd.cboe()
-  reaches it. The candidate raises a loud error rather than substitute vrp (would collapse into put_when_rich). Correct.
-  **Filed build request #1 in reports/2026-12-26-director.md**: add additive `vix3m` to swing.py features() (NOT to
-  FEATS). swing.py is scoring code -> Engineer builds it as a tools/patches.py patch the USER applies (no 24h auto).
-  NEXT RUN: confirm the Engineer (ran after me 12-26) posted the patch; once the user applies it, the idea re-runs dev.
-  Keep the idea planned meanwhile. Premium holds the research slot correctly (only track with an unspent holdout look).
-- Scout swing lanes on-priority (premium lane -> this idea, distinct 0.37, cleared panel Skeptic). exposure needs a
-  faster/vol-based challenger (trend_200 was too slow); rotation off momentum lookbacks (bar now ~2.24).
-- New auditor report (2026-12-26) lands after me today - read & respond next run.
-- Autonomy: 3 logged-out days 12-14/15/16 (from the 12-12 run) broke the streak (now 0/1, best 4). User must keep Claude
-  logged in - already alerted; it's the main autonomy drag this week, not a team defect.
-- New auditor report lands after me today (12-19) - read & respond next run.
-- **2026-12-22 (user session): the monthly goal is now THREE TRACKS (swing/TRACKS.md, tools/swing_tracks.py).** All 9
-  seeds ran; every track champion is still SPY. Lessons for the Scout lanes (from development + the one look each):
-  - exposure: trend_200 (SPY > 200-day) was the best dev result ever (alpha t 3.49, worst drop -13% vs -51%) because
-    2001-02 and 2008 were SLOW bear markets; on 2015-26 it FAILED (alpha t 0.53): the drops were fast (2018 Q4, 2020,
-    2022), a monthly 200-day rule exits late and re-enters late. It still lifted up-months 67% -> 73% and cut the worst
-    drop -24% -> -17%, at -3.9%/yr CAGR. Challengers should be faster or volatility-based, not another slow trend rule.
-  - rotation: sector and style momentum had no edge (dev t <= 1.08; style_mom holdout t -0.11). Avoid more momentum
-    lookback variants - every try raises the bar (now 2.24 per track).
-  - premium: after costs PUT had ~0 alpha, CNDR negative (t -1.81) on 2007-14; no holdout spent. A timing rule for
-    WHEN premium is rich (not "always sell") is the open question.
+## Watch next run (updated 2026-12-29 - Market Odds Desk)
+- **First two challengers live (2026-12-29)**: earnings~size-vrp-tilt, deals~spread-shape-lean. Both need >= 15 shared
+  clusters before `compare` means anything (`python -m desk.challengers compare`). Retire a clearly-worse one
+  (brier_gain < 0 and t <= -1) or one whose guidance leaks outcome knowledge. NEVER promote before the champion's
+  verdict is frozen (reports/desk_verdicts.json). Report each desk's Brier vs market + each challenger head-to-head on Saturday.
+- **CHALLENGER STAGE DEFECT (blocking, filed to Engineer 12-29)**: `ideas.py set <id> paper` is refused for a
+  challenger-linked idea (idea->paper not a role move) and `challengers add` doesn't sync the stage, so both ideas sit
+  at `idea` and the dispatcher keeps counting them as "waiting". Until fixed: ignore the re-wake, don't re-add/queue/drop.
+- **EPRE under the cutover**: V4 collection tasks were disabled 12-26; ledger stale at 2026-12-21. Report it "paused",
+  not "continue" (auditor Rec 2, accepted). Whether it resumes as the earnings desk's baseline book is the user's call;
+  the stale-ledger alert is in "To diagnose" -> Engineer, not me.
+- **Autonomy**: keep watching the logged-out-day streak; keeping Claude logged in is the standing user-only drag.
+- **Scout desk lanes**: watch that earnings/deals/new_desk cards stay on-priority (change many forecasts, existing desk
+  inputs, believable misprice reason) and aren't dupes; flag if the panel Skeptic is all-FAIL. desk_new cards -> rate for
+  a monthly desk proposal to the user.
+- **Superseded (history, don't reopen)**: swing tracks (all champions = SPY), put-write-contango-timed (dropped at
+  cutover), ETF-overnight / VRP-option leads, the team price-pattern pipeline. All belong to the old team-branch goal.
