@@ -16,8 +16,13 @@ market-implied odds, once, at a sample size fixed in advance.
 | **[Case study](../../blob/market-odds-desk/CASE_STUDY.md)** | Why the market is the benchmark, how it can't be gamed, what three months of failed ideas taught |
 | **[Portfolio notes](../../blob/market-odds-desk/PORTFOLIO.md)** | What was built, skill by skill, with the file to open |
 
-**Status:** live on paper since 2026-12-26. Agents never place orders. No result is claimed before a desk reaches
-its pre-registered sample size.
+> **Correction, 2026-12-28.** A review found that 7 of the 15 live merger forecasts had wrong market odds or a wrong
+> deadline. All 7 are voided with a public reason, and new merger forecasts and grading are paused. The full account
+> is in [POSTMORTEMS.md](../../blob/market-odds-desk/POSTMORTEMS.md) #7.
+
+**Status:** paper only since 2026-12-26, and narrowing to mergers only. The earnings desk is closed and the tender-offer
+desk is finishing its 3 open forecasts. Agents never place orders. No result is claimed before a desk reaches its
+pre-registered sample size.
 
 ---
 
@@ -27,7 +32,7 @@ its pre-registered sample size.
 
 | Branch | What it is | Status |
 |---|---|---|
-| [`market-odds-desk`](../../tree/market-odds-desk) | **The current project.** Earnings, merger and tender desks scored against market-implied odds; champion/challenger improvement by an agent team; evals, SLOs, MCP server. | **Active**: runs every market day. |
+| [`market-odds-desk`](../../tree/market-odds-desk) | **The current project.** Earnings, merger and tender desks scored against market-implied odds; champion/challenger improvement by an agent team; evals, SLOs, MCP server. | **Active, partly paused**: runs every market day; merger forecasts are paused (see the correction above). |
 | [`team`](../../tree/team) | The self-running research team the desk was built from: Claude agents that proposed, tested and paper-traded 50 strategy ideas under pre-registered rules. | Superseded 2026-12-26. See its `BRANCH_SUMMARY.md`. |
 | [`Version-4`](../../tree/Version-4) | EPRE, the earnings-announcement premium: the one research idea to pass a pre-registered holdout. Now runs inside the desk as the earnings desk's baseline. | Moved into `market-odds-desk` 2026-12-26. |
 | [`Version-3`](../../tree/Version-3) | The research lab: ~380k configurations over seven rounds, intraday paper tests. | Retired. |
