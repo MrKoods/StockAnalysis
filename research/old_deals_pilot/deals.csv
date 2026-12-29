@@ -1,0 +1,59 @@
+company,cik,proxy_filing,outcome,is_target,kind,offer_value,pre_deal_price,price_in_filing,price_date,deadline,market_odds,reader_status,reader_problems
+COFFEE HOLDING CO INC,1007019,https://www.sec.gov/Archives/edgar/data/1007019/0001213900-24-020504.txt,broken,True,stock,,,,,2024-04-01,,disputed,no pre-deal price found
+IROBOT CORP,1159167,https://www.sec.gov/Archives/edgar/data/1159167/0001193125-23-220091.txt,broken,True,cash,51.75,,,,2024-02-04,,disputed,acquirer_ticker: readings disagree (AMZN vs None); no pre-deal price found
+"Sunworks, Inc.",1172631,https://www.sec.gov/Archives/edgar/data/1172631/0001140361-20-023041.txt,broken,True,stock,1.667,1.27,3.23,2020-10-13,2021-01-31,4.943,verified,
+MONEYGRAM INTERNATIONAL INC,1273931,https://www.sec.gov/Archives/edgar/data/1273931/0001193125-17-118827.txt,broken,True,cash,13.25,11.88,16.29,2017-04-07,2018-01-26,3.219,verified,
+BATTALION OIL CORP,1282648,https://www.sec.gov/Archives/edgar/data/1282648/0001104659-24-110074.txt,broken,True,cash,7.0,5.28,6.57,2024-10-18,2024-12-31,0.75,verified,
+MAGNACHIP SEMICONDUCTOR Corp,1325702,https://www.sec.gov/Archives/edgar/data/1325702/0001193125-21-155062.txt,broken,True,cash,29.0,18.83,,,,,disputed,no outside date found
+Medley Capital Corp,1490349,https://www.sec.gov/Archives/edgar/data/1490349/0001213900-18-017744.txt,broken,True,stock,,,,,,,disputed,no outside date found; no pre-deal price found
+"Southcross Energy Partners, L.P.",1547638,https://www.sec.gov/Archives/edgar/data/1547638/0001193125-18-040644.txt,broken,True,stock,1.936,2.1,1.81,2018-02-09,2018-06-01,,verified,
+"Vivint Solar, Inc.",1607716,https://www.sec.gov/Archives/edgar/data/1607716/0001193125-16-436189.txt,broken,True,cash,9.97,,,,2016-03-18,,disputed,unaffected_price: readings disagree (None vs 8.4); no pre-deal price found
+KLA TENCOR CORP,319201,https://www.sec.gov/Archives/edgar/data/319201/0001193125-16-429165.txt,broken,True,election,,53.86,65.94,2016-01-07,2016-07-20,,verified,
+HAWAIIAN ELECTRIC INDUSTRIES INC,354707,https://www.sec.gov/Archives/edgar/data/354707/0001193125-15-107175.txt,broken,True,stock,25.575,28.19,32.93,2015-03-20,2015-12-03,,disputed,announce_date: readings disagree (2014-12-03 vs 2014-12-04)
+TEGNA INC,39899,https://www.sec.gov/Archives/edgar/data/39899/0001140361-22-014386.txt,broken,True,cash,24.0,17.26,,,2022-11-22,,verified,
+MCGRATH RENTCORP,752714,https://www.sec.gov/Archives/edgar/data/752714/0001193125-24-157836.txt,broken,True,election,,111.75,106.59,2024-06-06,,,disputed,no outside date found
+BAKER HUGHES INC,808362,https://www.sec.gov/Archives/edgar/data/808362/0001193125-15-053038.txt,broken,True,cash_and_stock,66.902,50.98,62.38,2015-02-12,2015-10-30,0.716,verified,
+"Inuvo, Inc.",829323,https://www.sec.gov/Archives/edgar/data/829323/0001615774-19-005542.txt,broken,True,cash_and_stock,,0.41,1.27,2019-04-05,2019-07-12,,verified,
+PARTNERS BANCORP,832090,https://www.sec.gov/Archives/edgar/data/832090/0001193125-22-011339.txt,broken,True,election,,8.64,10.44,2022-01-13,2022-11-04,,verified,
+BIOCRYST PHARMACEUTICALS INC,882796,https://www.sec.gov/Archives/edgar/data/882796/0001047469-18-002332.txt,broken,,stock,,,,,2018-07-21,,disputed,stock_ratio: readings disagree (0.2 vs 0.5); acquirer_ratio: readings disagree (0.5 vs 0.2); is_target: readings disagree (False vs True); no pre-deal price found; filer is not the target
+STEWART INFORMATION SERVICES CORP,94344,https://www.sec.gov/Archives/edgar/data/94344/0001047469-18-005361.txt,broken,True,election,,38.14,45.44,2018-07-31,2019-03-18,,verified,
+"WEB.COM GROUP, INC.",1095291,https://www.sec.gov/Archives/edgar/data/1095291/0001047469-18-005955.txt,closed,True,cash,28.0,23.2,27.93,2018-09-04,2018-12-20,0.985,verified,
+FIRST SECURITY GROUP INC/TN,1138817,https://www.sec.gov/Archives/edgar/data/1138817/0001193125-15-322056.txt,closed,True,election,,,2.48,2015-09-14,2016-03-25,,disputed,cash_fraction: readings disagree (0.325 vs 0.3); no pre-deal price found
+"FORESCOUT TECHNOLOGIES, INC",1145057,https://www.sec.gov/Archives/edgar/data/1145057/0001047469-20-001712.txt,closed,True,cash,33.0,,,,2020-06-06,,disputed,unaffected_price: readings disagree (25.45 vs 27.98)
+"Energy Transfer Partners, L.P.",1161154,https://www.sec.gov/Archives/edgar/data/1161154/0001193125-18-270403.txt,closed,True,stock,22.413,21.21,22.44,2018-09-06,2019-03-31,1.023,verified,
+"SELECT BANCORP, INC.",1263762,https://www.sec.gov/Archives/edgar/data/1263762/0001104659-21-096862.txt,closed,True,stock,15.541,14.32,15.05,2021-07-22,2022-03-31,0.598,verified,
+ASPEN INSURANCE HOLDINGS LTD,1267395,https://www.sec.gov/Archives/edgar/data/1267395/0001193125-18-319595.txt,closed,True,cash,42.75,40.1,42.0,2018-11-05,2019-05-31,0.717,verified,
+CARDTRONICS INC,1277856,https://www.sec.gov/Archives/edgar/data/1277856/0001047469-16-013312.txt,closed,True,stock,,37.28,37.73,2016-05-16,,,disputed,announce_date: readings disagree (2016-04-27 vs None); no outside date found
+InvenSense Inc,1294924,https://www.sec.gov/Archives/edgar/data/1294924/0001193125-17-099992.txt,closed,True,cash,13.0,,12.6,2017-03-24,2017-06-21,,disputed,unaffected_price: readings disagree (7.47 vs None)
+Guaranty Bancorp,1324410,https://www.sec.gov/Archives/edgar/data/1324410/0001193125-18-250709.txt,closed,True,stock,31.185,30.7,31.05,2018-08-14,2019-04-02,0.722,verified,
+"CatchMark Timber Trust, Inc.",1341141,https://www.sec.gov/Archives/edgar/data/1341141/0001193125-22-216955.txt,closed,True,stock,11.429,8.3,11.32,2022-08-01,2022-11-29,0.965,verified,
+BARRACUDA NETWORKS INC,1348334,https://www.sec.gov/Archives/edgar/data/1348334/0001193125-18-007375.txt,closed,True,cash,27.55,,,,2018-03-26,,disputed,no pre-deal price found
+CONCHO RESOURCES INC,1358071,https://www.sec.gov/Archives/edgar/data/1358071/0001047469-20-005692.txt,closed,True,stock,,,,,2021-04-30,,disputed,no pre-deal price found
+DCP Holding CO,1361025,https://www.sec.gov/Archives/edgar/data/1361025/0001437749-19-010517.txt,closed,True,cash,,,,,2019-09-30,,disputed,cash_per_share: readings disagree (2514 vs 3010); no pre-deal price found
+Resolute Forest Products Inc.,1393066,https://www.sec.gov/Archives/edgar/data/1393066/0001193125-22-247759.txt,closed,True,cash,20.5,12.49,20.36,2022-09-19,2023-04-05,0.983,verified,
+"Pzena Investment Management, Inc.",1399249,https://www.sec.gov/Archives/edgar/data/1399249/0001193125-22-251938.txt,closed,True,cash,9.6,6.6,9.57,2022-09-26,2023-01-26,0.99,verified,
+Western Gas Partners LP,1414475,https://www.sec.gov/Archives/edgar/data/1414475/0001193125-19-018615.txt,closed,True,stock,46.451,46.77,46.43,2019-01-22,2019-06-30,,verified,
+ZYNGA INC,1439404,https://www.sec.gov/Archives/edgar/data/1439404/0001193125-22-098903.txt,closed,True,cash_and_stock,,,,,2023-01-09,,disputed,acquirer_recent_price: readings disagree (156.5 vs None); no pre-deal price found
+"COCA-COLA ENTERPRISES, INC.",1491675,https://www.sec.gov/Archives/edgar/data/1491675/0001193125-16-536960.txt,closed,True,cash_and_stock,,,49.02,2016-03-01,2016-08-06,,disputed,stock_issuer: readings disagree (new_parent vs acquirer); no pre-deal price found
+"Wellesley Bancorp, Inc.",1526952,https://www.sec.gov/Archives/edgar/data/1526952/0001193125-20-024262.txt,closed,True,stock,42.102,32.32,40.53,2020-02-03,2020-09-30,0.839,verified,
+"Franchise Group, Inc.",1528930,https://www.sec.gov/Archives/edgar/data/1528930/0001104659-23-081018.txt,closed,True,cash,30.0,,28.95,2023-07-13,2023-11-10,,disputed,unaffected_price: readings disagree (None vs 29.33); no pre-deal price found
+"FTS International, Inc.",1529463,https://www.sec.gov/Archives/edgar/data/1529463/0001104659-22-006944.txt,closed,True,cash,26.52,27.09,26.32,2022-01-21,2022-10-21,,verified,
+Northern Tier Energy LP,1533454,https://www.sec.gov/Archives/edgar/data/1533454/0001193125-16-599101.txt,closed,True,cash_and_stock,,24.23,21.57,2016-05-19,2016-08-31,,disputed,cash_per_share: readings disagree (15.0 vs 26.06); stock_ratio: readings disagree (0.2986 vs 0.7036); cash_fraction: readings disagree (None vs 0.6876); consideration: readings disagree (cash_and_stock vs election)
+Starwood Waypoint Homes,1579471,https://www.sec.gov/Archives/edgar/data/1579471/0001193125-17-310310.txt,closed,True,stock,36.525,33.62,36.54,2017-10-13,2018-05-09,1.005,verified,
+Memorial Resource Development Corp.,1599222,https://www.sec.gov/Archives/edgar/data/1599222/0001193125-16-678083.txt,closed,True,stock,14.565,13.45,14.51,2016-08-09,,0.951,disputed,no outside date found
+Software Acquisition Group Inc.,1776909,https://www.sec.gov/Archives/edgar/data/1776909/0001213900-20-027828.txt,closed,False,stock,6.394,,,2020-09-21,2021-01-31,,disputed,no pre-deal price found; filer is not the target
+"Apexigen, Inc.",1814140,https://www.sec.gov/Archives/edgar/data/1814140/0001437749-23-019040.txt,closed,True,stock,0.452,0.4,0.4158,2023-06-28,2023-09-20,0.304,verified,
+Rice Acquisition Corp.,1823766,https://www.sec.gov/Archives/edgar/data/1823766/0001213900-21-042041.txt,closed,False,cash_and_stock,,,,,2021-09-04,,disputed,stock_issuer: readings disagree (new_parent vs acquirer); no pre-deal price found; no price per share found; filer is not the target
+Global Partner Acquisition Corp II,1831979,https://www.sec.gov/Archives/edgar/data/1831979/0001193125-24-145520.txt,closed,False,stock,,,,,2024-07-14,,disputed,no pre-deal price found; no price per share found; filer is not the target
+"AdTheorent Holding Company, Inc.",1838672,https://www.sec.gov/Archives/edgar/data/1838672/0001140361-24-026771.txt,closed,True,cash,3.21,3.21,3.17,2024-05-16,2024-07-30,,verified,
+TCF FINANCIAL CORP,19612,https://www.sec.gov/Archives/edgar/data/19612/0001140361-21-005227.txt,closed,True,stock,42.97,34.78,42.0,2021-02-11,2021-12-13,0.882,verified,
+COURIER Corp,25212,https://www.sec.gov/Archives/edgar/data/25212/0001193125-15-174920.txt,closed,True,election,,23.53,24.3,2015-05-05,,,disputed,no outside date found
+FERRO CORP,35214,https://www.sec.gov/Archives/edgar/data/35214/0001193125-21-223139.txt,closed,True,cash,22.0,17.58,20.94,2021-07-22,2022-05-11,0.76,verified,
+FRISCHS RESTAURANTS INC,39047,https://www.sec.gov/Archives/edgar/data/39047/0001144204-15-046397.txt,closed,True,cash,34.0,28.12,33.69,2015-08-04,2015-07-30,0.947,verified,
+SUSQUEHANNA BANCSHARES INC,700863,https://www.sec.gov/Archives/edgar/data/700863/0001193125-15-016486.txt,closed,True,cash_and_stock,13.097,9.9,12.75,2015-01-20,2015-11-11,0.891,verified,
+CAMBREX CORP,820081,https://www.sec.gov/Archives/edgar/data/820081/0001193125-19-252275.txt,closed,True,cash,60.0,,,,2020-05-07,,disputed,no pre-deal price found
+PLUM CREEK TIMBER CO INC,849213,https://www.sec.gov/Archives/edgar/data/849213/0001193125-15-414898.txt,closed,True,stock,,,,2015-12-28,2016-09-30,,disputed,recent_price: readings disagree (48.91 vs None); acquirer_recent_price: readings disagree (30.57 vs None); no pre-deal price found
+PRAXAIR INC,884905,https://www.sec.gov/Archives/edgar/data/884905/0001193125-17-259883.txt,closed,True,stock,,,,,2018-10-24,,disputed,announce_date: readings disagree (2017-06-01 vs 2016-12-20); no pre-deal price found
+ASTORIA FINANCIAL CORP,910322,https://www.sec.gov/Archives/edgar/data/910322/0001193125-16-506859.txt,closed,True,cash_and_stock,16.22,17.87,15.59,2016-03-14,2016-12-31,,verified,
+TESSCO TECHNOLOGIES INC,927355,https://www.sec.gov/Archives/edgar/data/927355/0001104659-23-069453.txt,closed,True,cash,9.0,,,,2023-09-08,,disputed,unaffected_price: readings disagree (4.71 vs None)
+NATIONAL INSTRUMENTS CORP,935494,https://www.sec.gov/Archives/edgar/data/935494/0001140361-23-026665.txt,closed,True,cash,60.0,,57.66,2023-05-24,2024-04-12,,disputed,no pre-deal price found
