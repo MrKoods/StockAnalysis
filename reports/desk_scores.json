@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29",
+  "generated": "2026-12-30",
   "ledger_problems": [],
   "desks": {
     "earnings": {
@@ -42,5 +42,24 @@
       "score": null
     }
   },
-  "challengers": {}
+  "challengers": {
+    "earnings~size-vrp-tilt": {
+      "status": "active",
+      "guidance": "The earnings volatility premium is not uniform. It is largest in big, liquid, heavily-optioned names where retail crowds into lottery straddles, and smallest or absent in small caps whose options are thin and whose reaction gaps are lumpier. So tilt off the base rate by size. For an S and P 600 name add about 0.08 to p, for S and P 400 add about 0.04, for S and P 500 subtract about 0.05. Then tilt by richness. When today's implied move is clearly below the stock's median past move the straddle looks cheap, so add up to 0.08. When it is clearly above, subtract up to 0.08. Keep p between 0.15 and 0.75.",
+      "model": "opus",
+      "idea": "earnings-size-vrp-tilt",
+      "note": "",
+      "started": "2026-12-29",
+      "head_to_head": null
+    },
+    "deals~spread-shape-lean": {
+      "status": "active",
+      "guidance": "Weigh the spread's shape. The market's implied probability embeds a merger-arb risk and liquidity premium, so on CLEAN deals - all-cash, no financing condition, one domestic regulator, only a target vote, tight spread - it slightly overstates break risk. Forecast at or modestly above the market. Routine HSR, state-license or single-vote steps rarely break a deal before the outside date plus 60-day grace, so do not shave these into the low 0.90s. Conversely, never raise a WIDE spread on reverse-fee or clean-terms logic - those protections are already priced, and a spread that stays wide, or is wide near the outside date, reflects antitrust and foreign-review information absent from the filing. Mark down stock-for-stock, multi-jurisdiction, and foreign or antitrust-overlap deals.",
+      "model": "opus",
+      "idea": "deals-spread-shape-lean",
+      "note": "",
+      "started": "2026-12-29",
+      "head_to_head": null
+    }
+  }
 }
