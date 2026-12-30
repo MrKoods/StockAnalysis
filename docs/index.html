@@ -34,7 +34,7 @@ footer { margin-top:46px; color:var(--ink2); font-size:13px; border-top:1px soli
 <p class="lede">An AI desk that reads the documents that decide market outcomes - earnings setups, merger
 agreements, tender offers - turns them into probabilities, and is scored <b>only against the market's own odds</b>,
 on events that happen after every forecast is written. Money follows only a pre-registered win.</p>
-<p class="muted small">Generated 2026-12-29 15:04 PT from the repo's records. <a href="https://github.com/MrKoods/StockAnalysis/tree/market-odds-desk">Code</a> ·
+<p class="muted small">Generated 2026-12-30 14:50 PT from the repo's records. <a href="https://github.com/MrKoods/StockAnalysis/tree/market-odds-desk">Code</a> ·
 <a href="https://github.com/MrKoods/StockAnalysis/tree/market-odds-desk/README.md">README</a> · <a href="https://github.com/MrKoods/StockAnalysis/tree/market-odds-desk/CASE_STUDY.md">Case study</a> ·
 <a href="https://github.com/MrKoods/StockAnalysis/tree/market-odds-desk/ARCHITECTURE.md">Architecture</a> · <a href="research.html">Research history (the 50 ideas before this)</a></p>
 
@@ -76,7 +76,7 @@ several times.</p>
 on the same wrong answer (dangerous miss), or are flagged although both were right (false alarm).</p>
 <div class="scroll"><table class=""><thead><tr><th>pair (deal desk design)</th><th>catch rate</th><th>dangerous misses</th><th>false-alarm rate</th><th>false alarms</th></tr></thead><tbody><tr><td>sonnet+opus</td><td>-</td><td>none</td><td>12%</td><td>trap_words_price</td></tr><tr><td>haiku+opus</td><td>-</td><td>none</td><td>12%</td><td>trap_words_price</td></tr><tr><td>haiku+sonnet</td><td>-</td><td>none</td><td>12%</td><td>trap_words_price</td></tr></tbody></table></div>
 
-<h2>What it costs <span class="muted small">(400 model calls, $28.12 API-equivalent)</span></h2>
+<h2>What it costs <span class="muted small">(402 model calls, $28.12 API-equivalent)</span></h2>
 <div class="scroll"><table class=""><thead><tr><th>task</th><th>model</th><th>calls</th><th>ok</th><th>p50 / p95</th><th>dollars</th><th>$/item</th></tr></thead><tbody><tr><td>deal_extract</td><td>sonnet</td><td>56</td><td>93%</td><td>22s / 48s</td><td>$8.91</td><td>$0.159</td></tr><tr><td>deal_extract_check</td><td>haiku</td><td>52</td><td>100%</td><td>34s / 72s</td><td>$4.24</td><td>$0.081</td></tr><tr><td>deal_forecast</td><td>opus</td><td>17</td><td>100%</td><td>9s / 15s</td><td>$1.49</td><td>$0.088</td></tr><tr><td>eval_extract</td><td>haiku</td><td>78</td><td>100%</td><td>12s / 35s</td><td>$1.68</td><td>$0.022</td></tr><tr><td>eval_extract</td><td>opus</td><td>88</td><td>85%</td><td>13s / 20s</td><td>$8.17</td><td>$0.093</td></tr><tr><td>eval_extract</td><td>sonnet</td><td>78</td><td>100%</td><td>3s / 15s</td><td>$2.61</td><td>$0.033</td></tr><tr><td>fund_extract</td><td>haiku</td><td>5</td><td>100%</td><td>12s / 28s</td><td>$0.25</td><td>$0.051</td></tr><tr><td>fund_extract_check</td><td>sonnet</td><td>5</td><td>100%</td><td>11s / 37s</td><td>$0.58</td><td>$0.116</td></tr><tr><td>fund_forecast</td><td>sonnet</td><td>3</td><td>100%</td><td>18s / 21s</td><td>$0.18</td><td>$0.061</td></tr></tbody></table></div>
 
 <h2>How it improves: challengers</h2>
@@ -84,7 +84,7 @@ on the same wrong answer (dangerous miss), or are flagged although both were rig
 champion on the same live events and inputs, is scored head-to-head (Brier gain &gt; 0 = better), and can replace
 the champion only after the champion's own verdict (<a href="https://github.com/MrKoods/StockAnalysis/tree/market-odds-desk/desk/challengers.py">desk/challengers.py</a>).
 </p>
-<p class="muted">Nothing yet.</p>
+<div class="scroll"><table class=""><thead><tr><th>challenger</th><th>status</th><th>model</th><th>guidance</th><th>shared events</th><th>Brier gain</th><th>t</th><th>since</th></tr></thead><tbody><tr><td><b>earnings~size-vrp-tilt</b></td><td>active</td><td>opus</td><td>The earnings volatility premium is not uniform. It is largest in big, liquid, heavily-optioned names where retail crowds into lottery stradd</td><td>0</td><td>-</td><td>-</td><td>2026-12-29</td></tr><tr><td><b>deals~spread-shape-lean</b></td><td>active</td><td>opus</td><td>Weigh the spread&#x27;s shape. The market&#x27;s implied probability embeds a merger-arb risk and liquidity premium, so on CLEAN deals - all-cash, no </td><td>0</td><td>-</td><td>-</td><td>2026-12-29</td></tr></tbody></table></div>
 
 <h2>Service targets <span class="muted small">(20 of 22 met, last 30 days)</span></h2>
 <p class="muted small">Measured from every model call's trace and the ledger (<a href="https://github.com/MrKoods/StockAnalysis/tree/market-odds-desk/SLO.md">SLO.md</a>).
