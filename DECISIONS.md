@@ -139,3 +139,9 @@ may be higher.
 **Consequences:** This folder, its scheduled tasks and its push access stay until EPRE has a verdict. The STOP file pauses
 the AI roles, not EPRE. The pending patch `2026-12-28-epre-stale-integrity` must not be applied: it assumes EPRE is
 frozen and would switch off the alarm that says its ledger stopped updating.
+
+**Patch rejected (2026-12-30):** `2026-12-28-epre-stale-integrity`. It checks the disabled StockAnalysis_V4_EPRE_* tasks, but
+EPRE now runs from tools/desk_jobs.py, so it would have silenced the stalled-ledger alarm for good. The false alarm it
+targeted is real but harmless: it appears in quiet weeks with few reports. A better fix would check whether the daily
+signals job ran, or whether the calendar had any candidates. Its other half, a test-only change in tests/conftest.py that
+redirects patches.DIR, was sound and could be resubmitted alone.
