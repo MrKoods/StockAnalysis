@@ -119,3 +119,23 @@ reviewer did exactly that on a copy and `verify()` found nothing.
 **Decision:** Say plainly what it does today: it catches accidental edits, and the push leaves a dated public copy. The new
 project's ledger will chain each batch to the one before it, log voids and outcomes as new entries, and add an outside
 timestamp.
+
+### D16. Keep the earnings-premium paper test (EPRE) running to its own verdict (owner decision, 2026-12-30)
+**Context:** D14 kept EPRE only until the switch to the new merger project, which would have ended it before its
+rules could judge it. It never actually stopped: its last trade was entered on 2026-12-21 because few companies report
+in late December, and its daily jobs ran normally on 2026-12-28, 12-29 and 12-30.
+**Decision:** EPRE keeps running after the switch, with its rules unchanged (desks/earnings/EPRE_RULES.md). It is paper only.
+The merger project stays the main project. No new search for other edges is started.
+**Why:**
+- It has the strongest evidence of everything tested here: +18.8 bps per trade after estimated costs, hedged, t 4.0, on
+  48,526 trades from 2018 to 2026, in a holdout evaluated once.
+- The live record can't settle it yet: 1,141 closed trades, +14.8 bps, day-t 0.55. That is not evidence of an edge. The
+  next judgment is at 3,000 trades.
+- It is fixed rules with no AI calls, so finishing it costs little.
+- Searching for more ideas is the worse choice: almost everything tried before failed, and more tries make a lucky result
+  more likely.
+**Known weak spots:** three losing years in the holdout, survivorship not ruled out, and thinner stocks where real costs
+may be higher.
+**Consequences:** This folder, its scheduled tasks and its push access stay until EPRE has a verdict. The STOP file pauses
+the AI roles, not EPRE. The pending patch `2026-12-28-epre-stale-integrity` must not be applied: it assumes EPRE is
+frozen and would switch off the alarm that says its ledger stopped updating.
