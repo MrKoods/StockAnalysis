@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-30T22:50:33Z",
+ "generated_utc": "2026-12-31T22:50:33Z",
  "groups": {
   "deal_extract|sonnet": {
    "task": "deal_extract",
@@ -95,7 +95,7 @@
   "earnings_resolve_job|-": {
    "task": "earnings_resolve_job",
    "model": "-",
-   "calls": 3,
+   "calls": 4,
    "ok_rate": 1.0,
    "p50_s": 0.0,
    "p95_s": 0.0,
@@ -212,10 +212,10 @@
   "funds_resolve_job|-": {
    "task": "funds_resolve_job",
    "model": "-",
-   "calls": 3,
+   "calls": 4,
    "ok_rate": 1.0,
-   "p50_s": 1.9,
-   "p95_s": 3.84,
+   "p50_s": 1.91,
+   "p95_s": 3.73,
    "input_tokens": 0,
    "output_tokens": 0,
    "cost_usd": 0.0,
@@ -224,5 +224,5 @@
   }
  },
  "total_cost_usd": 28.1182,
- "total_calls": 402
+ "total_calls": 404
 }

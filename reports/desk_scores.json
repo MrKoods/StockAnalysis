@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-30",
+  "generated": "2026-12-31",
   "ledger_problems": [],
   "desks": {
     "earnings": {
@@ -30,8 +30,8 @@
     },
     "funds": {
       "forecasts": 3,
-      "open": 3,
-      "resolved": 0,
+      "open": 2,
+      "resolved": 1,
       "void": 0,
       "rule": {
         "min_days": 40,
@@ -39,7 +39,31 @@
         "beat_base": false
       },
       "verdict": "PENDING",
-      "score": null
+      "score": {
+        "desk": "funds",
+        "n": 1,
+        "n_days": 1,
+        "brier_model": 0.0025,
+        "brier_market": 0.02602,
+        "brier_history": null,
+        "brier_base": null,
+        "logloss_model": 0.05129,
+        "logloss_market": 0.1759,
+        "skill_vs_market": 0.90391,
+        "edge_vs_market": 0.02352,
+        "t_vs_market": NaN,
+        "edge_vs_base": null,
+        "t_vs_base": null,
+        "hit_rate": 1.0,
+        "calibration": [
+          {
+            "bin": "0.9-1.0",
+            "n": 1,
+            "mean_p": 0.95,
+            "freq": 1.0
+          }
+        ]
+      }
     }
   },
   "challengers": {
